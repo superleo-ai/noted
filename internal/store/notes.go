@@ -167,7 +167,7 @@ func (s *Store) loadTags(ctx context.Context, table, col string, ids []string) (
 		args[i] = id
 	}
 	q := `SELECT ` + col + `, tag FROM ` + table + ` WHERE ` + col + ` IN (?` + strings.Repeat(",?", len(ids)-1) + `) ORDER BY tag`
-	rows, err := s.db.QueryContext(ctx, q, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -198,7 +198,7 @@ func (s *Store) withNoteTags(ctx context.Context, notes []Note) error {
 }
 
 func (s *Store) GetNote(ctx context.Context, userID, id string) (Note, error) {
-	n, err := scanNote(s.db.QueryRowContext(ctx, `SELECT `+noteCols+` FROM notes WHERE id = ? AND user_id = ?`, id, userID))
+	n, err := scanNote(s.q(ctx).QueryRowContext(ctx, `SELECT `+noteCols+` FROM notes WHERE id = ? AND user_id = ?`, id, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return Note{}, ErrNotFound
 	}
@@ -301,7 +301,7 @@ func (s *Store) ListNotes(ctx context.Context, userID string, f NoteFilter) ([]N
 	q, args = spaceClause(q, args, "space", f.Space)
 	q += ` ORDER BY pinned DESC, updated_ms DESC, id LIMIT ? OFFSET ?`
 	args = append(args, f.Limit, f.Offset)
-	rows, err := s.db.QueryContext(ctx, q, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -398,7 +398,7 @@ func (s *Store) searchFTS(ctx context.Context, userID string, terms []string, li
 	}
 	q, args = spaceClause(q, args, "n.space", space)
 	q += ` ORDER BY bm25(notes_fts) LIMIT ?`
-	rows, err := s.db.QueryContext(ctx, q, append(args, limit)...)
+	rows, err := s.q(ctx).QueryContext(ctx, q, append(args, limit)...)
 	if err != nil {
 		return nil, err
 	}
@@ -435,7 +435,7 @@ func (s *Store) searchLike(ctx context.Context, userID string, terms []string, l
 	}
 	q += ` ORDER BY updated_ms DESC LIMIT ?`
 	args = append(args, limit)
-	rows, err := s.db.QueryContext(ctx, q, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -488,7 +488,7 @@ func Snippet(text, term string, radius int) string {
 // NotesNeedingIndex lists notes whose AI index is missing or older than the
 // note itself, oldest edit first.
 func (s *Store) NotesNeedingIndex(ctx context.Context, limit int) ([]Note, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+noteCols+` FROM notes
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT `+noteCols+` FROM notes
 		WHERE ai_indexed_ms IS NULL OR ai_indexed_ms < updated_ms
 		ORDER BY updated_ms LIMIT ?`, limit)
 	if err != nil {
@@ -513,13 +513,13 @@ func (s *Store) NotesNeedingIndex(ctx context.Context, limit int) ([]Note, error
 // MarkNoteIndexed records that the AI index covers the note as of version
 // (its Updated time when it was read), so a later edit re-queues it.
 func (s *Store) MarkNoteIndexed(ctx context.Context, id string, version time.Time) error {
-	_, err := s.db.ExecContext(ctx, `UPDATE notes SET ai_indexed_ms = ? WHERE id = ?`, ms(version), id)
+	_, err := s.q(ctx).ExecContext(ctx, `UPDATE notes SET ai_indexed_ms = ? WHERE id = ?`, ms(version), id)
 	return err
 }
 
 // ResetNoteIndex forces every note to be re-indexed, e.g. after the embedding
 // model changed.
 func (s *Store) ResetNoteIndex(ctx context.Context) error {
-	_, err := s.db.ExecContext(ctx, `UPDATE notes SET ai_indexed_ms = NULL`)
+	_, err := s.q(ctx).ExecContext(ctx, `UPDATE notes SET ai_indexed_ms = NULL`)
 	return err
 }

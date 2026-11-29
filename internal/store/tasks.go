@@ -210,7 +210,7 @@ func (s *Store) unscheduledTasks(ctx context.Context, userID, space string) ([]T
 	q := `SELECT ` + taskCols + ` FROM tasks t WHERE user_id = ? AND completed = 0 AND due_ms IS NULL AND remind_ms IS NULL`
 	args := []any{userID}
 	q, args = spaceClause(q, args, "space", space)
-	rows, err := s.db.QueryContext(ctx, q+` ORDER BY priority DESC, created_ms, id`, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q+` ORDER BY priority DESC, created_ms, id`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -335,7 +335,7 @@ func (s *Store) withTaskTags(ctx context.Context, ts []Task) error {
 }
 
 func (s *Store) GetTask(ctx context.Context, userID, id string) (Task, error) {
-	t, err := scanTask(s.db.QueryRowContext(ctx, `SELECT `+taskCols+` FROM tasks WHERE id = ? AND user_id = ?`, id, userID))
+	t, err := scanTask(s.q(ctx).QueryRowContext(ctx, `SELECT `+taskCols+` FROM tasks WHERE id = ? AND user_id = ?`, id, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return Task{}, ErrNotFound
 	}
@@ -494,7 +494,7 @@ func (s *Store) ListTasks(ctx context.Context, userID string, f TaskFilter) ([]T
 	q, args = spaceClause(q, args, "space", f.Space)
 	q += ` ORDER BY completed, due_ms IS NULL, due_ms, priority DESC, created_ms, id LIMIT ? OFFSET ?`
 	args = append(args, f.Limit, f.Offset)
-	rows, err := s.db.QueryContext(ctx, q, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -523,5 +523,5 @@ func (s *Store) CountCompleted(ctx context.Context, userID string, from, to time
 	args := []any{userID, ms(from), ms(to)}
 	q, args = spaceClause(q, args, "space", space)
 	var n int
-	return n, s.db.QueryRowContext(ctx, q, args...).Scan(&n)
+	return n, s.q(ctx).QueryRowContext(ctx, q, args...).Scan(&n)
 }

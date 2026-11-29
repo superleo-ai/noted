@@ -467,7 +467,7 @@ CREATE TABLE IF NOT EXISTS ai_models (
 `
 
 func (s *Store) migrate(ctx context.Context) error {
-	if _, err := s.db.ExecContext(ctx, schema); err != nil {
+	if _, err := s.q(ctx).ExecContext(ctx, schema); err != nil {
 		return err
 	}
 	// Columns added after the first release. SQLite has no ADD COLUMN IF NOT
@@ -476,7 +476,7 @@ func (s *Store) migrate(ctx context.Context) error {
 		if err := s.ensureColumn(ctx, table, "project_id", "TEXT NOT NULL DEFAULT ''"); err != nil {
 			return err
 		}
-		if _, err := s.db.ExecContext(ctx, `CREATE INDEX IF NOT EXISTS `+table+`_project ON `+table+`(project_id)`); err != nil {
+		if _, err := s.q(ctx).ExecContext(ctx, `CREATE INDEX IF NOT EXISTS `+table+`_project ON `+table+`(project_id)`); err != nil {
 			return err
 		}
 	}
@@ -534,10 +534,10 @@ func (s *Store) migrate(ctx context.Context) error {
 			return err
 		}
 	}
-	if _, err := s.db.ExecContext(ctx, `CREATE INDEX IF NOT EXISTS goal_checkins_entry ON goal_checkins(time_entry_id) WHERE time_entry_id <> ''`); err != nil {
+	if _, err := s.q(ctx).ExecContext(ctx, `CREATE INDEX IF NOT EXISTS goal_checkins_entry ON goal_checkins(time_entry_id) WHERE time_entry_id <> ''`); err != nil {
 		return err
 	}
-	if _, err := s.db.ExecContext(ctx, `CREATE INDEX IF NOT EXISTS events_source ON events(source, task_id)`); err != nil {
+	if _, err := s.q(ctx).ExecContext(ctx, `CREATE INDEX IF NOT EXISTS events_source ON events(source, task_id)`); err != nil {
 		return err
 	}
 	if err := s.migrateCompass(ctx); err != nil {
@@ -582,7 +582,7 @@ func (s *Store) migrateTimed(ctx context.Context) error {
 
 func (s *Store) hasColumn(ctx context.Context, table, column string) (bool, error) {
 	var n int
-	err := s.db.QueryRowContext(ctx, `SELECT count(*) FROM pragma_table_info(?) WHERE name = ?`, table, column).Scan(&n)
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT count(*) FROM pragma_table_info(?) WHERE name = ?`, table, column).Scan(&n)
 	return n > 0, err
 }
 
@@ -612,7 +612,7 @@ func (s *Store) resolveSpace(ctx context.Context, userID, space, projectID strin
 	}
 	if projectID != "" {
 		var ps string
-		err := s.db.QueryRowContext(ctx, `SELECT space FROM projects WHERE id = ? AND user_id = ?`, projectID, userID).Scan(&ps)
+		err := s.q(ctx).QueryRowContext(ctx, `SELECT space FROM projects WHERE id = ? AND user_id = ?`, projectID, userID).Scan(&ps)
 		if err == nil {
 			return ps, nil
 		}
@@ -632,7 +632,7 @@ func spaceClause(q string, args []any, col, space string) (string, []any) {
 }
 
 func (s *Store) ensureColumn(ctx context.Context, table, column, ddl string) error {
-	rows, err := s.db.QueryContext(ctx, `PRAGMA table_info(`+table+`)`)
+	rows, err := s.q(ctx).QueryContext(ctx, `PRAGMA table_info(`+table+`)`)
 	if err != nil {
 		return err
 	}
@@ -654,12 +654,15 @@ func (s *Store) ensureColumn(ctx context.Context, table, column, ddl string) err
 	if found {
 		return rows.Err()
 	}
-	_, err = s.db.ExecContext(ctx, `ALTER TABLE `+table+` ADD COLUMN `+column+` `+ddl)
+	_, err = s.q(ctx).ExecContext(ctx, `ALTER TABLE `+table+` ADD COLUMN `+column+` `+ddl)
 	return err
 }
 
 // tx runs fn in a transaction.
 func (s *Store) tx(ctx context.Context, fn func(*sql.Tx) error) error {
+	if t := batchTx(ctx, s); t != nil {
+		return fn(t) // inside Atomic: the batch's transaction commits or rolls back
+	}
 	t, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err

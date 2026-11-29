@@ -13,7 +13,7 @@ func (s *Store) CompletedTasks(ctx context.Context, userID string, from, to time
 	q := `SELECT ` + taskCols + ` FROM tasks t WHERE user_id = ? AND completed = 1 AND complete_ms >= ? AND complete_ms < ?`
 	args := []any{userID, ms(from), ms(to)}
 	q, args = spaceClause(q, args, "space", space)
-	rows, err := s.db.QueryContext(ctx, q+` ORDER BY complete_ms, id`, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q+` ORDER BY complete_ms, id`, args...)
 	if err != nil {
 		return nil, err
 	}

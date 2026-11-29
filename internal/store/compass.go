@@ -35,7 +35,7 @@ const (
 )
 
 func (s *Store) migrateCompass(ctx context.Context) error {
-	_, err := s.db.ExecContext(ctx, `
+	_, err := s.q(ctx).ExecContext(ctx, `
 CREATE TABLE IF NOT EXISTS compass_revisions (
 	user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 	space       TEXT NOT NULL,
@@ -121,7 +121,7 @@ func (s *Store) GetCompass(ctx context.Context, userID, space string) (Compass, 
 	if err != nil {
 		return Compass{}, err
 	}
-	c, err := scanCompass(userID, s.db.QueryRowContext(ctx, `SELECT `+compassCols+` FROM compass_revisions
+	c, err := scanCompass(userID, s.q(ctx).QueryRowContext(ctx, `SELECT `+compassCols+` FROM compass_revisions
 		WHERE user_id = ? AND space = ? ORDER BY version DESC LIMIT 1`, userID, space))
 	if errors.Is(err, sql.ErrNoRows) {
 		return Compass{UserID: userID, Space: space}, nil
@@ -191,7 +191,7 @@ func (s *Store) ListCompassRevisions(ctx context.Context, userID, space string, 
 		limit = 50
 	}
 	limit = min(limit, 500)
-	rows, err := s.db.QueryContext(ctx, `SELECT `+compassCols+` FROM compass_revisions WHERE user_id = ? AND space = ?
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT `+compassCols+` FROM compass_revisions WHERE user_id = ? AND space = ?
 		ORDER BY version DESC LIMIT ?`, userID, space, limit)
 	if err != nil {
 		return nil, err

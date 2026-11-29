@@ -292,3 +292,8 @@ func (s *Goals) SetMilestoneDone(ctx context.Context, req *pb.SetMilestoneDoneRe
 	}
 	return s.view(ctx, u, req.GoalId)
 }
+
+// BatchDeleteGoals deletes every id in one transaction, or none.
+func (s *Goals) BatchDeleteGoals(ctx context.Context, req *pb.BatchDeleteGoalsRequest) (*pb.BatchDeleteResponse, error) {
+	return batchDelete(ctx, req.GetIds(), func(u string) error { return s.Store.DeleteGoals(ctx, u, req.Ids) })
+}

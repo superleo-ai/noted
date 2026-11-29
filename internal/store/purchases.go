@@ -53,11 +53,11 @@ func (s *Store) SpendAI(ctx context.Context, userID string, now time.Time, limit
 	}
 	day := usageDay(now)
 	// Earlier days no longer matter.
-	if _, err := s.db.ExecContext(ctx, `DELETE FROM ai_usage WHERE user_id = ? AND day < ?`, userID, day); err != nil {
+	if _, err := s.q(ctx).ExecContext(ctx, `DELETE FROM ai_usage WHERE user_id = ? AND day < ?`, userID, day); err != nil {
 		return false, err
 	}
 	var n int
-	err := s.db.QueryRowContext(ctx, `INSERT INTO ai_usage (user_id, day, n) VALUES (?, ?, 1)
+	err := s.q(ctx).QueryRowContext(ctx, `INSERT INTO ai_usage (user_id, day, n) VALUES (?, ?, 1)
 		ON CONFLICT(user_id, day) DO UPDATE SET n = n + 1 WHERE n < ?
 		RETURNING n`, userID, day, limit).Scan(&n)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -71,6 +71,6 @@ func (s *Store) SpendAI(ctx context.Context, userID string, now time.Time, limit
 
 // RefundAI gives back a call SpendAI counted when the model never answered.
 func (s *Store) RefundAI(ctx context.Context, userID string, now time.Time) error {
-	_, err := s.db.ExecContext(ctx, `UPDATE ai_usage SET n = n - 1 WHERE user_id = ? AND day = ? AND n > 0`, userID, usageDay(now))
+	_, err := s.q(ctx).ExecContext(ctx, `UPDATE ai_usage SET n = n - 1 WHERE user_id = ? AND day = ? AND n > 0`, userID, usageDay(now))
 	return err
 }

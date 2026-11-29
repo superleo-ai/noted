@@ -224,7 +224,7 @@ func (s *Store) loadMilestones(ctx context.Context, goals []Goal) error {
 }
 
 func (s *Store) GetGoal(ctx context.Context, userID, id string) (Goal, error) {
-	g, err := scanGoal(s.db.QueryRowContext(ctx, `SELECT `+goalCols+` FROM goals WHERE id = ? AND user_id = ?`, id, userID))
+	g, err := scanGoal(s.q(ctx).QueryRowContext(ctx, `SELECT `+goalCols+` FROM goals WHERE id = ? AND user_id = ?`, id, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return Goal{}, ErrNotFound
 	}
@@ -417,7 +417,7 @@ func (s *Store) ListGoals(ctx context.Context, userID string, includeArchived bo
 		q += ` AND archived = 0`
 	}
 	q, args = spaceClause(q, args, "space", space)
-	rows, err := s.db.QueryContext(ctx, q, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -456,7 +456,7 @@ func (s *Store) ListGoals(ctx context.Context, userID string, includeArchived bo
 
 // ViewGoal attaches computed progress to a goal.
 func (s *Store) ViewGoal(ctx context.Context, g Goal, now time.Time) (GoalView, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT local_date, SUM(amount) FROM goal_checkins WHERE goal_id = ? GROUP BY local_date`, g.ID)
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT local_date, SUM(amount) FROM goal_checkins WHERE goal_id = ? GROUP BY local_date`, g.ID)
 	if err != nil {
 		return GoalView{}, err
 	}
@@ -475,7 +475,7 @@ func (s *Store) ViewGoal(ctx context.Context, g Goal, now time.Time) (GoalView, 
 	}
 	p := ComputeProgress(g, daily, now)
 	if g.CounterTarget > 0 {
-		if err := s.db.QueryRowContext(ctx, `SELECT COALESCE(SUM(tally), 0) FROM goal_checkins WHERE goal_id = ?`, g.ID).Scan(&p.CounterDone); err != nil {
+		if err := s.q(ctx).QueryRowContext(ctx, `SELECT COALESCE(SUM(tally), 0) FROM goal_checkins WHERE goal_id = ?`, g.ID).Scan(&p.CounterDone); err != nil {
 			return GoalView{}, err
 		}
 		p.CounterPercent = p.CounterDone / g.CounterTarget
@@ -518,7 +518,7 @@ func (s *Store) RecordCheckIn(ctx context.Context, userID, goalID string, amount
 	}
 	c := CheckIn{ID: uuid.NewString(), GoalID: goalID, UserID: userID, Time: at.UTC().Truncate(time.Millisecond),
 		Date: at.In(g.location()).Format("2006-01-02"), Amount: amount, Tally: tally, Note: note}
-	_, err = s.db.ExecContext(ctx, `INSERT INTO goal_checkins(id, goal_id, user_id, time_ms, local_date, amount, tally, note)
+	_, err = s.q(ctx).ExecContext(ctx, `INSERT INTO goal_checkins(id, goal_id, user_id, time_ms, local_date, amount, tally, note)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, c.ID, c.GoalID, c.UserID, ms(c.Time), c.Date, c.Amount, c.Tally, c.Note)
 	return c, err
 }
@@ -527,7 +527,7 @@ func (s *Store) RecordCheckIn(ctx context.Context, userID, goalID string, amount
 // time entry made is refused: it goes with the entry.
 func (s *Store) DeleteCheckIn(ctx context.Context, userID, id string) (string, error) {
 	var goalID, entryID string
-	err := s.db.QueryRowContext(ctx, `SELECT goal_id, time_entry_id FROM goal_checkins WHERE id = ? AND user_id = ?`, id, userID).Scan(&goalID, &entryID)
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT goal_id, time_entry_id FROM goal_checkins WHERE id = ? AND user_id = ?`, id, userID).Scan(&goalID, &entryID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", ErrNotFound
 	}
@@ -537,7 +537,7 @@ func (s *Store) DeleteCheckIn(ctx context.Context, userID, id string) (string, e
 	if entryID != "" {
 		return "", precondition("this check-in was made by time entry %s; edit or delete that entry instead", entryID)
 	}
-	_, err = s.db.ExecContext(ctx, `DELETE FROM goal_checkins WHERE id = ? AND user_id = ?`, id, userID)
+	_, err = s.q(ctx).ExecContext(ctx, `DELETE FROM goal_checkins WHERE id = ? AND user_id = ?`, id, userID)
 	return goalID, err
 }
 
@@ -557,7 +557,7 @@ func (s *Store) ListCheckIns(ctx context.Context, userID, goalID string, from, t
 	}
 	q += ` ORDER BY time_ms DESC LIMIT ?`
 	args = append(args, limit)
-	rows, err := s.db.QueryContext(ctx, q, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -583,7 +583,7 @@ func (s *Store) SetMilestoneDone(ctx context.Context, userID, goalID, milestoneI
 	if done {
 		doneMS = ms(time.Now())
 	}
-	res, err := s.db.ExecContext(ctx, `UPDATE goal_milestones SET done_ms = ? WHERE id = ? AND goal_id = ?`, doneMS, milestoneID, goalID)
+	res, err := s.q(ctx).ExecContext(ctx, `UPDATE goal_milestones SET done_ms = ? WHERE id = ? AND goal_id = ?`, doneMS, milestoneID, goalID)
 	if err != nil {
 		return Goal{}, err
 	}

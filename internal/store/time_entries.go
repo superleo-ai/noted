@@ -144,7 +144,7 @@ func (s *Store) checkGoal(ctx context.Context, userID, id string) error {
 		return nil
 	}
 	var one int
-	err := s.db.QueryRowContext(ctx, `SELECT 1 FROM goals WHERE id = ? AND user_id = ?`, id, userID).Scan(&one)
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT 1 FROM goals WHERE id = ? AND user_id = ?`, id, userID).Scan(&one)
 	if errors.Is(err, sql.ErrNoRows) {
 		return invalid("unknown goal %q", id)
 	}
@@ -158,7 +158,7 @@ func (s *Store) entrySpace(ctx context.Context, userID, space, projectID, goalID
 		return s.resolveSpace(ctx, userID, space, projectID)
 	}
 	var gs string
-	err := s.db.QueryRowContext(ctx, `SELECT space FROM goals WHERE id = ? AND user_id = ?`, goalID, userID).Scan(&gs)
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT space FROM goals WHERE id = ? AND user_id = ?`, goalID, userID).Scan(&gs)
 	if errors.Is(err, sql.ErrNoRows) {
 		return SpaceLife, nil
 	}
@@ -304,7 +304,7 @@ func scanEntry(r scanner) (TimeEntry, error) {
 }
 
 func (s *Store) GetTimeEntry(ctx context.Context, userID, id string) (TimeEntry, error) {
-	e, err := scanEntry(s.db.QueryRowContext(ctx, `SELECT `+timeCols+` FROM time_entries WHERE id = ? AND user_id = ?`, id, userID))
+	e, err := scanEntry(s.q(ctx).QueryRowContext(ctx, `SELECT `+timeCols+` FROM time_entries WHERE id = ? AND user_id = ?`, id, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return TimeEntry{}, ErrNotFound
 	}
@@ -313,7 +313,7 @@ func (s *Store) GetTimeEntry(ctx context.Context, userID, id string) (TimeEntry,
 
 // RunningTimer returns the user's running timer, if there is one.
 func (s *Store) RunningTimer(ctx context.Context, userID string) (TimeEntry, bool, error) {
-	e, err := scanEntry(s.db.QueryRowContext(ctx, `SELECT `+timeCols+` FROM time_entries WHERE user_id = ? AND end_ms IS NULL`, userID))
+	e, err := scanEntry(s.q(ctx).QueryRowContext(ctx, `SELECT `+timeCols+` FROM time_entries WHERE user_id = ? AND end_ms IS NULL`, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return TimeEntry{}, false, nil
 	}
@@ -483,7 +483,7 @@ func (s *Store) ListTimeEntries(ctx context.Context, userID string, f TimeFilter
 	if f.Limit <= 0 {
 		f.Limit = 50
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT `+timeCols+` FROM time_entries`+where+` ORDER BY start_ms DESC, id LIMIT ? OFFSET ?`,
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT `+timeCols+` FROM time_entries`+where+` ORDER BY start_ms DESC, id LIMIT ? OFFSET ?`,
 		append(args, f.Limit, f.Offset)...)
 	if err != nil {
 		return nil, err
@@ -517,7 +517,7 @@ func (s *Store) SummarizeTime(ctx context.Context, userID string, f TimeFilter, 
 	if err != nil {
 		return TimeSummary{}, err
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT title, title_key, minutes, start_ms, project_id, goal_id FROM time_entries`+where+
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT title, title_key, minutes, start_ms, project_id, goal_id FROM time_entries`+where+
 		` AND end_ms IS NOT NULL ORDER BY start_ms`, args...)
 	if err != nil {
 		return TimeSummary{}, err
@@ -570,7 +570,7 @@ func (s *Store) SummarizeTime(ctx context.Context, userID string, f TimeFilter, 
 			if r.Key == "" {
 				continue
 			}
-			err := s.db.QueryRowContext(ctx, `SELECT title FROM `+table+` WHERE id = ? AND user_id = ?`, r.Key, userID).Scan(&r.Label)
+			err := s.q(ctx).QueryRowContext(ctx, `SELECT title FROM `+table+` WHERE id = ? AND user_id = ?`, r.Key, userID).Scan(&r.Label)
 			if err != nil && !errors.Is(err, sql.ErrNoRows) {
 				return TimeSummary{}, err
 			}

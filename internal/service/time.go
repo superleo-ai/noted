@@ -271,3 +271,8 @@ func (s *Time) SummarizeTime(ctx context.Context, req *pb.SummarizeTimeRequest) 
 	}
 	return out, nil
 }
+
+// BatchDeleteTimeEntries deletes every id in one transaction, or none.
+func (s *Time) BatchDeleteTimeEntries(ctx context.Context, req *pb.BatchDeleteTimeEntriesRequest) (*pb.BatchDeleteResponse, error) {
+	return batchDelete(ctx, req.GetIds(), func(u string) error { return s.Store.DeleteTimeEntries(ctx, u, req.Ids) })
+}

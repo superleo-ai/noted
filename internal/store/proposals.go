@@ -72,7 +72,7 @@ func scanProposal(r scanner) (Proposal, error) {
 // created is false: a dismissed suggestion stays dismissed.
 func (s *Store) SaveProposal(ctx context.Context, p Proposal) (saved Proposal, created bool, err error) {
 	if p.Fingerprint != "" {
-		old, err := scanProposal(s.db.QueryRowContext(ctx, `SELECT `+proposalCols+` FROM proposals WHERE user_id = ? AND fingerprint = ?`, p.UserID, p.Fingerprint))
+		old, err := scanProposal(s.q(ctx).QueryRowContext(ctx, `SELECT `+proposalCols+` FROM proposals WHERE user_id = ? AND fingerprint = ?`, p.UserID, p.Fingerprint))
 		if err == nil {
 			return old, false, nil
 		}
@@ -91,13 +91,13 @@ func (s *Store) SaveProposal(ctx context.Context, p Proposal) (saved Proposal, c
 		p.Inputs = json.RawMessage("[]")
 	}
 	p.ID, p.Status, p.Created = uuid.NewString(), ProposalPending, time.Now().UTC().Truncate(time.Millisecond)
-	_, err = s.db.ExecContext(ctx, `INSERT INTO proposals(`+proposalCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+	_, err = s.q(ctx).ExecContext(ctx, `INSERT INTO proposals(`+proposalCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
 		p.ID, p.UserID, p.Kind, p.Status, p.Title, p.Reason, p.Space, p.Source, p.Fingerprint, string(p.Ops), string(p.Inputs), ms(p.Created), p.Session)
 	return p, err == nil, err
 }
 
 func (s *Store) GetProposal(ctx context.Context, userID, id string) (Proposal, error) {
-	p, err := scanProposal(s.db.QueryRowContext(ctx, `SELECT `+proposalCols+` FROM proposals WHERE id = ? AND user_id = ?`, id, userID))
+	p, err := scanProposal(s.q(ctx).QueryRowContext(ctx, `SELECT `+proposalCols+` FROM proposals WHERE id = ? AND user_id = ?`, id, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return Proposal{}, ErrNotFound
 	}
@@ -121,7 +121,7 @@ func (s *Store) ListProposals(ctx context.Context, userID, status, space string)
 		q += ` AND (space = ? OR space = '')`
 		args = append(args, space)
 	}
-	rows, err := s.db.QueryContext(ctx, q+` ORDER BY created_ms DESC, id LIMIT 200`, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q+` ORDER BY created_ms DESC, id LIMIT 200`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -141,7 +141,7 @@ func (s *Store) ListProposals(ctx context.Context, userID, status, space string)
 // ErrConflict if the proposal was already decided, so two devices cannot both
 // accept it.
 func (s *Store) DecideProposal(ctx context.Context, userID, id, status string) error {
-	res, err := s.db.ExecContext(ctx, `UPDATE proposals SET status = ?, decided_ms = ? WHERE id = ? AND user_id = ? AND status = ?`,
+	res, err := s.q(ctx).ExecContext(ctx, `UPDATE proposals SET status = ?, decided_ms = ? WHERE id = ? AND user_id = ? AND status = ?`,
 		status, ms(time.Now()), id, userID, ProposalPending)
 	if err != nil {
 		return err
@@ -163,7 +163,7 @@ func (s *Store) SupersedeSession(ctx context.Context, userID, session, kind, kee
 	if session == "" {
 		return nil
 	}
-	_, err := s.db.ExecContext(ctx, `UPDATE proposals SET status = ?, decided_ms = ?
+	_, err := s.q(ctx).ExecContext(ctx, `UPDATE proposals SET status = ?, decided_ms = ?
 		WHERE user_id = ? AND session = ? AND kind = ? AND status = ? AND id <> ?`,
 		ProposalSuperseded, ms(time.Now()), userID, session, kind, ProposalPending, keepID)
 	return err
@@ -171,14 +171,14 @@ func (s *Store) SupersedeSession(ctx context.Context, userID, session, kind, kee
 
 // ReopenProposal puts an accepted proposal back to pending (used when applying it failed).
 func (s *Store) ReopenProposal(ctx context.Context, userID, id string) error {
-	_, err := s.db.ExecContext(ctx, `UPDATE proposals SET status = ?, decided_ms = NULL WHERE id = ? AND user_id = ?`, ProposalPending, id, userID)
+	_, err := s.q(ctx).ExecContext(ctx, `UPDATE proposals SET status = ?, decided_ms = NULL WHERE id = ? AND user_id = ?`, ProposalPending, id, userID)
 	return err
 }
 
 // ExpirePending deletes pending proposals of the given source whose fingerprint
 // is not in keep: the situation that prompted them has passed.
 func (s *Store) ExpirePending(ctx context.Context, userID, source string, keep []string) error {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, fingerprint FROM proposals WHERE user_id = ? AND source = ? AND status = ?`, userID, source, ProposalPending)
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT id, fingerprint FROM proposals WHERE user_id = ? AND source = ? AND status = ?`, userID, source, ProposalPending)
 	if err != nil {
 		return err
 	}
@@ -202,7 +202,7 @@ func (s *Store) ExpirePending(ctx context.Context, userID, source string, keep [
 		return err
 	}
 	for _, id := range drop {
-		if _, err := s.db.ExecContext(ctx, `DELETE FROM proposals WHERE id = ?`, id); err != nil {
+		if _, err := s.q(ctx).ExecContext(ctx, `DELETE FROM proposals WHERE id = ?`, id); err != nil {
 			return err
 		}
 	}
@@ -211,7 +211,7 @@ func (s *Store) ExpirePending(ctx context.Context, userID, source string, keep [
 
 func (s *Store) SaveChange(ctx context.Context, c Change) (Change, error) {
 	c.ID, c.Created = uuid.NewString(), time.Now().UTC().Truncate(time.Millisecond)
-	_, err := s.db.ExecContext(ctx, `INSERT INTO changes(id, user_id, proposal_id, summary, entries, created_ms, undone_ms) VALUES (?, ?, ?, ?, ?, ?, NULL)`,
+	_, err := s.q(ctx).ExecContext(ctx, `INSERT INTO changes(id, user_id, proposal_id, summary, entries, created_ms, undone_ms) VALUES (?, ?, ?, ?, ?, ?, NULL)`,
 		c.ID, c.UserID, c.ProposalID, c.Summary, string(c.Entries), ms(c.Created))
 	return c, err
 }
@@ -229,7 +229,7 @@ func scanChange(r scanner) (Change, error) {
 }
 
 func (s *Store) GetChange(ctx context.Context, userID, id string) (Change, error) {
-	c, err := scanChange(s.db.QueryRowContext(ctx, `SELECT id, user_id, proposal_id, summary, entries, created_ms, undone_ms FROM changes WHERE id = ? AND user_id = ?`, id, userID))
+	c, err := scanChange(s.q(ctx).QueryRowContext(ctx, `SELECT id, user_id, proposal_id, summary, entries, created_ms, undone_ms FROM changes WHERE id = ? AND user_id = ?`, id, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return Change{}, ErrNotFound
 	}
@@ -237,7 +237,7 @@ func (s *Store) GetChange(ctx context.Context, userID, id string) (Change, error
 }
 
 func (s *Store) ListChanges(ctx context.Context, userID string, limit int) ([]Change, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, user_id, proposal_id, summary, entries, created_ms, undone_ms FROM changes
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT id, user_id, proposal_id, summary, entries, created_ms, undone_ms FROM changes
 		WHERE user_id = ? ORDER BY created_ms DESC, id LIMIT ?`, userID, limit)
 	if err != nil {
 		return nil, err
@@ -256,7 +256,7 @@ func (s *Store) ListChanges(ctx context.Context, userID string, limit int) ([]Ch
 
 // MarkChangeUndone flags a change as undone. ErrConflict if it already was.
 func (s *Store) MarkChangeUndone(ctx context.Context, userID, id string) error {
-	res, err := s.db.ExecContext(ctx, `UPDATE changes SET undone_ms = ? WHERE id = ? AND user_id = ? AND undone_ms IS NULL`, ms(time.Now()), id, userID)
+	res, err := s.q(ctx).ExecContext(ctx, `UPDATE changes SET undone_ms = ? WHERE id = ? AND user_id = ? AND undone_ms IS NULL`, ms(time.Now()), id, userID)
 	if err != nil {
 		return err
 	}
@@ -277,7 +277,7 @@ func (s *Store) SpaceOf(ctx context.Context, userID, kind, id string) (string, e
 		return "", invalid("unknown kind %q", kind)
 	}
 	var sp string
-	err := s.db.QueryRowContext(ctx, `SELECT space FROM `+table+` WHERE id = ? AND user_id = ?`, id, userID).Scan(&sp)
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT space FROM `+table+` WHERE id = ? AND user_id = ?`, id, userID).Scan(&sp)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}

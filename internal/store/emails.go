@@ -24,7 +24,7 @@ type EmailLogin struct {
 // EmailLogin looks up an email (already normalized by the caller).
 func (s *Store) EmailLogin(ctx context.Context, email string) (EmailLogin, error) {
 	var l EmailLogin
-	err := s.db.QueryRowContext(ctx, `SELECT user_id, password_hash FROM user_emails WHERE email = ?`, email).
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT user_id, password_hash FROM user_emails WHERE email = ?`, email).
 		Scan(&l.UserID, &l.PasswordHash)
 	if errors.Is(err, sql.ErrNoRows) {
 		return EmailLogin{}, ErrNotFound
@@ -35,7 +35,7 @@ func (s *Store) EmailLogin(ctx context.Context, email string) (EmailLogin, error
 // UserEmail returns the user's sign-in email and password hash; ErrNotFound
 // when none is set.
 func (s *Store) UserEmail(ctx context.Context, userID string) (email, hash string, err error) {
-	err = s.db.QueryRowContext(ctx, `SELECT email, password_hash FROM user_emails WHERE user_id = ?`, userID).Scan(&email, &hash)
+	err = s.q(ctx).QueryRowContext(ctx, `SELECT email, password_hash FROM user_emails WHERE user_id = ?`, userID).Scan(&email, &hash)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", "", ErrNotFound
 	}
@@ -46,7 +46,7 @@ func (s *Store) UserEmail(ctx context.Context, userID string) (email, hash strin
 func (s *Store) User(ctx context.Context, id string) (User, error) {
 	var u User
 	var created int64
-	err := s.db.QueryRowContext(ctx, `SELECT id, name, created_ms FROM users WHERE id = ?`, id).Scan(&u.ID, &u.Name, &created)
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT id, name, created_ms FROM users WHERE id = ?`, id).Scan(&u.ID, &u.Name, &created)
 	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, ErrNotFound
 	}

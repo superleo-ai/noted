@@ -11,7 +11,7 @@ import (
 func (s *Store) UserForApple(ctx context.Context, sub string) (User, error) {
 	var u User
 	var created int64
-	err := s.db.QueryRowContext(ctx, `SELECT u.id, u.name, u.created_ms FROM apple_ids a JOIN users u ON u.id = a.user_id WHERE a.sub = ?`, sub).
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT u.id, u.name, u.created_ms FROM apple_ids a JOIN users u ON u.id = a.user_id WHERE a.sub = ?`, sub).
 		Scan(&u.ID, &u.Name, &created)
 	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, ErrNotFound
@@ -38,23 +38,23 @@ func (s *Store) LinkApple(ctx context.Context, userID, sub string) error {
 		return err
 	}
 	var have int
-	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM apple_ids WHERE user_id = ?`, userID).Scan(&have); err != nil {
+	if err := s.q(ctx).QueryRowContext(ctx, `SELECT COUNT(*) FROM apple_ids WHERE user_id = ?`, userID).Scan(&have); err != nil {
 		return err
 	}
 	if have > 0 {
 		return invalid("this user already has an Apple ID linked; unlink it first")
 	}
-	_, err := s.db.ExecContext(ctx, `INSERT INTO apple_ids(sub, user_id, created_ms) VALUES (?, ?, ?)`, sub, userID, ms(time.Now()))
+	_, err := s.q(ctx).ExecContext(ctx, `INSERT INTO apple_ids(sub, user_id, created_ms) VALUES (?, ?, ?)`, sub, userID, ms(time.Now()))
 	return err
 }
 
 func (s *Store) UnlinkApple(ctx context.Context, userID string) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM apple_ids WHERE user_id = ?`, userID)
+	_, err := s.q(ctx).ExecContext(ctx, `DELETE FROM apple_ids WHERE user_id = ?`, userID)
 	return err
 }
 
 func (s *Store) AppleLinked(ctx context.Context, userID string) (bool, error) {
 	var n int
-	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM apple_ids WHERE user_id = ?`, userID).Scan(&n)
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT COUNT(*) FROM apple_ids WHERE user_id = ?`, userID).Scan(&n)
 	return n > 0, err
 }

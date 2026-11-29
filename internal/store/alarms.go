@@ -269,7 +269,7 @@ func (s *Store) AlarmsVersion(ctx context.Context, userID string) (string, error
 
 // allSchedule is every schedule item of the user, oldest first.
 func (s *Store) allSchedule(ctx context.Context, userID string) ([]Event, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+eventCols+` FROM events WHERE user_id = ? ORDER BY created_ms, rowid`, userID)
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT `+eventCols+` FROM events WHERE user_id = ? ORDER BY created_ms, rowid`, userID)
 	if err != nil {
 		return nil, err
 	}

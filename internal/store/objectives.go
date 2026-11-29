@@ -172,7 +172,7 @@ func (s *Store) CreateObjective(ctx context.Context, o Objective) (Objective, er
 }
 
 func (s *Store) GetObjective(ctx context.Context, userID, id string) (Objective, error) {
-	o, err := scanObjective(s.db.QueryRowContext(ctx, `SELECT `+objectiveCols+` FROM objectives WHERE id = ? AND user_id = ?`, id, userID))
+	o, err := scanObjective(s.q(ctx).QueryRowContext(ctx, `SELECT `+objectiveCols+` FROM objectives WHERE id = ? AND user_id = ?`, id, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return Objective{}, ErrNotFound
 	}
@@ -260,7 +260,7 @@ func (s *Store) SetObjectiveMilestoneDone(ctx context.Context, userID, objective
 	if err := objectiveMilestones.setDone(ctx, s.db, objectiveID, milestoneID, done, time.Now()); err != nil {
 		return err
 	}
-	_, err := s.db.ExecContext(ctx, `UPDATE objectives SET updated_ms = ? WHERE id = ? AND user_id = ?`, ms(time.Now()), objectiveID, userID)
+	_, err := s.q(ctx).ExecContext(ctx, `UPDATE objectives SET updated_ms = ? WHERE id = ? AND user_id = ?`, ms(time.Now()), objectiveID, userID)
 	return err
 }
 
@@ -295,7 +295,7 @@ func (s *Store) ListObjectives(ctx context.Context, userID string, includeArchiv
 		q += ` AND archived = 0`
 	}
 	q, args = spaceClause(q, args, "space", space)
-	rows, err := s.db.QueryContext(ctx, q+` ORDER BY created_ms DESC, id`, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q+` ORDER BY created_ms DESC, id`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -435,7 +435,7 @@ func (s *Store) viewObjective(ctx context.Context, o Objective, goals []GoalView
 func (s *Store) lastMeasurement(ctx context.Context, userID, objectiveID string) (*Measurement, error) {
 	var m Measurement
 	var t int64
-	err := s.db.QueryRowContext(ctx, `SELECT id, objective_id, user_id, time_ms, value, note FROM objective_measurements
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT id, objective_id, user_id, time_ms, value, note FROM objective_measurements
 		WHERE objective_id = ? AND user_id = ? ORDER BY time_ms DESC, id DESC LIMIT 1`, objectiveID, userID).
 		Scan(&m.ID, &m.ObjectiveID, &m.UserID, &t, &m.Value, &m.Note)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -467,13 +467,13 @@ func (s *Store) RecordMeasurement(ctx context.Context, userID, objectiveID strin
 		at = time.Now()
 	}
 	m := Measurement{ID: uuid.NewString(), ObjectiveID: objectiveID, UserID: userID, Time: at.UTC().Truncate(time.Millisecond), Value: value, Note: strings.TrimSpace(note)}
-	_, err = s.db.ExecContext(ctx, `INSERT INTO objective_measurements(id, objective_id, user_id, time_ms, value, note) VALUES (?, ?, ?, ?, ?, ?)`,
+	_, err = s.q(ctx).ExecContext(ctx, `INSERT INTO objective_measurements(id, objective_id, user_id, time_ms, value, note) VALUES (?, ?, ?, ?, ?, ?)`,
 		m.ID, m.ObjectiveID, m.UserID, ms(m.Time), m.Value, m.Note)
 	return m, err
 }
 
 func (s *Store) DeleteMeasurement(ctx context.Context, userID, id string) error {
-	res, err := s.db.ExecContext(ctx, `DELETE FROM objective_measurements WHERE id = ? AND user_id = ?`, id, userID)
+	res, err := s.q(ctx).ExecContext(ctx, `DELETE FROM objective_measurements WHERE id = ? AND user_id = ?`, id, userID)
 	if err != nil {
 		return err
 	}
@@ -501,7 +501,7 @@ func (s *Store) ListMeasurements(ctx context.Context, userID, objectiveID string
 	// The newest `limit` readings, returned oldest first.
 	q = `SELECT * FROM (` + q + ` ORDER BY time_ms DESC, id DESC LIMIT ?) ORDER BY time_ms, id`
 	args = append(args, limit)
-	rows, err := s.db.QueryContext(ctx, q, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}

@@ -70,3 +70,8 @@ func (s *People) DeletePerson(ctx context.Context, req *pb.DeletePersonRequest) 
 	}
 	return &emptypb.Empty{}, nil
 }
+
+// BatchDeletePeople deletes every id in one transaction, or none.
+func (s *People) BatchDeletePeople(ctx context.Context, req *pb.BatchDeletePeopleRequest) (*pb.BatchDeleteResponse, error) {
+	return batchDelete(ctx, req.GetIds(), func(u string) error { return s.Store.DeletePeople(ctx, u, req.Ids) })
+}

@@ -38,9 +38,9 @@ func (s *Store) CreateOAuthClient(ctx context.Context, name string, redirectURIs
 		return OAuthClient{}, err
 	}
 	now := time.Now()
-	_, _ = s.db.ExecContext(ctx, `DELETE FROM oauth_clients WHERE last_used_ms IS NULL AND created_ms < ?`, ms(now.Add(-unusedClientTTL)))
+	_, _ = s.q(ctx).ExecContext(ctx, `DELETE FROM oauth_clients WHERE last_used_ms IS NULL AND created_ms < ?`, ms(now.Add(-unusedClientTTL)))
 	c := OAuthClient{ID: uuid.NewString(), Name: name, RedirectURIs: redirectURIs, Created: fromMS(ms(now))}
-	_, err = s.db.ExecContext(ctx, `INSERT INTO oauth_clients(id, name, redirect_uris, created_ms) VALUES (?, ?, ?, ?)`,
+	_, err = s.q(ctx).ExecContext(ctx, `INSERT INTO oauth_clients(id, name, redirect_uris, created_ms) VALUES (?, ?, ?, ?)`,
 		c.ID, c.Name, string(uris), ms(now))
 	return c, err
 }
@@ -49,7 +49,7 @@ func (s *Store) OAuthClient(ctx context.Context, id string) (OAuthClient, error)
 	var c OAuthClient
 	var uris string
 	var created int64
-	err := s.db.QueryRowContext(ctx, `SELECT id, name, redirect_uris, created_ms FROM oauth_clients WHERE id = ?`, id).
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT id, name, redirect_uris, created_ms FROM oauth_clients WHERE id = ?`, id).
 		Scan(&c.ID, &c.Name, &uris, &created)
 	if errors.Is(err, sql.ErrNoRows) {
 		return OAuthClient{}, ErrNotFound
@@ -110,8 +110,8 @@ func newPairingCode() (string, error) {
 // with. Ended pairings and spent codes are cleaned up on the way.
 func (s *Store) CreatePairing(ctx context.Context, p Pairing) (Pairing, string, error) {
 	now := time.Now()
-	_, _ = s.db.ExecContext(ctx, `DELETE FROM pairings WHERE expires_ms < ?`, ms(now.Add(-pairingKeep)))
-	_, _ = s.db.ExecContext(ctx, `DELETE FROM oauth_codes WHERE expires_ms < ?`, ms(now))
+	_, _ = s.q(ctx).ExecContext(ctx, `DELETE FROM pairings WHERE expires_ms < ?`, ms(now.Add(-pairingKeep)))
+	_, _ = s.q(ctx).ExecContext(ctx, `DELETE FROM oauth_codes WHERE expires_ms < ?`, ms(now))
 
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
@@ -126,7 +126,7 @@ func (s *Store) CreatePairing(ctx context.Context, p Pairing) (Pairing, string, 
 		if err != nil {
 			return Pairing{}, "", err
 		}
-		res, err := s.db.ExecContext(ctx, `
+		res, err := s.q(ctx).ExecContext(ctx, `
 			INSERT OR IGNORE INTO pairings(code, poll_hash, client_id, redirect_uri, code_challenge, state, resource, created_ms, expires_ms)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			code, hashToken(poll), p.ClientID, p.RedirectURI, p.CodeChallenge, p.State, p.Resource, ms(p.Created), ms(p.Expires))
@@ -135,9 +135,9 @@ func (s *Store) CreatePairing(ctx context.Context, p Pairing) (Pairing, string, 
 		}
 		if n, _ := res.RowsAffected(); n == 1 {
 			p.Code = code
-			_, _ = s.db.ExecContext(ctx, `UPDATE oauth_clients SET last_used_ms = ? WHERE id = ?`, ms(now), p.ClientID)
+			_, _ = s.q(ctx).ExecContext(ctx, `UPDATE oauth_clients SET last_used_ms = ? WHERE id = ?`, ms(now), p.ClientID)
 			if p.ClientName == "" {
-				_ = s.db.QueryRowContext(ctx, `SELECT name FROM oauth_clients WHERE id = ?`, p.ClientID).Scan(&p.ClientName)
+				_ = s.q(ctx).QueryRowContext(ctx, `SELECT name FROM oauth_clients WHERE id = ?`, p.ClientID).Scan(&p.ClientName)
 			}
 			return p, poll, nil
 		}
@@ -155,7 +155,7 @@ const liveCond = `denied = 0 AND issued = 0 AND expires_ms > ?`
 func (s *Store) pairing(ctx context.Context, where string, args ...any) (Pairing, error) {
 	var p Pairing
 	var created, expires int64
-	err := s.db.QueryRowContext(ctx, `SELECT `+pairingCols+` WHERE `+where, args...).Scan(
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT `+pairingCols+` WHERE `+where, args...).Scan(
 		&p.Code, &p.ClientID, &p.ClientName, &p.RedirectURI, &p.CodeChallenge, &p.State, &p.Resource,
 		&created, &expires, &p.UserID, &p.Label, &p.Denied, &p.Issued)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -184,7 +184,7 @@ func (s *Store) LivePairing(ctx context.Context, code, userID string) (Pairing, 
 // ApprovePairing binds a live pairing to the user; its client gets a token of
 // that user, labelled label, when it redeems the code. Approving twice is fine.
 func (s *Store) ApprovePairing(ctx context.Context, code, userID, label string) (Pairing, error) {
-	res, err := s.db.ExecContext(ctx, `UPDATE pairings SET user_id = ?, label = ?
+	res, err := s.q(ctx).ExecContext(ctx, `UPDATE pairings SET user_id = ?, label = ?
 		WHERE code = ? AND `+liveCond+` AND (user_id IS NULL OR user_id = ?)`,
 		userID, label, code, ms(time.Now()), userID)
 	if err != nil {
@@ -198,7 +198,7 @@ func (s *Store) ApprovePairing(ctx context.Context, code, userID, label string) 
 
 // DenyPairing ends a live pairing that is unapproved or approved by userID.
 func (s *Store) DenyPairing(ctx context.Context, code, userID string) error {
-	res, err := s.db.ExecContext(ctx, `UPDATE pairings SET denied = 1
+	res, err := s.q(ctx).ExecContext(ctx, `UPDATE pairings SET denied = 1
 		WHERE code = ? AND `+liveCond+` AND (user_id IS NULL OR user_id = ?)`, code, ms(time.Now()), userID)
 	if err != nil {
 		return err
@@ -211,7 +211,7 @@ func (s *Store) DenyPairing(ctx context.Context, code, userID string) error {
 
 // DenyPairingByPoll ends a live pairing from its own browser page.
 func (s *Store) DenyPairingByPoll(ctx context.Context, poll string) (Pairing, error) {
-	res, err := s.db.ExecContext(ctx, `UPDATE pairings SET denied = 1 WHERE poll_hash = ? AND `+liveCond,
+	res, err := s.q(ctx).ExecContext(ctx, `UPDATE pairings SET denied = 1 WHERE poll_hash = ? AND `+liveCond,
 		hashToken(poll), ms(time.Now()))
 	if err != nil {
 		return Pairing{}, err

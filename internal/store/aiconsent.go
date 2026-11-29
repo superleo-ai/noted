@@ -39,6 +39,6 @@ func (s *Store) consentChanged(ctx context.Context, userID string, before bool) 
 	if err != nil || after == before {
 		return err
 	}
-	_, err = s.db.ExecContext(ctx, `UPDATE notes SET ai_indexed_ms = NULL WHERE user_id = ?`, userID)
+	_, err = s.q(ctx).ExecContext(ctx, `UPDATE notes SET ai_indexed_ms = NULL WHERE user_id = ?`, userID)
 	return err
 }

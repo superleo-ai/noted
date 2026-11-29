@@ -34,7 +34,7 @@ func checkPrefKey(key string) error {
 func (s *Store) GetPreference(ctx context.Context, userID, key string) (Preference, error) {
 	var p Preference
 	var updated int64
-	err := s.db.QueryRowContext(ctx, `SELECT key, value, version, updated_ms FROM preferences WHERE user_id = ? AND key = ?`,
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT key, value, version, updated_ms FROM preferences WHERE user_id = ? AND key = ?`,
 		userID, key).Scan(&p.Key, &p.Value, &p.Version, &updated)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Preference{}, ErrNotFound
@@ -114,7 +114,7 @@ func (s *Store) DeletePreference(ctx context.Context, userID, key string) error 
 	if err != nil {
 		return err
 	}
-	res, err := s.db.ExecContext(ctx, `DELETE FROM preferences WHERE user_id = ? AND key = ?`, userID, key)
+	res, err := s.q(ctx).ExecContext(ctx, `DELETE FROM preferences WHERE user_id = ? AND key = ?`, userID, key)
 	if err != nil {
 		return err
 	}
@@ -128,7 +128,7 @@ func (s *Store) DeletePreference(ctx context.Context, userID, key string) error 
 }
 
 func (s *Store) ListPreferences(ctx context.Context, userID, prefix string) ([]Preference, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT key, value, version, updated_ms FROM preferences
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT key, value, version, updated_ms FROM preferences
 		WHERE user_id = ? AND key LIKE ? ESCAPE '\' ORDER BY key`, userID, likeEscape(strings.ToLower(prefix))+"%")
 	if err != nil {
 		return nil, err

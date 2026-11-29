@@ -180,7 +180,7 @@ func (s *Store) CreateHolding(ctx context.Context, h Holding) (Holding, error) {
 		return Holding{}, err
 	}
 	var n int
-	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM holdings WHERE user_id = ?`, h.UserID).Scan(&n); err != nil {
+	if err := s.q(ctx).QueryRowContext(ctx, `SELECT COUNT(*) FROM holdings WHERE user_id = ?`, h.UserID).Scan(&n); err != nil {
 		return Holding{}, err
 	}
 	if n >= maxHoldings {
@@ -196,7 +196,7 @@ func (s *Store) CreateHolding(ctx context.Context, h Holding) (Holding, error) {
 	if err := s.syncDCAEvent(ctx, &h, now); err != nil {
 		return Holding{}, err
 	}
-	_, err := s.db.ExecContext(ctx, `INSERT INTO holdings(`+holdingCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+	_, err := s.q(ctx).ExecContext(ctx, `INSERT INTO holdings(`+holdingCols+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		h.ID, h.UserID, h.Symbol, h.Name, h.Currency, h.Notes, nullFloat(h.LastPrice), nullMS(h.PriceTime), h.DCAAmount, h.DCADay, h.DCATime,
 		h.DCAEvent, h.TimeZone, b2i(h.Archived), ms(h.Created), ms(h.Updated))
 	if err != nil {
@@ -212,7 +212,7 @@ func (s *Store) CreateHolding(ctx context.Context, h Holding) (Holding, error) {
 }
 
 func (s *Store) GetHolding(ctx context.Context, userID, id string) (Holding, error) {
-	h, err := scanHolding(s.db.QueryRowContext(ctx, `SELECT `+holdingCols+` FROM holdings WHERE id = ? AND user_id = ?`, id, userID))
+	h, err := scanHolding(s.q(ctx).QueryRowContext(ctx, `SELECT `+holdingCols+` FROM holdings WHERE id = ? AND user_id = ?`, id, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return Holding{}, ErrNotFound
 	}
@@ -268,7 +268,7 @@ func (s *Store) UpdateHolding(ctx context.Context, userID, id string, p HoldingP
 		return Holding{}, err
 	}
 	h.Updated = now
-	_, err = s.db.ExecContext(ctx, `UPDATE holdings SET name = ?, currency = ?, notes = ?, last_price = ?, last_price_ms = ?, dca_amount = ?, dca_day = ?, dca_time = ?,
+	_, err = s.q(ctx).ExecContext(ctx, `UPDATE holdings SET name = ?, currency = ?, notes = ?, last_price = ?, last_price_ms = ?, dca_amount = ?, dca_day = ?, dca_time = ?,
 		dca_event_id = ?, tz = ?, archived = ?, updated_ms = ? WHERE id = ? AND user_id = ?`,
 		h.Name, h.Currency, h.Notes, nullFloat(h.LastPrice), nullMS(h.PriceTime), h.DCAAmount, h.DCADay, h.DCATime, h.DCAEvent, h.TimeZone, b2i(h.Archived), ms(h.Updated), id, userID)
 	return h, err
@@ -279,7 +279,7 @@ func (s *Store) DeleteHolding(ctx context.Context, userID, id string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := s.db.ExecContext(ctx, `DELETE FROM holdings WHERE id = ? AND user_id = ?`, id, userID); err != nil {
+	if _, err := s.q(ctx).ExecContext(ctx, `DELETE FROM holdings WHERE id = ? AND user_id = ?`, id, userID); err != nil {
 		return err
 	}
 	if h.DCAEvent != "" {
@@ -437,7 +437,7 @@ func (s *Store) ListTrades(ctx context.Context, userID, holdingID string) ([]Tra
 	if _, err := s.GetHolding(ctx, userID, holdingID); err != nil {
 		return nil, err
 	}
-	return tradesIn(ctx, s.db, userID, holdingID)
+	return tradesIn(ctx, s.q(ctx), userID, holdingID)
 }
 
 // replay applies trades in time order with the average-cost method. ok is false
@@ -469,7 +469,7 @@ func replay(trades []Trade) (shares, cost, realized, bought float64, ok bool) {
 }
 
 func (s *Store) viewHolding(ctx context.Context, h Holding, now time.Time) (HoldingView, error) {
-	trades, err := tradesIn(ctx, s.db, h.UserID, h.ID)
+	trades, err := tradesIn(ctx, s.q(ctx), h.UserID, h.ID)
 	if err != nil {
 		return HoldingView{}, err
 	}
@@ -537,7 +537,7 @@ func (s *Store) ListHoldings(ctx context.Context, userID string, includeArchived
 	if !includeArchived {
 		q += ` AND archived = 0`
 	}
-	rows, err := s.db.QueryContext(ctx, q+` ORDER BY symbol`, userID)
+	rows, err := s.q(ctx).QueryContext(ctx, q+` ORDER BY symbol`, userID)
 	if err != nil {
 		return nil, err
 	}

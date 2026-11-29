@@ -27,6 +27,14 @@ func (s *Notes) changed() {
 	}
 }
 
+// noteIn is the note a client sent, owned by user u.
+func noteIn(u string, in *pb.Note) store.Note {
+	return store.Note{
+		UserID: u, Title: in.Title, Content: in.Content, Tags: in.Tags, Pinned: in.Pinned, Archived: in.Archived,
+		ProjectID: in.ProjectId, Space: spaceIn(in.Space),
+	}
+}
+
 func (s *Notes) CreateNote(ctx context.Context, req *pb.CreateNoteRequest) (*pb.Note, error) {
 	u, err := uid(ctx)
 	if err != nil {
@@ -36,15 +44,53 @@ func (s *Notes) CreateNote(ctx context.Context, req *pb.CreateNoteRequest) (*pb.
 	if in == nil {
 		return nil, status.Error(codes.InvalidArgument, "note is required")
 	}
-	n, err := s.Store.CreateNote(ctx, store.Note{
-		UserID: u, Title: in.Title, Content: in.Content, Tags: in.Tags, Pinned: in.Pinned, Archived: in.Archived,
-		ProjectID: in.ProjectId, Space: spaceIn(in.Space),
-	})
+	n, err := s.Store.CreateNote(ctx, noteIn(u, in))
 	if err != nil {
 		return nil, toStatus(err)
 	}
 	s.changed()
 	return noteToPB(n), nil
+}
+
+// BatchCreateNotes creates every note in one transaction, or none.
+func (s *Notes) BatchCreateNotes(ctx context.Context, req *pb.BatchCreateNotesRequest) (*pb.BatchCreateNotesResponse, error) {
+	u, err := uid(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := batchItems(req.GetNotes()); err != nil {
+		return nil, err
+	}
+	ns := make([]store.Note, len(req.Notes))
+	for i, in := range req.Notes {
+		ns[i] = noteIn(u, in)
+	}
+	made, err := s.Store.CreateNotes(ctx, ns)
+	if err != nil {
+		return nil, toStatus(err)
+	}
+	s.changed()
+	out := &pb.BatchCreateNotesResponse{}
+	for _, n := range made {
+		out.Notes = append(out.Notes, noteToPB(n))
+	}
+	return out, nil
+}
+
+// BatchDeleteNotes deletes every note in one transaction, or none.
+func (s *Notes) BatchDeleteNotes(ctx context.Context, req *pb.BatchDeleteNotesRequest) (*pb.BatchDeleteResponse, error) {
+	var u string
+	resp, err := batchDelete(ctx, req.GetIds(), func(user string) error {
+		u = user
+		return s.Store.DeleteNotes(ctx, user, req.Ids)
+	})
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range req.Ids {
+		s.removeFromIndex(ctx, u, id)
+	}
+	return resp, nil
 }
 
 func (s *Notes) GetNote(ctx context.Context, req *pb.GetNoteRequest) (*pb.Note, error) {
@@ -114,16 +160,23 @@ func (s *Notes) DeleteNote(ctx context.Context, req *pb.DeleteNoteRequest) (*emp
 	if err := s.Store.DeleteNote(ctx, u, req.GetId()); err != nil {
 		return nil, toStatus(err)
 	}
-	if s.AI != nil {
-		// Best effort: a stale index entry is harmless because search
-		// results are re-checked against the store.
-		go func() {
-			if err := s.AI.RemoveNote(context.WithoutCancel(ctx), u, req.GetId()); err != nil {
-				slog.Warn("remove note from ai index", "note", req.GetId(), "err", err)
-			}
-		}()
-	}
+	s.removeFromIndex(ctx, u, req.GetId())
 	return &emptypb.Empty{}, nil
+}
+
+// removeFromIndex drops a deleted note from the AI index, after the delete
+// committed.
+func (s *Notes) removeFromIndex(ctx context.Context, u, id string) {
+	if s.AI == nil {
+		return
+	}
+	// Best effort: a stale index entry is harmless because search
+	// results are re-checked against the store.
+	go func() {
+		if err := s.AI.RemoveNote(context.WithoutCancel(ctx), u, id); err != nil {
+			slog.Warn("remove note from ai index", "note", id, "err", err)
+		}
+	}()
 }
 
 func (s *Notes) ListNotes(ctx context.Context, req *pb.ListNotesRequest) (*pb.ListNotesResponse, error) {

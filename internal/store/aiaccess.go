@@ -90,13 +90,13 @@ func (s *Store) SetAIAccess(ctx context.Context, userID string, work, life bool)
 
 // ResetNoteIndexFor marks the user's notes in a space as needing (re-)indexing.
 func (s *Store) ResetNoteIndexFor(ctx context.Context, userID, space string) error {
-	_, err := s.db.ExecContext(ctx, `UPDATE notes SET ai_indexed_ms = NULL WHERE user_id = ? AND space = ?`, userID, space)
+	_, err := s.q(ctx).ExecContext(ctx, `UPDATE notes SET ai_indexed_ms = NULL WHERE user_id = ? AND space = ?`, userID, space)
 	return err
 }
 
 // NoteIDsInSpace lists the ids of the user's notes in a space.
 func (s *Store) NoteIDsInSpace(ctx context.Context, userID, space string) ([]string, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id FROM notes WHERE user_id = ? AND space = ?`, userID, space)
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT id FROM notes WHERE user_id = ? AND space = ?`, userID, space)
 	if err != nil {
 		return nil, err
 	}

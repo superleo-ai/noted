@@ -16,14 +16,14 @@ import (
 // elsewhere, or there was none.
 func (s *Store) CortexLedger(ctx context.Context, userID, target string) (map[string]string, error) {
 	var cur string
-	err := s.db.QueryRowContext(ctx, `SELECT target FROM cortex_sync_state WHERE user_id = ?`, userID).Scan(&cur)
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT target FROM cortex_sync_state WHERE user_id = ?`, userID).Scan(&cur)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && cur != target) {
 		return map[string]string{}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT item_key, hash FROM cortex_sync_items WHERE user_id = ?`, userID)
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT item_key, hash FROM cortex_sync_items WHERE user_id = ?`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -61,14 +61,14 @@ func (s *Store) CortexBegin(ctx context.Context, userID, target string, now time
 
 // CortexMark records that an item was sent with this hash.
 func (s *Store) CortexMark(ctx context.Context, userID, key, hash string, at time.Time) error {
-	_, err := s.db.ExecContext(ctx, `INSERT INTO cortex_sync_items(user_id, item_key, hash, synced_ms) VALUES (?, ?, ?, ?)
+	_, err := s.q(ctx).ExecContext(ctx, `INSERT INTO cortex_sync_items(user_id, item_key, hash, synced_ms) VALUES (?, ?, ?, ?)
 		ON CONFLICT(user_id, item_key) DO UPDATE SET hash = excluded.hash, synced_ms = excluded.synced_ms`, userID, key, hash, ms(at))
 	return err
 }
 
 // CortexForget removes an item from the ledger once its delete was sent.
 func (s *Store) CortexForget(ctx context.Context, userID, key string) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM cortex_sync_items WHERE user_id = ? AND item_key = ?`, userID, key)
+	_, err := s.q(ctx).ExecContext(ctx, `DELETE FROM cortex_sync_items WHERE user_id = ? AND item_key = ?`, userID, key)
 	return err
 }
 
@@ -77,7 +77,7 @@ func (s *Store) CortexForget(ctx context.Context, userID, key string) error {
 // does not depend on the target brain.
 
 func (s *Store) migrateCortexExtractions(ctx context.Context) error {
-	_, err := s.db.ExecContext(ctx, `
+	_, err := s.q(ctx).ExecContext(ctx, `
 CREATE TABLE IF NOT EXISTS cortex_extractions (
 	user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 	note_id      TEXT NOT NULL,
@@ -98,7 +98,7 @@ type CortexExtraction struct {
 
 // CortexExtractions returns the user's stored extractions by note id.
 func (s *Store) CortexExtractions(ctx context.Context, userID string) (map[string]CortexExtraction, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT note_id, hash, result_json FROM cortex_extractions WHERE user_id = ?`, userID)
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT note_id, hash, result_json FROM cortex_extractions WHERE user_id = ?`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +117,7 @@ func (s *Store) CortexExtractions(ctx context.Context, userID string) (map[strin
 
 // CortexExtractionPut stores or replaces a note's extraction.
 func (s *Store) CortexExtractionPut(ctx context.Context, userID, noteID, hash, result string, at time.Time) error {
-	_, err := s.db.ExecContext(ctx, `INSERT INTO cortex_extractions(user_id, note_id, hash, result_json, extracted_ms) VALUES (?, ?, ?, ?, ?)
+	_, err := s.q(ctx).ExecContext(ctx, `INSERT INTO cortex_extractions(user_id, note_id, hash, result_json, extracted_ms) VALUES (?, ?, ?, ?, ?)
 		ON CONFLICT(user_id, note_id) DO UPDATE SET hash = excluded.hash, result_json = excluded.result_json, extracted_ms = excluded.extracted_ms`,
 		userID, noteID, hash, result, ms(at))
 	return err

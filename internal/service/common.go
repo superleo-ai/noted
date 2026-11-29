@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	pb "github.com/liliang-cn/noted/gen/noted/v1"
 	"github.com/liliang-cn/noted/internal/auth"
 	"github.com/liliang-cn/noted/internal/store"
 	"google.golang.org/grpc/codes"
@@ -29,6 +30,12 @@ func uid(ctx context.Context) (string, error) {
 // toStatus maps domain errors onto gRPC codes; anything unexpected is logged
 // and returned as an opaque Internal so no SQL text leaks to clients.
 func toStatus(err error) error {
+	var item *store.ItemError
+	if errors.As(err, &item) {
+		// A batch item failed: its error's code, with the item named.
+		st := status.Convert(toStatus(item.Err))
+		return status.Error(st.Code(), item.Label()+": "+st.Message())
+	}
 	switch {
 	case err == nil:
 		return nil
@@ -100,4 +107,34 @@ func maskPaths(m *fieldmaskpb.FieldMask, allowed ...string) (map[string]bool, er
 		out[p] = true
 	}
 	return out, nil
+}
+
+// batchDelete answers a Batch Delete* RPC: del deletes every id for the user
+// in one transaction; the answer echoes the ids in request order.
+func batchDelete(ctx context.Context, ids []string, del func(u string) error) (*pb.BatchDeleteResponse, error) {
+	u, err := uid(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := store.CheckBatchSize("ids", len(ids)); err != nil {
+		return nil, toStatus(err)
+	}
+	if err := del(u); err != nil {
+		return nil, toStatus(err)
+	}
+	return &pb.BatchDeleteResponse{DeletedIds: ids}, nil
+}
+
+// batchItems checks a batch of messages is non-empty, within the cap and has
+// no missing item, so the store only sees real ones.
+func batchItems[T any](items []*T) error {
+	if err := store.CheckBatchSize("items", len(items)); err != nil {
+		return toStatus(err)
+	}
+	for i, it := range items {
+		if it == nil {
+			return status.Errorf(codes.InvalidArgument, "items[%d]: item is empty", i)
+		}
+	}
+	return nil
 }

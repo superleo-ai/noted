@@ -187,3 +187,8 @@ func (s *Projects) ListProjects(ctx context.Context, req *pb.ListProjectsRequest
 	}
 	return resp, nil
 }
+
+// BatchDeleteProjects deletes every id in one transaction, or none.
+func (s *Projects) BatchDeleteProjects(ctx context.Context, req *pb.BatchDeleteProjectsRequest) (*pb.BatchDeleteResponse, error) {
+	return batchDelete(ctx, req.GetIds(), func(u string) error { return s.Store.DeleteProjects(ctx, u, req.Ids, req.DeleteItems) })
+}

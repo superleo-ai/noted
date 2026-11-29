@@ -121,7 +121,7 @@ func (s *Store) ListTaskWork(ctx context.Context, userID, taskID string) ([]Task
 	if _, err := s.GetTask(ctx, userID, taskID); err != nil {
 		return nil, err
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT id, task_id, user_id, time_ms, minutes, progress, note FROM task_work
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT id, task_id, user_id, time_ms, minutes, progress, note FROM task_work
 		WHERE task_id = ? AND user_id = ? ORDER BY time_ms DESC, rowid DESC`, taskID, userID)
 	if err != nil {
 		return nil, err

@@ -36,7 +36,7 @@ const (
 )
 
 func (s *Store) migratePeople(ctx context.Context) error {
-	_, err := s.db.ExecContext(ctx, `
+	_, err := s.q(ctx).ExecContext(ctx, `
 CREATE TABLE IF NOT EXISTS people (
 	id         TEXT PRIMARY KEY,
 	user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -118,7 +118,7 @@ type queryer interface {
 
 // GetPerson finds a person by id, or by name ignoring case when id is empty.
 func (s *Store) GetPerson(ctx context.Context, userID, id, name string) (Person, error) {
-	return s.personBy(ctx, s.db, userID, id, name)
+	return s.personBy(ctx, s.q(ctx), userID, id, name)
 }
 
 // UpsertPerson creates the person of that name, or merges into the one there
@@ -215,7 +215,7 @@ func (s *Store) ListPeople(ctx context.Context, userID, query string, limit int)
 	if limit > 1000 {
 		limit = 1000
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT `+personCols+` FROM people WHERE user_id = ? ORDER BY name_key`, userID)
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT `+personCols+` FROM people WHERE user_id = ? ORDER BY name_key`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -269,6 +269,6 @@ func (s *Store) DeletePerson(ctx context.Context, userID, id, name string) error
 	if err != nil {
 		return err
 	}
-	_, err = s.db.ExecContext(ctx, `DELETE FROM people WHERE id = ? AND user_id = ?`, p.ID, userID)
+	_, err = s.q(ctx).ExecContext(ctx, `DELETE FROM people WHERE id = ? AND user_id = ?`, p.ID, userID)
 	return err
 }

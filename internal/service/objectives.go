@@ -231,3 +231,13 @@ func (s *Objectives) SetObjectiveMilestoneDone(ctx context.Context, req *pb.SetO
 	}
 	return s.view(ctx, u, req.ObjectiveId)
 }
+
+// BatchDeleteObjectives deletes every id in one transaction, or none.
+func (s *Objectives) BatchDeleteObjectives(ctx context.Context, req *pb.BatchDeleteObjectivesRequest) (*pb.BatchDeleteResponse, error) {
+	return batchDelete(ctx, req.GetIds(), func(u string) error { return s.Store.DeleteObjectives(ctx, u, req.Ids) })
+}
+
+// BatchDeleteMeasurements deletes every id in one transaction, or none.
+func (s *Objectives) BatchDeleteMeasurements(ctx context.Context, req *pb.BatchDeleteMeasurementsRequest) (*pb.BatchDeleteResponse, error) {
+	return batchDelete(ctx, req.GetIds(), func(u string) error { return s.Store.DeleteMeasurements(ctx, u, req.Ids) })
+}

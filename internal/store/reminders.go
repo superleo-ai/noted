@@ -128,7 +128,7 @@ func (s *Store) ListReminders(ctx context.Context, userID string, since time.Tim
 	q := `SELECT id, user_id, kind, ref_id, title, due_ms, fire_ms, space, notify FROM reminders WHERE user_id = ? AND fire_ms >= ?`
 	args := []any{userID, ms(since)}
 	q, args = spaceClause(q, args, "space", space)
-	rows, err := s.db.QueryContext(ctx, q+` ORDER BY fire_ms DESC LIMIT ?`, append(args, limit)...)
+	rows, err := s.q(ctx).QueryContext(ctx, q+` ORDER BY fire_ms DESC LIMIT ?`, append(args, limit)...)
 	if err != nil {
 		return nil, err
 	}
@@ -148,6 +148,6 @@ func (s *Store) ListReminders(ctx context.Context, userID string, since time.Tim
 
 // PruneReminders deletes reminder history older than cutoff.
 func (s *Store) PruneReminders(ctx context.Context, cutoff time.Time) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM reminders WHERE fire_ms < ?`, ms(cutoff))
+	_, err := s.q(ctx).ExecContext(ctx, `DELETE FROM reminders WHERE fire_ms < ?`, ms(cutoff))
 	return err
 }

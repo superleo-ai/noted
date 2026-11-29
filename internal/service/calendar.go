@@ -30,6 +30,26 @@ func (s *Calendar) zone() string {
 
 // ---- events ----
 
+// eventIn is the event a client sent, owned by user u; an alarm-style schedule
+// that names no zone gets the server's.
+func (s *Calendar) eventIn(u string, in *pb.Event) store.Event {
+	e := eventFromPB(in)
+	e.UserID = u
+	if e.Rule != nil && e.Rule.TimeZone == "" && e.TimeZone == "" {
+		e.Rule.TimeZone = s.zone()
+	}
+	return e
+}
+
+// taskIn is the task a client sent, owned by user u.
+func taskIn(u string, in *pb.Task) store.Task {
+	return store.Task{
+		UserID: u, Title: in.Title, Notes: in.Notes, Due: timePtr(in.DueTime), Priority: int(in.Priority),
+		Done: in.Completed, Remind: timePtr(in.RemindTime), Tags: in.Tags,
+		ProjectID: in.ProjectId, Space: spaceIn(in.Space), RRule: in.Rrule, Notify: in.Notify,
+	}
+}
+
 func (s *Calendar) CreateEvent(ctx context.Context, req *pb.CreateEventRequest) (*pb.Event, error) {
 	u, err := uid(ctx)
 	if err != nil {
@@ -38,16 +58,69 @@ func (s *Calendar) CreateEvent(ctx context.Context, req *pb.CreateEventRequest) 
 	if req.GetEvent() == nil {
 		return nil, status.Error(codes.InvalidArgument, "event is required")
 	}
-	e := eventFromPB(req.Event)
-	e.UserID = u
-	if e.Rule != nil && e.Rule.TimeZone == "" && e.TimeZone == "" {
-		e.Rule.TimeZone = s.zone()
-	}
-	out, err := s.Store.CreateEvent(ctx, e)
+	out, err := s.Store.CreateEvent(ctx, s.eventIn(u, req.Event))
 	if err != nil {
 		return nil, toStatus(err)
 	}
 	return eventToPB(out), nil
+}
+
+// BatchCreateEvents creates every event in one transaction, or none.
+func (s *Calendar) BatchCreateEvents(ctx context.Context, req *pb.BatchCreateEventsRequest) (*pb.BatchCreateEventsResponse, error) {
+	u, err := uid(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := batchItems(req.GetEvents()); err != nil {
+		return nil, err
+	}
+	es := make([]store.Event, len(req.Events))
+	for i, in := range req.Events {
+		es[i] = s.eventIn(u, in)
+	}
+	made, err := s.Store.CreateEvents(ctx, es)
+	if err != nil {
+		return nil, toStatus(err)
+	}
+	out := &pb.BatchCreateEventsResponse{}
+	for _, e := range made {
+		out.Events = append(out.Events, eventToPB(e))
+	}
+	return out, nil
+}
+
+// BatchDeleteEvents deletes every event in one transaction, or none.
+func (s *Calendar) BatchDeleteEvents(ctx context.Context, req *pb.BatchDeleteEventsRequest) (*pb.BatchDeleteResponse, error) {
+	return batchDelete(ctx, req.GetIds(), func(u string) error { return s.Store.DeleteEvents(ctx, u, req.Ids) })
+}
+
+// BatchCreateTasks creates every task in one transaction, or none.
+func (s *Calendar) BatchCreateTasks(ctx context.Context, req *pb.BatchCreateTasksRequest) (*pb.BatchCreateTasksResponse, error) {
+	u, err := uid(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := batchItems(req.GetTasks()); err != nil {
+		return nil, err
+	}
+	ts := make([]store.Task, len(req.Tasks))
+	for i, in := range req.Tasks {
+		ts[i] = taskIn(u, in)
+	}
+	made, err := s.Store.CreateTasks(ctx, ts)
+	if err != nil {
+		return nil, toStatus(err)
+	}
+	out := &pb.BatchCreateTasksResponse{}
+	for _, t := range made {
+		out.Tasks = append(out.Tasks, taskToPB(t))
+	}
+	return out, nil
+}
+
+// BatchDeleteTasks deletes every task in one transaction, or none.
+func (s *Calendar) BatchDeleteTasks(ctx context.Context, req *pb.BatchDeleteTasksRequest) (*pb.BatchDeleteResponse, error) {
+	return batchDelete(ctx, req.GetIds(), func(u string) error { return s.Store.DeleteTasks(ctx, u, req.Ids) })
 }
 
 func (s *Calendar) GetEvent(ctx context.Context, req *pb.GetEventRequest) (*pb.Event, error) {
@@ -198,11 +271,7 @@ func (s *Calendar) CreateTask(ctx context.Context, req *pb.CreateTaskRequest) (*
 	if in == nil {
 		return nil, status.Error(codes.InvalidArgument, "task is required")
 	}
-	t, err := s.Store.CreateTask(ctx, store.Task{
-		UserID: u, Title: in.Title, Notes: in.Notes, Due: timePtr(in.DueTime), Priority: int(in.Priority),
-		Done: in.Completed, Remind: timePtr(in.RemindTime), Tags: in.Tags,
-		ProjectID: in.ProjectId, Space: spaceIn(in.Space), RRule: in.Rrule, Notify: in.Notify,
-	})
+	t, err := s.Store.CreateTask(ctx, taskIn(u, in))
 	if err != nil {
 		return nil, toStatus(err)
 	}

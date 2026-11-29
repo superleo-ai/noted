@@ -325,7 +325,7 @@ func (s *Store) CreateEvent(ctx context.Context, e Event) (Event, error) {
 	if err != nil {
 		return Event{}, err
 	}
-	_, err = s.db.ExecContext(ctx, `
+	_, err = s.q(ctx).ExecContext(ctx, `
 		INSERT INTO events(id, user_id, title, description, location, start_ms, end_ms, all_day, tz, rrule,
 		                   remind_before, project_id, space, created_ms, updated_ms,
 		                   notify, rule, holiday_policy, region, enabled, original_text, source, task_id, completed)
@@ -383,7 +383,7 @@ func scanEvent(r scanner, extra ...any) (Event, error) {
 }
 
 func (s *Store) GetEvent(ctx context.Context, userID, id string) (Event, error) {
-	e, err := scanEvent(s.db.QueryRowContext(ctx, `SELECT `+eventCols+` FROM events WHERE id = ? AND user_id = ?`, id, userID))
+	e, err := scanEvent(s.q(ctx).QueryRowContext(ctx, `SELECT `+eventCols+` FROM events WHERE id = ? AND user_id = ?`, id, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return Event{}, ErrNotFound
 	}
@@ -499,7 +499,7 @@ func (s *Store) UpdateEvent(ctx context.Context, userID, id string, p EventPatch
 	e.Updated = time.Now().UTC().Truncate(time.Millisecond)
 	// Rescheduling, a new rule, lead or notify re-arms the reminder.
 	rearm := !e.Start.Equal(oldStart) || rule != oldRuleJSON || nullInt(e.RemindBefore) != oldRemind || e.Notify != oldNotify
-	_, err = s.db.ExecContext(ctx, `
+	_, err = s.q(ctx).ExecContext(ctx, `
 		UPDATE events SET title = ?, description = ?, location = ?, start_ms = ?, end_ms = ?, all_day = ?, tz = ?,
 		                  rrule = ?, remind_before = ?, project_id = ?, space = ?, updated_ms = ?,
 		                  notify = ?, rule = ?, holiday_policy = ?, region = ?, enabled = ?, original_text = ?,
@@ -638,7 +638,7 @@ func (s *Store) scheduleCandidates(ctx context.Context, userID string, from, to 
 		AND source IN (?` + strings.Repeat(", ?", len(sources)-1) + `)`
 	args := append([]any{userID, ms(to), ms(from), ms(from)}, sources...)
 	q, args = spaceClause(q, args, "space", space)
-	rows, err := s.db.QueryContext(ctx, q, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -726,7 +726,7 @@ func (s *Store) ListFires(ctx context.Context, userID string, from, to time.Time
 // once, ordered by start. Alarms and to-dos' schedules are not among them:
 // they are listed as alarms and tasks.
 func (s *Store) AllEvents(ctx context.Context, userID string) ([]Event, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+eventCols+` FROM events WHERE user_id = ? AND source = ? ORDER BY start_ms, id`, userID, SourceEvent)
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT `+eventCols+` FROM events WHERE user_id = ? AND source = ? ORDER BY start_ms, id`, userID, SourceEvent)
 	if err != nil {
 		return nil, err
 	}

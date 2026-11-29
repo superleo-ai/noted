@@ -76,7 +76,7 @@ func (s *Store) checkProject(ctx context.Context, userID, id string) error {
 		return nil
 	}
 	var one int
-	err := s.db.QueryRowContext(ctx, `SELECT 1 FROM projects WHERE id = ? AND user_id = ?`, id, userID).Scan(&one)
+	err := s.q(ctx).QueryRowContext(ctx, `SELECT 1 FROM projects WHERE id = ? AND user_id = ?`, id, userID).Scan(&one)
 	if errors.Is(err, sql.ErrNoRows) {
 		return invalid("unknown project %q", id)
 	}
@@ -107,7 +107,7 @@ func (s *Store) CreateProject(ctx context.Context, p Project) (Project, error) {
 	}
 	now := time.Now().UTC().Truncate(time.Millisecond)
 	p.ID, p.Created, p.Updated = uuid.NewString(), now, now
-	_, err = s.db.ExecContext(ctx, `
+	_, err = s.q(ctx).ExecContext(ctx, `
 		INSERT INTO projects(id, user_id, title, notes, pinned, archived, start_ms, due_ms, space, created_ms, updated_ms)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		p.ID, p.UserID, p.Title, p.Notes, b2i(p.Pinned), b2i(p.Archived), nullMS(p.Start), nullMS(p.Due), p.Space, ms(p.Created), ms(p.Updated))
@@ -131,7 +131,7 @@ func scanProject(r scanner) (Project, error) {
 }
 
 func (s *Store) getProject(ctx context.Context, userID, id string) (Project, error) {
-	p, err := scanProject(s.db.QueryRowContext(ctx, `SELECT `+projectCols+` FROM projects WHERE id = ? AND user_id = ?`, id, userID))
+	p, err := scanProject(s.q(ctx).QueryRowContext(ctx, `SELECT `+projectCols+` FROM projects WHERE id = ? AND user_id = ?`, id, userID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return Project{}, ErrNotFound
 	}
@@ -171,7 +171,7 @@ func (s *Store) UpdateProject(ctx context.Context, userID, id string, patch Proj
 		return ProjectView{}, err
 	}
 	p.Updated = time.Now().UTC().Truncate(time.Millisecond)
-	_, err = s.db.ExecContext(ctx, `
+	_, err = s.q(ctx).ExecContext(ctx, `
 		UPDATE projects SET title = ?, notes = ?, pinned = ?, archived = ?, start_ms = ?, due_ms = ?, space = ?, updated_ms = ?
 		WHERE id = ? AND user_id = ?`,
 		p.Title, p.Notes, b2i(p.Pinned), b2i(p.Archived), nullMS(p.Start), nullMS(p.Due), p.Space, ms(p.Updated), id, userID)
@@ -240,7 +240,7 @@ func (s *Store) ListProjects(ctx context.Context, userID string, f ProjectFilter
 		q += ` AND pinned = 1`
 	}
 	q, args = spaceClause(q, args, "space", f.Space)
-	rows, err := s.db.QueryContext(ctx, q, args...)
+	rows, err := s.q(ctx).QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -319,7 +319,7 @@ func (s *Store) GetProject(ctx context.Context, userID, id string, now time.Time
 }
 
 func (s *Store) projectEvents(ctx context.Context, userID, projectID string) ([]Event, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT `+eventCols+` FROM events WHERE user_id = ? AND project_id = ? AND source <> 'task' ORDER BY start_ms`, userID, projectID)
+	rows, err := s.q(ctx).QueryContext(ctx, `SELECT `+eventCols+` FROM events WHERE user_id = ? AND project_id = ? AND source <> 'task' ORDER BY start_ms`, userID, projectID)
 	if err != nil {
 		return nil, err
 	}
@@ -343,7 +343,7 @@ func (s *Store) viewOf(ctx context.Context, p Project, now time.Time, loc *time.
 func (s *Store) projectProgress(ctx context.Context, p Project, now time.Time, loc *time.Location) (ProjectProgress, error) {
 	var pr ProjectProgress
 	var done, overdue sql.NullInt64
-	err := s.db.QueryRowContext(ctx, `
+	err := s.q(ctx).QueryRowContext(ctx, `
 		SELECT COUNT(*), SUM(completed),
 		       SUM(CASE WHEN completed = 0 AND due_ms IS NOT NULL AND due_ms < ? THEN 1 ELSE 0 END)
 		FROM tasks WHERE project_id = ? AND user_id = ?`, ms(now), p.ID, p.UserID).Scan(&pr.TasksTotal, &done, &overdue)
@@ -354,10 +354,10 @@ func (s *Store) projectProgress(ctx context.Context, p Project, now time.Time, l
 	if pr.TasksTotal > 0 {
 		pr.Percent = float64(pr.TasksDone) / float64(pr.TasksTotal)
 	}
-	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM notes WHERE project_id = ? AND user_id = ? AND archived = 0`, p.ID, p.UserID).Scan(&pr.NotesCount); err != nil {
+	if err := s.q(ctx).QueryRowContext(ctx, `SELECT COUNT(*) FROM notes WHERE project_id = ? AND user_id = ? AND archived = 0`, p.ID, p.UserID).Scan(&pr.NotesCount); err != nil {
 		return pr, err
 	}
-	if err := s.db.QueryRowContext(ctx, `SELECT COALESCE(SUM(minutes), 0) FROM time_entries WHERE project_id = ? AND user_id = ? AND end_ms IS NOT NULL`,
+	if err := s.q(ctx).QueryRowContext(ctx, `SELECT COALESCE(SUM(minutes), 0) FROM time_entries WHERE project_id = ? AND user_id = ? AND end_ms IS NOT NULL`,
 		p.ID, p.UserID).Scan(&pr.TimeMinutes); err != nil {
 		return pr, err
 	}
@@ -365,7 +365,7 @@ func (s *Store) projectProgress(ctx context.Context, p Project, now time.Time, l
 	// The next thing that needs attention: an open task's due date or an upcoming event.
 	var dueMS sql.NullInt64
 	var title string
-	err = s.db.QueryRowContext(ctx, `SELECT due_ms, title FROM tasks
+	err = s.q(ctx).QueryRowContext(ctx, `SELECT due_ms, title FROM tasks
 		WHERE project_id = ? AND user_id = ? AND completed = 0 AND due_ms IS NOT NULL ORDER BY due_ms LIMIT 1`,
 		p.ID, p.UserID).Scan(&dueMS, &title)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
