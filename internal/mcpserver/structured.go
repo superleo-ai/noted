@@ -171,6 +171,7 @@ type noteOut struct {
 	Link       string   `json:"link"`
 	Title      string   `json:"title"`
 	Content    string   `json:"content" jsonschema:"Markdown"`
+	Truncated  bool     `json:"contentTruncated,omitempty" jsonschema:"get_project with detail summary: content is only the start; get_note has all of it"`
 	Tags       []string `json:"tags,omitempty"`
 	Pinned     bool     `json:"pinned"`
 	Archived   bool     `json:"archived"`
@@ -447,6 +448,8 @@ type eventsOut struct {
 	Unscheduled []*taskOut  `json:"unscheduled,omitempty" jsonschema:"with include_tasks: the open to-dos that have no time yet, to be scheduled (give them a due) or left as they are"`
 	From        string      `json:"from"`
 	To          string      `json:"to"`
+	Total       *int        `json:"total,omitempty" jsonschema:"with limit: how many items match in all"`
+	NextCursor  string      `json:"nextCursor,omitempty" jsonschema:"more items follow: pass this as cursor to get them"`
 }
 
 type searchOut struct {

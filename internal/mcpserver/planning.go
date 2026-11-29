@@ -106,13 +106,28 @@ func (t *tools) registerPlanning(s *mcp.Server) {
 			}
 			return reply(r, &listOut[*projectOut]{Items: items(r.Projects, t.project)})
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "get_project", Description: "One project with all its tasks, events, notes, goals and objectives. progress.daysLeft counts days until the project's start, or until its due date when it has no start.", Annotations: readOnly},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in idIn) (*mcp.CallToolResult, *projectDetailOut, error) {
+	mcp.AddTool(s, &mcp.Tool{Name: "get_project", Description: "One project with all its tasks, events, notes, goals and objectives. goals lists every goal of the project, including those that also belong to one of its objectives (which list them too). progress.daysLeft counts days until the project's start, or until its due date when it has no start." + getProjectDoc, Annotations: readOnly},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in getProjectIn) (*mcp.CallToolResult, *projectDetailOut, error) {
+			detail, err := checkDetail(in.Detail)
+			if err != nil {
+				return nil, nil, err
+			}
 			r, err := t.projs.GetProject(ctx, &pb.GetProjectRequest{Id: in.ID})
 			if err != nil {
 				return nil, nil, err
 			}
-			return reply(r, t.projectDetail(r))
+			if err := t.projectGoals(ctx, r, in.ID); err != nil {
+				return nil, nil, err
+			}
+			var cut map[string]bool
+			if detail == detailSummary {
+				cut = summarizeNotes(r)
+			}
+			out := t.projectDetail(r)
+			for _, n := range out.Notes {
+				n.Truncated = cut[n.ID]
+			}
+			return reply(r, out)
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "create_project", Description: "Create a project. Then add tasks, events, notes, goals and objectives to it by passing its id as project_id to the create_* tools; move existing ones in with project_id on update_task, update_event, update_note, update_goal or update_objective.", Annotations: additive},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in createProjectIn) (*mcp.CallToolResult, *projectOut, error) {

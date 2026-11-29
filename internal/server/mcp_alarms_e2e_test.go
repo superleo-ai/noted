@@ -132,6 +132,18 @@ func TestMCPAlarms(t *testing.T) {
 	if len(arr(t, sc["days"])) != 0 {
 		t.Fatalf("2031: %v", sc)
 	}
+	if note, _ := sc["note"].(string); !strings.Contains(note, "no CN holiday data for 2031") {
+		t.Fatalf("2031 must say it has no data: %v", sc)
+	}
+	// 2027 follows the State Council notice of 2026-11-05 (国办发明电〔2026〕10号).
+	_, sc, _ = callS(t, cs, "get_holidays", map[string]any{"year": 2027})
+	days27 := arr(t, sc["days"])
+	if len(days27) != 34 || sc["note"] != nil {
+		t.Fatalf("2027: %d days, note %v", len(days27), sc["note"])
+	}
+	if d := obj(t, days27[len(days27)-1]); d["date"] != "2027-10-09" || d["kind"] != "workday" {
+		t.Fatalf("last 2027 day: %v", d)
+	}
 	if text, _, isErr := callS(t, cs, "get_holidays", map[string]any{"region": "US"}); !isErr || !strings.Contains(text, "only CN") {
 		t.Fatalf("US: %q", text)
 	}
