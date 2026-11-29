@@ -358,12 +358,12 @@ func (t *tools) registerAlarms(s *mcp.Server) {
 			}
 			return reply(r, t.alarm(r))
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "delete_alarm", Description: "Permanently delete an alarm (删除闹钟); the same as delete_event on it. To pause one instead, update_alarm with enabled false.", Annotations: deleting},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in idIn) (*mcp.CallToolResult, *deletedOut, error) {
-			if _, err := t.alarms.DeleteAlarm(ctx, &pb.DeleteAlarmRequest{Id: in.ID}); err != nil {
-				return nil, nil, err
-			}
-			return deleted("alarm", "alarm", in.ID)
+	mcp.AddTool(s, &mcp.Tool{Name: "delete_alarm", Description: "Permanently delete an alarm (删除闹钟); the same as delete_event on it. To pause one instead, update_alarm with enabled false." + batchDeleteDesc, Annotations: deleting},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteIn) (*mcp.CallToolResult, *deletedOut, error) {
+			return deleteMany(ctx, in, "alarm", "alarm", func(ctx context.Context, id string) error {
+				_, err := t.alarms.DeleteAlarm(ctx, &pb.DeleteAlarmRequest{Id: id})
+				return err
+			})
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "get_holidays", Description: "The statutory holiday calendar alarms follow (法定节假日 and 调休补班): the days off and the weekend days worked instead, for a year. Only CN (mainland China) has data.", Annotations: readOnly},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in holidaysIn) (*mcp.CallToolResult, *holidaysOut, error) {

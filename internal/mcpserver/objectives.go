@@ -222,12 +222,12 @@ func (t *tools) registerObjectives(s *mcp.Server) {
 			}
 			return reply(r, t.objective(r))
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "delete_objective", Description: "Permanently delete an objective and its readings. Its dimensions stay, as stand-alone goals.", Annotations: deleting},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in idIn) (*mcp.CallToolResult, *deletedOut, error) {
-			if _, err := t.objs.DeleteObjective(ctx, &pb.DeleteObjectiveRequest{Id: in.ID}); err != nil {
-				return nil, nil, err
-			}
-			return deleted("objective", "objective", in.ID)
+	mcp.AddTool(s, &mcp.Tool{Name: "delete_objective", Description: "Permanently delete an objective and its readings. Its dimensions stay, as stand-alone goals." + batchDeleteDesc, Annotations: deleting},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteIn) (*mcp.CallToolResult, *deletedOut, error) {
+			return deleteMany(ctx, in, "objective", "objective", func(ctx context.Context, id string) error {
+				_, err := t.objs.DeleteObjective(ctx, &pb.DeleteObjectiveRequest{Id: id})
+				return err
+			})
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "set_objective_milestone_done", Description: "Tick (or untick) one of an objective's milestones (ids from get_objective). Returns the objective with its new progress.", Annotations: editing},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in objectiveMilestoneDoneIn) (*mcp.CallToolResult, *objectiveOut, error) {
@@ -257,12 +257,12 @@ func (t *tools) registerObjectives(s *mcp.Server) {
 			}
 			return reply(r, &listOut[*readingOut]{Items: items(r.Measurements, t.reading)})
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "delete_reading", Description: "Remove a recorded metric value (id from list_readings).", Annotations: deleting},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in idIn) (*mcp.CallToolResult, *deletedOut, error) {
-			if _, err := t.objs.DeleteMeasurement(ctx, &pb.DeleteMeasurementRequest{Id: in.ID}); err != nil {
-				return nil, nil, err
-			}
-			return deleted("reading", "reading", in.ID)
+	mcp.AddTool(s, &mcp.Tool{Name: "delete_reading", Description: "Remove a recorded metric value (id from list_readings)." + batchDeleteDesc, Annotations: deleting},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteIn) (*mcp.CallToolResult, *deletedOut, error) {
+			return deleteMany(ctx, in, "reading", "reading", func(ctx context.Context, id string) error {
+				_, err := t.objs.DeleteMeasurement(ctx, &pb.DeleteMeasurementRequest{Id: id})
+				return err
+			})
 		})
 
 	// Goals beyond create, list and check-in.
@@ -320,12 +320,12 @@ func (t *tools) registerObjectives(s *mcp.Server) {
 			}
 			return reply(r, t.goal(r))
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "delete_goal", Description: "Permanently delete a recurring goal and its check-ins.", Annotations: deleting},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in idIn) (*mcp.CallToolResult, *deletedOut, error) {
-			if _, err := t.goals.DeleteGoal(ctx, &pb.DeleteGoalRequest{Id: in.ID}); err != nil {
-				return nil, nil, err
-			}
-			return deleted("goal", "goal", in.ID)
+	mcp.AddTool(s, &mcp.Tool{Name: "delete_goal", Description: "Permanently delete a recurring goal and its check-ins." + batchDeleteDesc, Annotations: deleting},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteIn) (*mcp.CallToolResult, *deletedOut, error) {
+			return deleteMany(ctx, in, "goal", "goal", func(ctx context.Context, id string) error {
+				_, err := t.goals.DeleteGoal(ctx, &pb.DeleteGoalRequest{Id: id})
+				return err
+			})
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "list_check_ins", Description: "A goal's check-ins, newest first.", Annotations: readOnly},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in listCheckInsIn) (*mcp.CallToolResult, *listOut[*checkInOut], error) {

@@ -102,9 +102,12 @@ type money struct {
 }
 
 type deletedOut struct {
-	Deleted string   `json:"deleted" jsonschema:"the id of what was deleted"`
-	Kind    string   `json:"kind" jsonschema:"task, event, note, project, goal, objective, time, reading, taskWork, alarm or person"`
-	Task    *taskOut `json:"task,omitempty" jsonschema:"delete_task_work only: the task with its totals recomputed"`
+	Deleted   string         `json:"deleted,omitempty" jsonschema:"the id of what was deleted (single form)"`
+	Kind      string         `json:"kind" jsonschema:"task, event, note, project, goal, objective, time, reading, taskWork, alarm or person"`
+	Task      *taskOut       `json:"task,omitempty" jsonschema:"delete_task_work only: the task with its totals recomputed"`
+	Results   []*batchResult `json:"results,omitempty" jsonschema:"batch form (ids): one entry per id, in request order, ok or the error; not atomic"`
+	Succeeded int            `json:"succeeded,omitempty" jsonschema:"batch form: how many were deleted"`
+	Failed    int            `json:"failed,omitempty" jsonschema:"batch form: how many were not (unknown id, ...)"`
 }
 
 type taskOut struct {

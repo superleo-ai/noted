@@ -54,8 +54,8 @@ type createGoalIn struct {
 	ProjectID     string   `json:"project_id,omitempty"`
 }
 type deleteProjectIn struct {
-	ID          string `json:"id"`
-	DeleteItems bool   `json:"delete_items,omitempty" jsonschema:"also delete the project's tasks, events and notes; by default they are kept and just leave the project"`
+	deleteIn
+	DeleteItems bool `json:"delete_items,omitempty" jsonschema:"also delete the project's tasks, events and notes; by default they are kept and just leave the project"`
 }
 type checkInIn struct {
 	GoalID string  `json:"goal_id"`
@@ -180,12 +180,12 @@ func (t *tools) registerPlanning(s *mcp.Server) {
 			return reply(r, t.project(r))
 		})
 
-	mcp.AddTool(s, &mcp.Tool{Name: "delete_project", Description: "Permanently delete a project. Its tasks, events and notes are kept (they just leave the project) unless delete_items is true.", Annotations: deleting},
+	mcp.AddTool(s, &mcp.Tool{Name: "delete_project", Description: "Permanently delete a project. Its tasks, events and notes are kept (they just leave the project) unless delete_items is true." + batchDeleteDesc, Annotations: deleting},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteProjectIn) (*mcp.CallToolResult, *deletedOut, error) {
-			if _, err := t.projs.DeleteProject(ctx, &pb.DeleteProjectRequest{Id: in.ID, DeleteItems: in.DeleteItems}); err != nil {
-				return nil, nil, err
-			}
-			return deleted("project", "project", in.ID)
+			return deleteMany(ctx, in.deleteIn, "project", "project", func(ctx context.Context, id string) error {
+				_, err := t.projs.DeleteProject(ctx, &pb.DeleteProjectRequest{Id: id, DeleteItems: in.DeleteItems})
+				return err
+			})
 		})
 
 	mcp.AddTool(s, &mcp.Tool{Name: "list_goals", Description: "Recurring goals (3 workouts a week, 140 minutes of study a week) with this period's progress, whether the user is behind pace, and the streak.", Annotations: readOnly},

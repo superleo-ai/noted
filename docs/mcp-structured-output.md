@@ -181,7 +181,7 @@ ask), `status`, `title`, `reason?`, `space`, `source` (`rules` or `ai`), `operat
 | `accept_suggestion` | `{suggestion, change?}` |
 | `list_changes` | `{items: [change]}` |
 | `undo_change` | change |
-| `delete_task`, `delete_event`, `delete_note`, `delete_project`, `delete_goal`, `delete_objective`, `delete_holding`, `delete_time_entry`, `delete_trade`, `delete_reading`, `delete_alarm` | `{deleted: <id>, kind}` |
+| `delete_task`, `delete_event`, `delete_note`, `delete_project`, `delete_goal`, `delete_objective`, `delete_holding`, `delete_time_entry`, `delete_trade`, `delete_reading`, `delete_alarm` | `{deleted: <id>, kind}`; with `ids` (batch) `{kind, results: [{index, id, ok, error?}], succeeded, failed}` |
 | `delete_task_work` | `{deleted: <id>, kind: "taskWork", task}` (the task with its totals recomputed) |
 | `ask_assistant` | `{reply, sessionId, toolsUsed?, suggestion?, change?, references?: [{kind, id, link, title, time?}]}` |
 | `summarize_note` | `{noteId, summary}` |

@@ -311,6 +311,8 @@ claude mcp add noted -e NOTED_ADDR=127.0.0.1:43872 -e NOTED_TOKEN=<token> -- /pa
 | 建议 | `list_suggestions` `accept_suggestion` `dismiss_suggestion` `propose_schedule` `weekly_review` `list_changes` `undo_change` |
 | AI | `ask_assistant` `summarize_note` `suggest_tags` `daily_briefing` `plan_from_text` `extract_tasks`(仅服务端开了 AI 时才出现) |
 
+批量:`delete_task` `delete_event` `delete_note` `delete_project` `delete_goal` `delete_objective` `delete_reading` `delete_time_entry` `delete_alarm` 用 `ids`(数组)代替 `id`,`delete_person` 用 `ids` 或 `names`;`create_task` `create_event` `create_note` 用 `items`(数组)代替单个字段,顶层字段(除 `title`)对每一项生效、项里写了就以项为准。一次最多 200 项,不是原子的:结果里每项各有 `ok` 或 `error`(不存在的 id 会报错,不会被忽略),成功的保留。
+
 带 `space` 参数的工具可传 `work` 或 `life`,不传就是两边都看;`create_task` 等传 `project_id` 就加进项目,已有的待办、日程、笔记、目标、大目标用 `update_*` 的 `project_id` 挪进项目。`record_trade` 可以只给代码(如 `VOO`),第一次买入时自动建持仓。stdio 模式不设 `-tz` / `NOTED_TIME_ZONE` 时用本机时区的 IANA 名字,远程 MCP 用服务端的 `time_zone`。时间一律用 RFC 3339,例如 `2026-03-05T15:00:00+08:00`;"下周五"这类相对日期由调用方的模型先换算。删除类工具带 destructive 标注,客户端通常会弹确认。出错时作为工具错误返回,模型可以读到原因并重试。
 
 ## iOS

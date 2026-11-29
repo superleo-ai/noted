@@ -135,6 +135,21 @@ type createNoteIn struct {
 	Space     string   `json:"space,omitempty" jsonschema:"work or life; omit to inherit from the project, else life"`
 	ProjectID string   `json:"project_id,omitempty"`
 }
+
+// The create_* tools that take a batch: the fields of one item, shared by all
+// the items when items is given, plus items.
+type createNotesIn struct {
+	createNoteIn
+	Items []createNoteIn `json:"items,omitempty" jsonschema:"create many notes in one call (at most 200), each with the fields above; top-level fields other than title are shared by every item unless the item sets its own"`
+}
+type createEventsIn struct {
+	createEventIn
+	Items []createEventIn `json:"items,omitempty" jsonschema:"create many schedule items in one call (at most 200), each with the fields above; top-level fields other than title are shared by every item unless the item sets its own"`
+}
+type createTasksIn struct {
+	createTaskIn
+	Items []createTaskIn `json:"items,omitempty" jsonschema:"create many to-dos in one call (at most 200), each with the fields above; top-level fields other than title (project_id, space, due, tags, ...) are shared by every item unless the item sets its own"`
+}
 type updateNoteIn struct {
 	ID        string    `json:"id"`
 	Title     *string   `json:"title,omitempty"`
@@ -154,7 +169,7 @@ type listEventsIn struct {
 }
 
 type createEventIn struct {
-	Title               string           `json:"title"`
+	Title               string           `json:"title,omitempty" jsonschema:"required unless items is given"`
 	Start               string           `json:"start,omitempty" jsonschema:"RFC 3339; required unless schedule is given"`
 	End                 string           `json:"end,omitempty" jsonschema:"RFC 3339; default one hour after start"`
 	AllDay              bool             `json:"all_day,omitempty"`
@@ -198,7 +213,7 @@ type listTasksIn struct {
 	ProjectID string `json:"project_id,omitempty"`
 }
 type createTaskIn struct {
-	Title     string   `json:"title"`
+	Title     string   `json:"title,omitempty" jsonschema:"required unless items is given"`
 	Notes     string   `json:"notes,omitempty"`
 	Due       string   `json:"due,omitempty" jsonschema:"RFC 3339"`
 	RemindAt  string   `json:"remind_at,omitempty" jsonschema:"RFC 3339"`
@@ -255,17 +270,29 @@ func (t *tools) register(s *mcp.Server) {
 			}
 			return reply(r, t.note(r))
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "create_note", Description: "Save a new note.", Annotations: additive},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in createNoteIn) (*mcp.CallToolResult, *noteOut, error) {
-			sp, err := spaceOf(in.Space)
+	mcp.AddTool(s, &mcp.Tool{Name: "create_note", Description: "Save a new note." + batchCreateDesc("notes"), Annotations: additive, OutputSchema: batchOutSchema[noteOut]()},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in createNotesIn) (*mcp.CallToolResult, any, error) {
+			if in.Items != nil {
+				if in.Title != "" {
+					return nil, nil, errSharedTitle
+				}
+				b, err := createMany(ctx, &in.createNoteIn, in.Items, func(ctx context.Context, n *createNoteIn) (string, string, error) {
+					r, err := t.createNote(ctx, n)
+					if err != nil {
+						return "", "", err
+					}
+					return r.Id, link("note", r.Id), nil
+				})
+				if err != nil {
+					return nil, nil, err
+				}
+				return sayWith[any](b, "%s", b.text("created notes:"))
+			}
+			r, err := t.createNote(ctx, &in.createNoteIn)
 			if err != nil {
 				return nil, nil, err
 			}
-			r, err := t.notes.CreateNote(ctx, &pb.CreateNoteRequest{Note: &pb.Note{Title: in.Title, Content: in.Content, Tags: in.Tags, Pinned: in.Pinned, Space: sp, ProjectId: in.ProjectID}})
-			if err != nil {
-				return nil, nil, err
-			}
-			return reply(r, t.note(r))
+			return reply[any](r, t.note(r))
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "update_note", Description: "Change fields of a note; omitted fields stay as they are.", Annotations: editing},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in updateNoteIn) (*mcp.CallToolResult, *noteOut, error) {
@@ -304,12 +331,12 @@ func (t *tools) register(s *mcp.Server) {
 			}
 			return reply(r, t.note(r))
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "delete_note", Description: "Permanently delete a note.", Annotations: deleting},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in idIn) (*mcp.CallToolResult, *deletedOut, error) {
-			if _, err := t.notes.DeleteNote(ctx, &pb.DeleteNoteRequest{Id: in.ID}); err != nil {
-				return nil, nil, err
-			}
-			return deleted("note", "note", in.ID)
+	mcp.AddTool(s, &mcp.Tool{Name: "delete_note", Description: "Permanently delete a note." + batchDeleteDesc, Annotations: deleting},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteIn) (*mcp.CallToolResult, *deletedOut, error) {
+			return deleteMany(ctx, in, "note", "note", func(ctx context.Context, id string) error {
+				_, err := t.notes.DeleteNote(ctx, &pb.DeleteNoteRequest{Id: id})
+				return err
+			})
 		})
 
 	mcp.AddTool(s, &mcp.Tool{Name: "list_events", Description: "The schedule (日程安排) in a time window: calendar events, alarms and the to-dos due in it, as occurrences by start time (repeating ones expanded, holidays applied), each with notify (alarm / reminder / notification / none) and remindBeforeMinutes saying how and how far ahead the person is told. " +
@@ -340,42 +367,29 @@ func (t *tools) register(s *mcp.Server) {
 			return reply(r, out)
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "create_event", Description: "Create a schedule item (日程): a calendar event, optionally recurring (rrule, or an alarm-style schedule), with notify saying how it reaches the person (alarm rings the phone like an alarm clock, reminder is a timed notification, notification a plain heads-up, none nobody) and remind_before_minutes how far ahead. Left out, a timed event is a reminder 10 minutes before and an all-day one tells nobody; a meeting usually wants reminder, a birthday or a holiday none. " +
-		"With notify alarm this is an alarm (闹钟) like create_alarm's; a repeating one can skip holidays or run on workdays only (holiday_policy).", Annotations: additive},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in createEventIn) (*mcp.CallToolResult, *eventOut, error) {
-			tz := in.TimeZone
-			if tz == "" {
-				tz = t.loc.String()
+		"With notify alarm this is an alarm (闹钟) like create_alarm's; a repeating one can skip holidays or run on workdays only (holiday_policy)." + batchCreateDesc("schedule items"), Annotations: additive, OutputSchema: batchOutSchema[eventOut]()},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in createEventsIn) (*mcp.CallToolResult, any, error) {
+			if in.Items != nil {
+				if in.Title != "" {
+					return nil, nil, errSharedTitle
+				}
+				b, err := createMany(ctx, &in.createEventIn, in.Items, func(ctx context.Context, e *createEventIn) (string, string, error) {
+					r, err := t.createEvent(ctx, e)
+					if err != nil {
+						return "", "", err
+					}
+					return r.Id, link("event", r.Id), nil
+				})
+				if err != nil {
+					return nil, nil, err
+				}
+				return sayWith[any](b, "%s", b.text("created schedule items:"))
 			}
-			sp, err := spaceOf(in.Space)
+			r, err := t.createEvent(ctx, &in.createEventIn)
 			if err != nil {
 				return nil, nil, err
 			}
-			ev := &pb.Event{Title: in.Title, AllDay: in.AllDay, Location: in.Location, Description: in.Description, TimeZone: tz, Rrule: in.RRule,
-				RemindBeforeMinutes: in.RemindBeforeMinutes, Notify: in.Notify, HolidayPolicy: in.HolidayPolicy, Region: in.Region,
-				OriginalText: in.OriginalText, Space: sp, ProjectId: in.ProjectID}
-			if in.Schedule != nil {
-				if ev.AlarmSchedule, err = t.scheduleIn(in.Schedule); err != nil {
-					return nil, nil, err
-				}
-				if ev.AlarmSchedule.TimeZone == "" {
-					ev.AlarmSchedule.TimeZone = tz
-				}
-			} else {
-				if in.Start == "" {
-					return nil, nil, fmt.Errorf("start is required (or an alarm-style schedule)")
-				}
-				if ev.StartTime, err = t.when(in.Start); err != nil {
-					return nil, nil, err
-				}
-				if ev.EndTime, err = t.optWhen(in.End); err != nil {
-					return nil, nil, err
-				}
-			}
-			r, err := t.cal.CreateEvent(ctx, &pb.CreateEventRequest{Event: ev})
-			if err != nil {
-				return nil, nil, err
-			}
-			return reply(r, t.event(r))
+			return reply[any](r, t.event(r))
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "update_event", Description: "Reschedule or edit a schedule item; omitted fields stay as they are. notify changes how it reaches the person (alarm / reminder / notification / none), remind_before_minutes how far ahead (0 = at the start; clear_reminder for none at all), enabled false pauses it. " +
 		"On a to-do's item (kind task) title, start, remind_before_minutes, notify, project and space go to the to-do; use update_task for the rest.", Annotations: editing},
@@ -443,12 +457,12 @@ func (t *tools) register(s *mcp.Server) {
 			}
 			return reply(r, t.event(r))
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "delete_event", Description: "Permanently delete a schedule item (all occurrences if it recurs); on a to-do's item this deletes the to-do.", Annotations: deleting},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in idIn) (*mcp.CallToolResult, *deletedOut, error) {
-			if _, err := t.cal.DeleteEvent(ctx, &pb.DeleteEventRequest{Id: in.ID}); err != nil {
-				return nil, nil, err
-			}
-			return deleted("event", "event", in.ID)
+	mcp.AddTool(s, &mcp.Tool{Name: "delete_event", Description: "Permanently delete a schedule item (all occurrences if it recurs); on a to-do's item this deletes the to-do." + batchDeleteDesc, Annotations: deleting},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteIn) (*mcp.CallToolResult, *deletedOut, error) {
+			return deleteMany(ctx, in, "event", "event", func(ctx context.Context, id string) error {
+				_, err := t.cal.DeleteEvent(ctx, &pb.DeleteEventRequest{Id: id})
+				return err
+			})
 		})
 
 	mcp.AddTool(s, &mcp.Tool{Name: "list_tasks", Description: "List to-do items, earliest due first. A repeating one shows its rrule.", Annotations: readOnly},
@@ -473,27 +487,29 @@ func (t *tools) register(s *mcp.Server) {
 			}
 			return reply(r, &listOut[*taskOut]{Items: items(r.Tasks, t.task), NextPageToken: r.NextPageToken})
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "create_task", Description: "Create a to-do item, optionally with a due time and a reminder (remind_at; notify says how it reaches the person: reminder by default, alarm to ring the phone, notification for a plain heads-up, none for nobody). A to-do with a time is also on the schedule (list_events); one without stays unscheduled until it gets a due. With rrule it repeats: the rule is anchored on the due time (required), and completing the task keeps it as done and adds the next one at the rule's next occurrence, its reminder moved along by the same amount, until COUNT or UNTIL ends the series. Supported rrule subset: FREQ=DAILY|WEEKLY|MONTHLY|YEARLY, INTERVAL, COUNT, UNTIL, BYDAY (weekly only).", Annotations: additive},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in createTaskIn) (*mcp.CallToolResult, *taskOut, error) {
-			due, err := t.optWhen(in.Due)
+	mcp.AddTool(s, &mcp.Tool{Name: "create_task", Description: "Create a to-do item, optionally with a due time and a reminder (remind_at; notify says how it reaches the person: reminder by default, alarm to ring the phone, notification for a plain heads-up, none for nobody). A to-do with a time is also on the schedule (list_events); one without stays unscheduled until it gets a due. With rrule it repeats: the rule is anchored on the due time (required), and completing the task keeps it as done and adds the next one at the rule's next occurrence, its reminder moved along by the same amount, until COUNT or UNTIL ends the series. Supported rrule subset: FREQ=DAILY|WEEKLY|MONTHLY|YEARLY, INTERVAL, COUNT, UNTIL, BYDAY (weekly only)." + batchCreateDesc("to-dos"), Annotations: additive, OutputSchema: batchOutSchema[taskOut]()},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in createTasksIn) (*mcp.CallToolResult, any, error) {
+			if in.Items != nil {
+				if in.Title != "" {
+					return nil, nil, errSharedTitle
+				}
+				b, err := createMany(ctx, &in.createTaskIn, in.Items, func(ctx context.Context, k *createTaskIn) (string, string, error) {
+					r, err := t.createTask(ctx, k)
+					if err != nil {
+						return "", "", err
+					}
+					return r.Id, link("task", r.Id), nil
+				})
+				if err != nil {
+					return nil, nil, err
+				}
+				return sayWith[any](b, "%s", b.text("created to-dos:"))
+			}
+			r, err := t.createTask(ctx, &in.createTaskIn)
 			if err != nil {
 				return nil, nil, err
 			}
-			rem, err := t.optWhen(in.RemindAt)
-			if err != nil {
-				return nil, nil, err
-			}
-			sp, err := spaceOf(in.Space)
-			if err != nil {
-				return nil, nil, err
-			}
-			r, err := t.cal.CreateTask(ctx, &pb.CreateTaskRequest{Task: &pb.Task{
-				Title: in.Title, Notes: in.Notes, DueTime: due, RemindTime: rem, Priority: pb.Priority(in.Priority), Tags: in.Tags,
-				Space: sp, ProjectId: in.ProjectID, Rrule: in.RRule, Notify: in.Notify}})
-			if err != nil {
-				return nil, nil, err
-			}
-			return reply(r, t.task(r))
+			return reply[any](r, t.task(r))
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "complete_task", Description: "Mark a to-do item as done. If it repeats (rrule), the next one is created; find it with list_tasks.", Annotations: editing},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in idIn) (*mcp.CallToolResult, *taskOut, error) {
@@ -504,12 +520,12 @@ func (t *tools) register(s *mcp.Server) {
 			}
 			return reply(r, t.task(r))
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "delete_task", Description: "Permanently delete a to-do item.", Annotations: deleting},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in idIn) (*mcp.CallToolResult, *deletedOut, error) {
-			if _, err := t.cal.DeleteTask(ctx, &pb.DeleteTaskRequest{Id: in.ID}); err != nil {
-				return nil, nil, err
-			}
-			return deleted("task", "task", in.ID)
+	mcp.AddTool(s, &mcp.Tool{Name: "delete_task", Description: "Permanently delete a to-do item." + batchDeleteDesc, Annotations: deleting},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteIn) (*mcp.CallToolResult, *deletedOut, error) {
+			return deleteMany(ctx, in, "task", "task", func(ctx context.Context, id string) error {
+				_, err := t.cal.DeleteTask(ctx, &pb.DeleteTaskRequest{Id: id})
+				return err
+			})
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "list_reminders", Description: "Reminders that fired recently (default: last 24 hours).", Annotations: readOnly},
 		func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, *listOut[*reminderOut], error) {
@@ -519,6 +535,73 @@ func (t *tools) register(s *mcp.Server) {
 			}
 			return reply(r, &listOut[*reminderOut]{Items: items(r.Reminders, t.reminder)})
 		})
+}
+
+// createNote, createEvent and createTask make one item: what the tools do for
+// the single form and, once per item, for a batch.
+func (t *tools) createNote(ctx context.Context, in *createNoteIn) (*pb.Note, error) {
+	sp, err := spaceOf(in.Space)
+	if err != nil {
+		return nil, err
+	}
+	return t.notes.CreateNote(ctx, &pb.CreateNoteRequest{Note: &pb.Note{Title: in.Title, Content: in.Content, Tags: in.Tags, Pinned: in.Pinned, Space: sp, ProjectId: in.ProjectID}})
+}
+
+func (t *tools) createEvent(ctx context.Context, in *createEventIn) (*pb.Event, error) {
+	if strings.TrimSpace(in.Title) == "" {
+		return nil, errNoTitle
+	}
+	tz := in.TimeZone
+	if tz == "" {
+		tz = t.loc.String()
+	}
+	sp, err := spaceOf(in.Space)
+	if err != nil {
+		return nil, err
+	}
+	ev := &pb.Event{Title: in.Title, AllDay: in.AllDay, Location: in.Location, Description: in.Description, TimeZone: tz, Rrule: in.RRule,
+		RemindBeforeMinutes: in.RemindBeforeMinutes, Notify: in.Notify, HolidayPolicy: in.HolidayPolicy, Region: in.Region,
+		OriginalText: in.OriginalText, Space: sp, ProjectId: in.ProjectID}
+	if in.Schedule != nil {
+		if ev.AlarmSchedule, err = t.scheduleIn(in.Schedule); err != nil {
+			return nil, err
+		}
+		if ev.AlarmSchedule.TimeZone == "" {
+			ev.AlarmSchedule.TimeZone = tz
+		}
+	} else {
+		if in.Start == "" {
+			return nil, fmt.Errorf("start is required (or an alarm-style schedule)")
+		}
+		if ev.StartTime, err = t.when(in.Start); err != nil {
+			return nil, err
+		}
+		if ev.EndTime, err = t.optWhen(in.End); err != nil {
+			return nil, err
+		}
+	}
+	return t.cal.CreateEvent(ctx, &pb.CreateEventRequest{Event: ev})
+}
+
+func (t *tools) createTask(ctx context.Context, in *createTaskIn) (*pb.Task, error) {
+	if strings.TrimSpace(in.Title) == "" {
+		return nil, errNoTitle
+	}
+	due, err := t.optWhen(in.Due)
+	if err != nil {
+		return nil, err
+	}
+	rem, err := t.optWhen(in.RemindAt)
+	if err != nil {
+		return nil, err
+	}
+	sp, err := spaceOf(in.Space)
+	if err != nil {
+		return nil, err
+	}
+	return t.cal.CreateTask(ctx, &pb.CreateTaskRequest{Task: &pb.Task{
+		Title: in.Title, Notes: in.Notes, DueTime: due, RemindTime: rem, Priority: pb.Priority(in.Priority), Tags: in.Tags,
+		Space: sp, ProjectId: in.ProjectID, Rrule: in.RRule, Notify: in.Notify}})
 }
 
 // registerAI adds the tools that need the server's LLM.

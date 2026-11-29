@@ -18,6 +18,11 @@ type personRefIn struct {
 	ID   string `json:"id,omitempty" jsonschema:"the person's id"`
 	Name string `json:"name,omitempty" jsonschema:"or their name, ignoring case"`
 }
+type deletePersonIn struct {
+	personRefIn
+	IDs   []string `json:"ids,omitempty" jsonschema:"delete many by id in one call (at most 200)"`
+	Names []string `json:"names,omitempty" jsonschema:"delete many by name in one call (at most 200)"`
+}
 type listPeopleIn struct {
 	Query string `json:"query,omitempty" jsonschema:"words to look for in names, field names and values (e.g. colleague, a city); omit for everyone"`
 	Limit int32  `json:"limit,omitempty" jsonschema:"max people (default 100)"`
@@ -80,18 +85,57 @@ func (t *tools) registerPeople(s *mcp.Server) {
 			}
 			return reply(r, &listOut[*personOut]{Items: items(r.People, t.person)})
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "delete_person", Description: "Permanently delete a person and everything saved about them, by id or name.", Annotations: deleting},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in personRefIn) (*mcp.CallToolResult, *deletedOut, error) {
-			if err := in.check(); err != nil {
+	mcp.AddTool(s, &mcp.Tool{Name: "delete_person", Description: "Permanently delete a person and everything saved about them, by id or name." +
+		" Pass ids or names (an array, at most 200, not both and not with id or name) to delete many in one call; the result lists each with ok or an error (an unknown one is reported, not skipped). A batch is not atomic: the ones that succeeded stay deleted.", Annotations: deleting},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in deletePersonIn) (*mcp.CallToolResult, *deletedOut, error) {
+			del := func(ctx context.Context, id, name string) (*pb.Person, error) {
+				p, err := t.people.GetPerson(ctx, &pb.GetPersonRequest{Id: id, Name: name})
+				if err != nil {
+					return nil, err
+				}
+				_, err = t.people.DeletePerson(ctx, &pb.DeletePersonRequest{Id: p.Id})
+				return p, err
+			}
+			if in.IDs == nil && in.Names == nil {
+				if err := in.personRefIn.check(); err != nil {
+					return nil, nil, err
+				}
+				p, err := del(ctx, in.ID, in.Name)
+				if err != nil {
+					return nil, nil, err
+				}
+				return deleted("person", "person "+p.Name, p.Id)
+			}
+			if in.ID != "" || in.Name != "" || (in.IDs != nil && in.Names != nil) {
+				return nil, nil, fmt.Errorf("give one of id, name, ids or names")
+			}
+			refs, byName := in.IDs, false
+			if in.Names != nil {
+				refs, byName = in.Names, true
+			}
+			field := "ids"
+			if byName {
+				field = "names"
+			}
+			if err := checkBatchSize(field, len(refs)); err != nil {
 				return nil, nil, err
 			}
-			p, err := t.people.GetPerson(ctx, &pb.GetPersonRequest{Id: in.ID, Name: in.Name})
-			if err != nil {
-				return nil, nil, err
-			}
-			if _, err := t.people.DeletePerson(ctx, &pb.DeletePersonRequest{Id: p.Id}); err != nil {
-				return nil, nil, err
-			}
-			return deleted("person", "person "+p.Name, p.Id)
+			b := runBatch(ctx, len(refs), func(i int) (string, string, error) {
+				if strings.TrimSpace(refs[i]) == "" {
+					return "", "", fmt.Errorf("empty %s", strings.TrimSuffix(field, "s"))
+				}
+				var p *pb.Person
+				var err error
+				if byName {
+					p, err = del(ctx, "", refs[i])
+				} else {
+					p, err = del(ctx, refs[i], "")
+				}
+				if err != nil {
+					return refs[i], "", err
+				}
+				return p.Id, "", nil
+			})
+			return sayWith(&deletedOut{Kind: "person", Results: b.Results, Succeeded: b.Succeeded, Failed: b.Failed}, "%s", b.text("deleted people:"))
 		})
 }

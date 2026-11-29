@@ -193,12 +193,12 @@ func (t *tools) registerTime(s *mcp.Server) {
 			}
 			return reply(r, t.timeEntry(r))
 		})
-	mcp.AddTool(s, &mcp.Tool{Name: "delete_time_entry", Description: "Permanently delete a time entry (or a running timer); a goal check-in it made goes too.", Annotations: deleting},
-		func(ctx context.Context, _ *mcp.CallToolRequest, in idIn) (*mcp.CallToolResult, *deletedOut, error) {
-			if _, err := t.time.DeleteTimeEntry(ctx, &pb.DeleteTimeEntryRequest{Id: in.ID}); err != nil {
-				return nil, nil, err
-			}
-			return deleted("time", "time entry", in.ID)
+	mcp.AddTool(s, &mcp.Tool{Name: "delete_time_entry", Description: "Permanently delete a time entry (or a running timer); a goal check-in it made goes too." + batchDeleteDesc, Annotations: deleting},
+		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteIn) (*mcp.CallToolResult, *deletedOut, error) {
+			return deleteMany(ctx, in, "time", "time entry", func(ctx context.Context, id string) error {
+				_, err := t.time.DeleteTimeEntry(ctx, &pb.DeleteTimeEntryRequest{Id: id})
+				return err
+			})
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "time_summary", Description: "How much time went where (花了多少时间): finished entries that started in [from, to), totalled by activity, project, goal or day, most minutes first (days in order). A row without a key is the entries with no project or goal.", Annotations: readOnly},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in timeSummaryIn) (*mcp.CallToolResult, *timeSummaryOut, error) {
