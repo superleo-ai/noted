@@ -86,11 +86,27 @@ message SearchNotesResponse {
   string mode = 2; // "fulltext" or "semantic"
 }
 
+// Batch RPCs (Batch*) are atomic: every item is checked and written in one
+// transaction, so either the whole batch takes effect or none of it does. At
+// most 200 items per call (InvalidArgument beyond that, or when empty). A bad
+// item or an unknown id fails the call with an error that names it (items[2]
+// or ids[1]: InvalidArgument / NotFound) and nothing is written. A batch of
+// ids may not repeat an id. The answer lists the results in request order.
+message BatchDeleteResponse {
+  repeated string deleted_ids = 1; // the ids asked for, in request order
+}
+
+message BatchCreateNotesRequest { repeated Note notes = 1; }
+message BatchCreateNotesResponse { repeated Note notes = 1; }
+message BatchDeleteNotesRequest { repeated string ids = 1; }
+
 service NoteService {
   rpc CreateNote(CreateNoteRequest) returns (Note);
   rpc GetNote(GetNoteRequest) returns (Note);
   rpc UpdateNote(UpdateNoteRequest) returns (Note);
   rpc DeleteNote(DeleteNoteRequest) returns (google.protobuf.Empty);
+  rpc BatchCreateNotes(BatchCreateNotesRequest) returns (BatchCreateNotesResponse);
+  rpc BatchDeleteNotes(BatchDeleteNotesRequest) returns (BatchDeleteResponse);
   rpc ListNotes(ListNotesRequest) returns (ListNotesResponse);
   rpc SearchNotes(SearchNotesRequest) returns (SearchNotesResponse);
 }
@@ -335,17 +351,28 @@ message ListRemindersResponse {
   repeated Reminder reminders = 1;
 }
 
+message BatchCreateEventsRequest { repeated Event events = 1; }
+message BatchCreateEventsResponse { repeated Event events = 1; }
+message BatchDeleteEventsRequest { repeated string ids = 1; }
+message BatchCreateTasksRequest { repeated Task tasks = 1; }
+message BatchCreateTasksResponse { repeated Task tasks = 1; }
+message BatchDeleteTasksRequest { repeated string ids = 1; }
+
 service CalendarService {
   rpc CreateEvent(CreateEventRequest) returns (Event);
   rpc GetEvent(GetEventRequest) returns (Event);
   rpc UpdateEvent(UpdateEventRequest) returns (Event);
   rpc DeleteEvent(DeleteEventRequest) returns (google.protobuf.Empty);
+  rpc BatchCreateEvents(BatchCreateEventsRequest) returns (BatchCreateEventsResponse);
+  rpc BatchDeleteEvents(BatchDeleteEventsRequest) returns (BatchDeleteResponse);
   rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
 
   rpc CreateTask(CreateTaskRequest) returns (Task);
   rpc GetTask(GetTaskRequest) returns (Task);
   rpc UpdateTask(UpdateTaskRequest) returns (Task);
   rpc DeleteTask(DeleteTaskRequest) returns (google.protobuf.Empty);
+  rpc BatchCreateTasks(BatchCreateTasksRequest) returns (BatchCreateTasksResponse);
+  rpc BatchDeleteTasks(BatchDeleteTasksRequest) returns (BatchDeleteResponse);
   rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
   // Logs a sitting on a task and returns the task with its new totals.
   rpc LogTaskWork(LogTaskWorkRequest) returns (Task);
@@ -686,11 +713,14 @@ message SetMilestoneDoneRequest {
   bool done = 3;
 }
 
+message BatchDeleteGoalsRequest { repeated string ids = 1; }
+
 service GoalService {
   rpc CreateGoal(CreateGoalRequest) returns (Goal);
   rpc GetGoal(GetGoalRequest) returns (Goal);
   rpc UpdateGoal(UpdateGoalRequest) returns (Goal);
   rpc DeleteGoal(DeleteGoalRequest) returns (google.protobuf.Empty);
+  rpc BatchDeleteGoals(BatchDeleteGoalsRequest) returns (BatchDeleteResponse);
   rpc ListGoals(ListGoalsRequest) returns (ListGoalsResponse);
 
   rpc RecordCheckIn(RecordCheckInRequest) returns (RecordCheckInResponse);
@@ -798,15 +828,20 @@ message SetObjectiveMilestoneDoneRequest {
   bool done = 3;
 }
 
+message BatchDeleteObjectivesRequest { repeated string ids = 1; }
+message BatchDeleteMeasurementsRequest { repeated string ids = 1; }
+
 service ObjectiveService {
   rpc CreateObjective(CreateObjectiveRequest) returns (Objective);
   rpc GetObjective(GetObjectiveRequest) returns (Objective);
   rpc UpdateObjective(UpdateObjectiveRequest) returns (Objective);
   rpc DeleteObjective(DeleteObjectiveRequest) returns (google.protobuf.Empty);
+  rpc BatchDeleteObjectives(BatchDeleteObjectivesRequest) returns (BatchDeleteResponse);
   rpc ListObjectives(ListObjectivesRequest) returns (ListObjectivesResponse);
   // Records a reading of the objective's metric and returns the objective with its new progress.
   rpc RecordMeasurement(RecordMeasurementRequest) returns (Objective);
   rpc DeleteMeasurement(DeleteMeasurementRequest) returns (google.protobuf.Empty);
+  rpc BatchDeleteMeasurements(BatchDeleteMeasurementsRequest) returns (BatchDeleteResponse);
   rpc ListMeasurements(ListMeasurementsRequest) returns (ListMeasurementsResponse);
   // Ticks (or unticks) one of the objective's milestones and returns the
   // objective with its new progress.
@@ -891,11 +926,17 @@ message ListProjectsResponse {
   repeated Project projects = 1; // pinned first, then nearest date, then newest
 }
 
+message BatchDeleteProjectsRequest {
+  repeated string ids = 1;
+  bool delete_items = 2; // as DeleteProjectRequest.delete_items, for every project
+}
+
 service ProjectService {
   rpc CreateProject(CreateProjectRequest) returns (Project);
   rpc GetProject(GetProjectRequest) returns (ProjectDetail);
   rpc UpdateProject(UpdateProjectRequest) returns (Project);
   rpc DeleteProject(DeleteProjectRequest) returns (google.protobuf.Empty);
+  rpc BatchDeleteProjects(BatchDeleteProjectsRequest) returns (BatchDeleteResponse);
   rpc ListProjects(ListProjectsRequest) returns (ListProjectsResponse);
 }
 
@@ -1385,11 +1426,14 @@ message TimeSummary {
   int32 total_count = 6;
 }
 
+message BatchDeleteTimeEntriesRequest { repeated string ids = 1; }
+
 service TimeService {
   rpc CreateTimeEntry(CreateTimeEntryRequest) returns (TimeEntry);
   rpc GetTimeEntry(GetTimeEntryRequest) returns (TimeEntry);
   rpc UpdateTimeEntry(UpdateTimeEntryRequest) returns (TimeEntry);
   rpc DeleteTimeEntry(DeleteTimeEntryRequest) returns (google.protobuf.Empty);
+  rpc BatchDeleteTimeEntries(BatchDeleteTimeEntriesRequest) returns (BatchDeleteResponse);
   rpc ListTimeEntries(ListTimeEntriesRequest) returns (ListTimeEntriesResponse);
   // Starts a timer: a running entry from now. FAILED_PRECONDITION, naming the
   // running one, if the user already has a timer running.
@@ -1498,11 +1542,14 @@ message GetAlarmsVersionResponse {
   string version = 1;
 }
 
+message BatchDeleteAlarmsRequest { repeated string ids = 1; }
+
 service AlarmService {
   rpc CreateAlarm(CreateAlarmRequest) returns (Alarm);
   rpc GetAlarm(GetAlarmRequest) returns (Alarm);
   rpc UpdateAlarm(UpdateAlarmRequest) returns (Alarm);
   rpc DeleteAlarm(DeleteAlarmRequest) returns (google.protobuf.Empty);
+  rpc BatchDeleteAlarms(BatchDeleteAlarmsRequest) returns (BatchDeleteResponse);
   rpc ListAlarms(ListAlarmsRequest) returns (ListAlarmsResponse);
   // Cheap: lets a client skip ListAlarms when nothing changed.
   rpc GetAlarmsVersion(GetAlarmsVersionRequest) returns (GetAlarmsVersionResponse);
@@ -1786,12 +1833,15 @@ message DeletePersonRequest {
   string name = 2; // or name (ignoring case)
 }
 
+message BatchDeletePeopleRequest { repeated string ids = 1; }
+
 service PeopleService {
   // Creates the person or merges into the one of that name.
   rpc UpsertPerson(UpsertPersonRequest) returns (Person);
   rpc GetPerson(GetPersonRequest) returns (Person);
   rpc ListPeople(ListPeopleRequest) returns (ListPeopleResponse);
   rpc DeletePerson(DeletePersonRequest) returns (google.protobuf.Empty);
+  rpc BatchDeletePeople(BatchDeletePeopleRequest) returns (BatchDeleteResponse);
 }
 
 // ----------------------------------------------------------- extraction ----

@@ -340,7 +340,7 @@ func (x ListTasksRequest_Filter) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ListTasksRequest_Filter.Descriptor instead.
 func (ListTasksRequest_Filter) EnumDescriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{24, 0}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{28, 0}
 }
 
 type Reminder_Kind int32
@@ -389,7 +389,7 @@ func (x Reminder_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Reminder_Kind.Descriptor instead.
 func (Reminder_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{30, 0}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{34, 0}
 }
 
 type Note struct {
@@ -1028,6 +1028,188 @@ func (x *SearchNotesResponse) GetMode() string {
 	return ""
 }
 
+// Batch RPCs (Batch*) are atomic: every item is checked and written in one
+// transaction, so either the whole batch takes effect or none of it does. At
+// most 200 items per call (InvalidArgument beyond that, or when empty). A bad
+// item or an unknown id fails the call with an error that names it (items[2]
+// or ids[1]: InvalidArgument / NotFound) and nothing is written. A batch of
+// ids may not repeat an id. The answer lists the results in request order.
+type BatchDeleteResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DeletedIds    []string               `protobuf:"bytes,1,rep,name=deleted_ids,json=deletedIds,proto3" json:"deleted_ids,omitempty"` // the ids asked for, in request order
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteResponse) Reset() {
+	*x = BatchDeleteResponse{}
+	mi := &file_noted_v1_noted_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteResponse) ProtoMessage() {}
+
+func (x *BatchDeleteResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteResponse.ProtoReflect.Descriptor instead.
+func (*BatchDeleteResponse) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *BatchDeleteResponse) GetDeletedIds() []string {
+	if x != nil {
+		return x.DeletedIds
+	}
+	return nil
+}
+
+type BatchCreateNotesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Notes         []*Note                `protobuf:"bytes,1,rep,name=notes,proto3" json:"notes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchCreateNotesRequest) Reset() {
+	*x = BatchCreateNotesRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchCreateNotesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchCreateNotesRequest) ProtoMessage() {}
+
+func (x *BatchCreateNotesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchCreateNotesRequest.ProtoReflect.Descriptor instead.
+func (*BatchCreateNotesRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *BatchCreateNotesRequest) GetNotes() []*Note {
+	if x != nil {
+		return x.Notes
+	}
+	return nil
+}
+
+type BatchCreateNotesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Notes         []*Note                `protobuf:"bytes,1,rep,name=notes,proto3" json:"notes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchCreateNotesResponse) Reset() {
+	*x = BatchCreateNotesResponse{}
+	mi := &file_noted_v1_noted_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchCreateNotesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchCreateNotesResponse) ProtoMessage() {}
+
+func (x *BatchCreateNotesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchCreateNotesResponse.ProtoReflect.Descriptor instead.
+func (*BatchCreateNotesResponse) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *BatchCreateNotesResponse) GetNotes() []*Note {
+	if x != nil {
+		return x.Notes
+	}
+	return nil
+}
+
+type BatchDeleteNotesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteNotesRequest) Reset() {
+	*x = BatchDeleteNotesRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteNotesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteNotesRequest) ProtoMessage() {}
+
+func (x *BatchDeleteNotesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteNotesRequest.ProtoReflect.Descriptor instead.
+func (*BatchDeleteNotesRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *BatchDeleteNotesRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
 type Event struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -1090,7 +1272,7 @@ type Event struct {
 
 func (x *Event) Reset() {
 	*x = Event{}
-	mi := &file_noted_v1_noted_proto_msgTypes[10]
+	mi := &file_noted_v1_noted_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1102,7 +1284,7 @@ func (x *Event) String() string {
 func (*Event) ProtoMessage() {}
 
 func (x *Event) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[10]
+	mi := &file_noted_v1_noted_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1115,7 +1297,7 @@ func (x *Event) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Event.ProtoReflect.Descriptor instead.
 func (*Event) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{10}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *Event) GetId() string {
@@ -1288,7 +1470,7 @@ type CreateEventRequest struct {
 
 func (x *CreateEventRequest) Reset() {
 	*x = CreateEventRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[11]
+	mi := &file_noted_v1_noted_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1300,7 +1482,7 @@ func (x *CreateEventRequest) String() string {
 func (*CreateEventRequest) ProtoMessage() {}
 
 func (x *CreateEventRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[11]
+	mi := &file_noted_v1_noted_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1313,7 +1495,7 @@ func (x *CreateEventRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEventRequest.ProtoReflect.Descriptor instead.
 func (*CreateEventRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{11}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CreateEventRequest) GetEvent() *Event {
@@ -1332,7 +1514,7 @@ type GetEventRequest struct {
 
 func (x *GetEventRequest) Reset() {
 	*x = GetEventRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[12]
+	mi := &file_noted_v1_noted_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1344,7 +1526,7 @@ func (x *GetEventRequest) String() string {
 func (*GetEventRequest) ProtoMessage() {}
 
 func (x *GetEventRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[12]
+	mi := &file_noted_v1_noted_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1357,7 +1539,7 @@ func (x *GetEventRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEventRequest.ProtoReflect.Descriptor instead.
 func (*GetEventRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{12}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetEventRequest) GetId() string {
@@ -1382,7 +1564,7 @@ type UpdateEventRequest struct {
 
 func (x *UpdateEventRequest) Reset() {
 	*x = UpdateEventRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[13]
+	mi := &file_noted_v1_noted_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1394,7 +1576,7 @@ func (x *UpdateEventRequest) String() string {
 func (*UpdateEventRequest) ProtoMessage() {}
 
 func (x *UpdateEventRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[13]
+	mi := &file_noted_v1_noted_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1407,7 +1589,7 @@ func (x *UpdateEventRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateEventRequest.ProtoReflect.Descriptor instead.
 func (*UpdateEventRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{13}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UpdateEventRequest) GetEvent() *Event {
@@ -1433,7 +1615,7 @@ type DeleteEventRequest struct {
 
 func (x *DeleteEventRequest) Reset() {
 	*x = DeleteEventRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[14]
+	mi := &file_noted_v1_noted_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1445,7 +1627,7 @@ func (x *DeleteEventRequest) String() string {
 func (*DeleteEventRequest) ProtoMessage() {}
 
 func (x *DeleteEventRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[14]
+	mi := &file_noted_v1_noted_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1458,7 +1640,7 @@ func (x *DeleteEventRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteEventRequest.ProtoReflect.Descriptor instead.
 func (*DeleteEventRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{14}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DeleteEventRequest) GetId() string {
@@ -1486,7 +1668,7 @@ type ListEventsRequest struct {
 
 func (x *ListEventsRequest) Reset() {
 	*x = ListEventsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[15]
+	mi := &file_noted_v1_noted_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1498,7 +1680,7 @@ func (x *ListEventsRequest) String() string {
 func (*ListEventsRequest) ProtoMessage() {}
 
 func (x *ListEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[15]
+	mi := &file_noted_v1_noted_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1511,7 +1693,7 @@ func (x *ListEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEventsRequest.ProtoReflect.Descriptor instead.
 func (*ListEventsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{15}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListEventsRequest) GetFrom() *timestamppb.Timestamp {
@@ -1561,7 +1743,7 @@ type Occurrence struct {
 
 func (x *Occurrence) Reset() {
 	*x = Occurrence{}
-	mi := &file_noted_v1_noted_proto_msgTypes[16]
+	mi := &file_noted_v1_noted_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1573,7 +1755,7 @@ func (x *Occurrence) String() string {
 func (*Occurrence) ProtoMessage() {}
 
 func (x *Occurrence) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[16]
+	mi := &file_noted_v1_noted_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1586,7 +1768,7 @@ func (x *Occurrence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Occurrence.ProtoReflect.Descriptor instead.
 func (*Occurrence) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{16}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *Occurrence) GetEvent() *Event {
@@ -1620,7 +1802,7 @@ type ListEventsResponse struct {
 
 func (x *ListEventsResponse) Reset() {
 	*x = ListEventsResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[17]
+	mi := &file_noted_v1_noted_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1632,7 +1814,7 @@ func (x *ListEventsResponse) String() string {
 func (*ListEventsResponse) ProtoMessage() {}
 
 func (x *ListEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[17]
+	mi := &file_noted_v1_noted_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1645,7 +1827,7 @@ func (x *ListEventsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEventsResponse.ProtoReflect.Descriptor instead.
 func (*ListEventsResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{17}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListEventsResponse) GetOccurrences() []*Occurrence {
@@ -1702,7 +1884,7 @@ type Task struct {
 
 func (x *Task) Reset() {
 	*x = Task{}
-	mi := &file_noted_v1_noted_proto_msgTypes[18]
+	mi := &file_noted_v1_noted_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1714,7 +1896,7 @@ func (x *Task) String() string {
 func (*Task) ProtoMessage() {}
 
 func (x *Task) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[18]
+	mi := &file_noted_v1_noted_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1727,7 +1909,7 @@ func (x *Task) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Task.ProtoReflect.Descriptor instead.
 func (*Task) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{18}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *Task) GetId() string {
@@ -1878,7 +2060,7 @@ type TaskWork struct {
 
 func (x *TaskWork) Reset() {
 	*x = TaskWork{}
-	mi := &file_noted_v1_noted_proto_msgTypes[19]
+	mi := &file_noted_v1_noted_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1890,7 +2072,7 @@ func (x *TaskWork) String() string {
 func (*TaskWork) ProtoMessage() {}
 
 func (x *TaskWork) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[19]
+	mi := &file_noted_v1_noted_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1903,7 +2085,7 @@ func (x *TaskWork) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TaskWork.ProtoReflect.Descriptor instead.
 func (*TaskWork) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{19}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *TaskWork) GetId() string {
@@ -1957,7 +2139,7 @@ type CreateTaskRequest struct {
 
 func (x *CreateTaskRequest) Reset() {
 	*x = CreateTaskRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[20]
+	mi := &file_noted_v1_noted_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1969,7 +2151,7 @@ func (x *CreateTaskRequest) String() string {
 func (*CreateTaskRequest) ProtoMessage() {}
 
 func (x *CreateTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[20]
+	mi := &file_noted_v1_noted_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1982,7 +2164,7 @@ func (x *CreateTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTaskRequest.ProtoReflect.Descriptor instead.
 func (*CreateTaskRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{20}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *CreateTaskRequest) GetTask() *Task {
@@ -2001,7 +2183,7 @@ type GetTaskRequest struct {
 
 func (x *GetTaskRequest) Reset() {
 	*x = GetTaskRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[21]
+	mi := &file_noted_v1_noted_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2013,7 +2195,7 @@ func (x *GetTaskRequest) String() string {
 func (*GetTaskRequest) ProtoMessage() {}
 
 func (x *GetTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[21]
+	mi := &file_noted_v1_noted_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2026,7 +2208,7 @@ func (x *GetTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTaskRequest.ProtoReflect.Descriptor instead.
 func (*GetTaskRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{21}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *GetTaskRequest) GetId() string {
@@ -2048,7 +2230,7 @@ type UpdateTaskRequest struct {
 
 func (x *UpdateTaskRequest) Reset() {
 	*x = UpdateTaskRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[22]
+	mi := &file_noted_v1_noted_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2060,7 +2242,7 @@ func (x *UpdateTaskRequest) String() string {
 func (*UpdateTaskRequest) ProtoMessage() {}
 
 func (x *UpdateTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[22]
+	mi := &file_noted_v1_noted_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2073,7 +2255,7 @@ func (x *UpdateTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTaskRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTaskRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{22}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *UpdateTaskRequest) GetTask() *Task {
@@ -2099,7 +2281,7 @@ type DeleteTaskRequest struct {
 
 func (x *DeleteTaskRequest) Reset() {
 	*x = DeleteTaskRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[23]
+	mi := &file_noted_v1_noted_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2111,7 +2293,7 @@ func (x *DeleteTaskRequest) String() string {
 func (*DeleteTaskRequest) ProtoMessage() {}
 
 func (x *DeleteTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[23]
+	mi := &file_noted_v1_noted_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2124,7 +2306,7 @@ func (x *DeleteTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTaskRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTaskRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{23}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *DeleteTaskRequest) GetId() string {
@@ -2149,7 +2331,7 @@ type ListTasksRequest struct {
 
 func (x *ListTasksRequest) Reset() {
 	*x = ListTasksRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[24]
+	mi := &file_noted_v1_noted_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2161,7 +2343,7 @@ func (x *ListTasksRequest) String() string {
 func (*ListTasksRequest) ProtoMessage() {}
 
 func (x *ListTasksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[24]
+	mi := &file_noted_v1_noted_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2174,7 +2356,7 @@ func (x *ListTasksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTasksRequest.ProtoReflect.Descriptor instead.
 func (*ListTasksRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{24}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ListTasksRequest) GetPageSize() int32 {
@@ -2236,7 +2418,7 @@ type ListTasksResponse struct {
 
 func (x *ListTasksResponse) Reset() {
 	*x = ListTasksResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[25]
+	mi := &file_noted_v1_noted_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2248,7 +2430,7 @@ func (x *ListTasksResponse) String() string {
 func (*ListTasksResponse) ProtoMessage() {}
 
 func (x *ListTasksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[25]
+	mi := &file_noted_v1_noted_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2261,7 +2443,7 @@ func (x *ListTasksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTasksResponse.ProtoReflect.Descriptor instead.
 func (*ListTasksResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{25}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ListTasksResponse) GetTasks() []*Task {
@@ -2292,7 +2474,7 @@ type LogTaskWorkRequest struct {
 
 func (x *LogTaskWorkRequest) Reset() {
 	*x = LogTaskWorkRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[26]
+	mi := &file_noted_v1_noted_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2304,7 +2486,7 @@ func (x *LogTaskWorkRequest) String() string {
 func (*LogTaskWorkRequest) ProtoMessage() {}
 
 func (x *LogTaskWorkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[26]
+	mi := &file_noted_v1_noted_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2317,7 +2499,7 @@ func (x *LogTaskWorkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogTaskWorkRequest.ProtoReflect.Descriptor instead.
 func (*LogTaskWorkRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{26}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *LogTaskWorkRequest) GetTaskId() string {
@@ -2364,7 +2546,7 @@ type ListTaskWorkRequest struct {
 
 func (x *ListTaskWorkRequest) Reset() {
 	*x = ListTaskWorkRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[27]
+	mi := &file_noted_v1_noted_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2376,7 +2558,7 @@ func (x *ListTaskWorkRequest) String() string {
 func (*ListTaskWorkRequest) ProtoMessage() {}
 
 func (x *ListTaskWorkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[27]
+	mi := &file_noted_v1_noted_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2389,7 +2571,7 @@ func (x *ListTaskWorkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTaskWorkRequest.ProtoReflect.Descriptor instead.
 func (*ListTaskWorkRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{27}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ListTaskWorkRequest) GetTaskId() string {
@@ -2408,7 +2590,7 @@ type ListTaskWorkResponse struct {
 
 func (x *ListTaskWorkResponse) Reset() {
 	*x = ListTaskWorkResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[28]
+	mi := &file_noted_v1_noted_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2420,7 +2602,7 @@ func (x *ListTaskWorkResponse) String() string {
 func (*ListTaskWorkResponse) ProtoMessage() {}
 
 func (x *ListTaskWorkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[28]
+	mi := &file_noted_v1_noted_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2433,7 +2615,7 @@ func (x *ListTaskWorkResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTaskWorkResponse.ProtoReflect.Descriptor instead.
 func (*ListTaskWorkResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{28}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ListTaskWorkResponse) GetEntries() []*TaskWork {
@@ -2452,7 +2634,7 @@ type DeleteTaskWorkRequest struct {
 
 func (x *DeleteTaskWorkRequest) Reset() {
 	*x = DeleteTaskWorkRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[29]
+	mi := &file_noted_v1_noted_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2464,7 +2646,7 @@ func (x *DeleteTaskWorkRequest) String() string {
 func (*DeleteTaskWorkRequest) ProtoMessage() {}
 
 func (x *DeleteTaskWorkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[29]
+	mi := &file_noted_v1_noted_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2477,7 +2659,7 @@ func (x *DeleteTaskWorkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTaskWorkRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTaskWorkRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{29}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *DeleteTaskWorkRequest) GetId() string {
@@ -2503,7 +2685,7 @@ type Reminder struct {
 
 func (x *Reminder) Reset() {
 	*x = Reminder{}
-	mi := &file_noted_v1_noted_proto_msgTypes[30]
+	mi := &file_noted_v1_noted_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2515,7 +2697,7 @@ func (x *Reminder) String() string {
 func (*Reminder) ProtoMessage() {}
 
 func (x *Reminder) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[30]
+	mi := &file_noted_v1_noted_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2528,7 +2710,7 @@ func (x *Reminder) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Reminder.ProtoReflect.Descriptor instead.
 func (*Reminder) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{30}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *Reminder) GetId() string {
@@ -2596,7 +2778,7 @@ type WatchRemindersRequest struct {
 
 func (x *WatchRemindersRequest) Reset() {
 	*x = WatchRemindersRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[31]
+	mi := &file_noted_v1_noted_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2608,7 +2790,7 @@ func (x *WatchRemindersRequest) String() string {
 func (*WatchRemindersRequest) ProtoMessage() {}
 
 func (x *WatchRemindersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[31]
+	mi := &file_noted_v1_noted_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2621,7 +2803,7 @@ func (x *WatchRemindersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchRemindersRequest.ProtoReflect.Descriptor instead.
 func (*WatchRemindersRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{31}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *WatchRemindersRequest) GetSpace() Space {
@@ -2642,7 +2824,7 @@ type ListRemindersRequest struct {
 
 func (x *ListRemindersRequest) Reset() {
 	*x = ListRemindersRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[32]
+	mi := &file_noted_v1_noted_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2654,7 +2836,7 @@ func (x *ListRemindersRequest) String() string {
 func (*ListRemindersRequest) ProtoMessage() {}
 
 func (x *ListRemindersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[32]
+	mi := &file_noted_v1_noted_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2667,7 +2849,7 @@ func (x *ListRemindersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRemindersRequest.ProtoReflect.Descriptor instead.
 func (*ListRemindersRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{32}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ListRemindersRequest) GetSince() *timestamppb.Timestamp {
@@ -2700,7 +2882,7 @@ type ListRemindersResponse struct {
 
 func (x *ListRemindersResponse) Reset() {
 	*x = ListRemindersResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[33]
+	mi := &file_noted_v1_noted_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2712,7 +2894,7 @@ func (x *ListRemindersResponse) String() string {
 func (*ListRemindersResponse) ProtoMessage() {}
 
 func (x *ListRemindersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[33]
+	mi := &file_noted_v1_noted_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2725,12 +2907,276 @@ func (x *ListRemindersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRemindersResponse.ProtoReflect.Descriptor instead.
 func (*ListRemindersResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{33}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ListRemindersResponse) GetReminders() []*Reminder {
 	if x != nil {
 		return x.Reminders
+	}
+	return nil
+}
+
+type BatchCreateEventsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Events        []*Event               `protobuf:"bytes,1,rep,name=events,proto3" json:"events,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchCreateEventsRequest) Reset() {
+	*x = BatchCreateEventsRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchCreateEventsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchCreateEventsRequest) ProtoMessage() {}
+
+func (x *BatchCreateEventsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchCreateEventsRequest.ProtoReflect.Descriptor instead.
+func (*BatchCreateEventsRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *BatchCreateEventsRequest) GetEvents() []*Event {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
+type BatchCreateEventsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Events        []*Event               `protobuf:"bytes,1,rep,name=events,proto3" json:"events,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchCreateEventsResponse) Reset() {
+	*x = BatchCreateEventsResponse{}
+	mi := &file_noted_v1_noted_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchCreateEventsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchCreateEventsResponse) ProtoMessage() {}
+
+func (x *BatchCreateEventsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchCreateEventsResponse.ProtoReflect.Descriptor instead.
+func (*BatchCreateEventsResponse) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *BatchCreateEventsResponse) GetEvents() []*Event {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
+type BatchDeleteEventsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteEventsRequest) Reset() {
+	*x = BatchDeleteEventsRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteEventsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteEventsRequest) ProtoMessage() {}
+
+func (x *BatchDeleteEventsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteEventsRequest.ProtoReflect.Descriptor instead.
+func (*BatchDeleteEventsRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *BatchDeleteEventsRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+type BatchCreateTasksRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Tasks         []*Task                `protobuf:"bytes,1,rep,name=tasks,proto3" json:"tasks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchCreateTasksRequest) Reset() {
+	*x = BatchCreateTasksRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchCreateTasksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchCreateTasksRequest) ProtoMessage() {}
+
+func (x *BatchCreateTasksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchCreateTasksRequest.ProtoReflect.Descriptor instead.
+func (*BatchCreateTasksRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *BatchCreateTasksRequest) GetTasks() []*Task {
+	if x != nil {
+		return x.Tasks
+	}
+	return nil
+}
+
+type BatchCreateTasksResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Tasks         []*Task                `protobuf:"bytes,1,rep,name=tasks,proto3" json:"tasks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchCreateTasksResponse) Reset() {
+	*x = BatchCreateTasksResponse{}
+	mi := &file_noted_v1_noted_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchCreateTasksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchCreateTasksResponse) ProtoMessage() {}
+
+func (x *BatchCreateTasksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchCreateTasksResponse.ProtoReflect.Descriptor instead.
+func (*BatchCreateTasksResponse) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *BatchCreateTasksResponse) GetTasks() []*Task {
+	if x != nil {
+		return x.Tasks
+	}
+	return nil
+}
+
+type BatchDeleteTasksRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteTasksRequest) Reset() {
+	*x = BatchDeleteTasksRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteTasksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteTasksRequest) ProtoMessage() {}
+
+func (x *BatchDeleteTasksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteTasksRequest.ProtoReflect.Descriptor instead.
+func (*BatchDeleteTasksRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *BatchDeleteTasksRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
 	}
 	return nil
 }
@@ -2743,7 +3189,7 @@ type GetStatusRequest struct {
 
 func (x *GetStatusRequest) Reset() {
 	*x = GetStatusRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[34]
+	mi := &file_noted_v1_noted_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2755,7 +3201,7 @@ func (x *GetStatusRequest) String() string {
 func (*GetStatusRequest) ProtoMessage() {}
 
 func (x *GetStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[34]
+	mi := &file_noted_v1_noted_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2768,7 +3214,7 @@ func (x *GetStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetStatusRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{34}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{44}
 }
 
 type GetStatusResponse struct {
@@ -2783,7 +3229,7 @@ type GetStatusResponse struct {
 
 func (x *GetStatusResponse) Reset() {
 	*x = GetStatusResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[35]
+	mi := &file_noted_v1_noted_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2795,7 +3241,7 @@ func (x *GetStatusResponse) String() string {
 func (*GetStatusResponse) ProtoMessage() {}
 
 func (x *GetStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[35]
+	mi := &file_noted_v1_noted_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2808,7 +3254,7 @@ func (x *GetStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetStatusResponse.ProtoReflect.Descriptor instead.
 func (*GetStatusResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{35}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *GetStatusResponse) GetEnabled() bool {
@@ -2856,7 +3302,7 @@ type AskRequest struct {
 
 func (x *AskRequest) Reset() {
 	*x = AskRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[36]
+	mi := &file_noted_v1_noted_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2868,7 +3314,7 @@ func (x *AskRequest) String() string {
 func (*AskRequest) ProtoMessage() {}
 
 func (x *AskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[36]
+	mi := &file_noted_v1_noted_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2881,7 +3327,7 @@ func (x *AskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskRequest.ProtoReflect.Descriptor instead.
 func (*AskRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{36}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *AskRequest) GetMessage() string {
@@ -2929,7 +3375,7 @@ type AskResponse struct {
 
 func (x *AskResponse) Reset() {
 	*x = AskResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[37]
+	mi := &file_noted_v1_noted_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2941,7 +3387,7 @@ func (x *AskResponse) String() string {
 func (*AskResponse) ProtoMessage() {}
 
 func (x *AskResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[37]
+	mi := &file_noted_v1_noted_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2954,7 +3400,7 @@ func (x *AskResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskResponse.ProtoReflect.Descriptor instead.
 func (*AskResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{37}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *AskResponse) GetReply() string {
@@ -3012,7 +3458,7 @@ type Reference struct {
 
 func (x *Reference) Reset() {
 	*x = Reference{}
-	mi := &file_noted_v1_noted_proto_msgTypes[38]
+	mi := &file_noted_v1_noted_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3024,7 +3470,7 @@ func (x *Reference) String() string {
 func (*Reference) ProtoMessage() {}
 
 func (x *Reference) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[38]
+	mi := &file_noted_v1_noted_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3037,7 +3483,7 @@ func (x *Reference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Reference.ProtoReflect.Descriptor instead.
 func (*Reference) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{38}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *Reference) GetKind() string {
@@ -3077,7 +3523,7 @@ type SummarizeNoteRequest struct {
 
 func (x *SummarizeNoteRequest) Reset() {
 	*x = SummarizeNoteRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[39]
+	mi := &file_noted_v1_noted_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3089,7 +3535,7 @@ func (x *SummarizeNoteRequest) String() string {
 func (*SummarizeNoteRequest) ProtoMessage() {}
 
 func (x *SummarizeNoteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[39]
+	mi := &file_noted_v1_noted_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3102,7 +3548,7 @@ func (x *SummarizeNoteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizeNoteRequest.ProtoReflect.Descriptor instead.
 func (*SummarizeNoteRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{39}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *SummarizeNoteRequest) GetNoteId() string {
@@ -3121,7 +3567,7 @@ type SummarizeNoteResponse struct {
 
 func (x *SummarizeNoteResponse) Reset() {
 	*x = SummarizeNoteResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[40]
+	mi := &file_noted_v1_noted_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3133,7 +3579,7 @@ func (x *SummarizeNoteResponse) String() string {
 func (*SummarizeNoteResponse) ProtoMessage() {}
 
 func (x *SummarizeNoteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[40]
+	mi := &file_noted_v1_noted_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3146,7 +3592,7 @@ func (x *SummarizeNoteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizeNoteResponse.ProtoReflect.Descriptor instead.
 func (*SummarizeNoteResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{40}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *SummarizeNoteResponse) GetSummary() string {
@@ -3166,7 +3612,7 @@ type SuggestTagsRequest struct {
 
 func (x *SuggestTagsRequest) Reset() {
 	*x = SuggestTagsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[41]
+	mi := &file_noted_v1_noted_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3178,7 +3624,7 @@ func (x *SuggestTagsRequest) String() string {
 func (*SuggestTagsRequest) ProtoMessage() {}
 
 func (x *SuggestTagsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[41]
+	mi := &file_noted_v1_noted_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3191,7 +3637,7 @@ func (x *SuggestTagsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SuggestTagsRequest.ProtoReflect.Descriptor instead.
 func (*SuggestTagsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{41}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *SuggestTagsRequest) GetNoteId() string {
@@ -3217,7 +3663,7 @@ type SuggestTagsResponse struct {
 
 func (x *SuggestTagsResponse) Reset() {
 	*x = SuggestTagsResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[42]
+	mi := &file_noted_v1_noted_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3229,7 +3675,7 @@ func (x *SuggestTagsResponse) String() string {
 func (*SuggestTagsResponse) ProtoMessage() {}
 
 func (x *SuggestTagsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[42]
+	mi := &file_noted_v1_noted_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3242,7 +3688,7 @@ func (x *SuggestTagsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SuggestTagsResponse.ProtoReflect.Descriptor instead.
 func (*SuggestTagsResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{42}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *SuggestTagsResponse) GetTags() []string {
@@ -3264,7 +3710,7 @@ type DailyBriefingRequest struct {
 
 func (x *DailyBriefingRequest) Reset() {
 	*x = DailyBriefingRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[43]
+	mi := &file_noted_v1_noted_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3276,7 +3722,7 @@ func (x *DailyBriefingRequest) String() string {
 func (*DailyBriefingRequest) ProtoMessage() {}
 
 func (x *DailyBriefingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[43]
+	mi := &file_noted_v1_noted_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3289,7 +3735,7 @@ func (x *DailyBriefingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DailyBriefingRequest.ProtoReflect.Descriptor instead.
 func (*DailyBriefingRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{43}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *DailyBriefingRequest) GetDay() *timestamppb.Timestamp {
@@ -3322,7 +3768,7 @@ type DailyBriefingResponse struct {
 
 func (x *DailyBriefingResponse) Reset() {
 	*x = DailyBriefingResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[44]
+	mi := &file_noted_v1_noted_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3334,7 +3780,7 @@ func (x *DailyBriefingResponse) String() string {
 func (*DailyBriefingResponse) ProtoMessage() {}
 
 func (x *DailyBriefingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[44]
+	mi := &file_noted_v1_noted_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3347,7 +3793,7 @@ func (x *DailyBriefingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DailyBriefingResponse.ProtoReflect.Descriptor instead.
 func (*DailyBriefingResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{44}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *DailyBriefingResponse) GetBriefing() string {
@@ -3371,7 +3817,7 @@ type ModelSettings struct {
 
 func (x *ModelSettings) Reset() {
 	*x = ModelSettings{}
-	mi := &file_noted_v1_noted_proto_msgTypes[45]
+	mi := &file_noted_v1_noted_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3383,7 +3829,7 @@ func (x *ModelSettings) String() string {
 func (*ModelSettings) ProtoMessage() {}
 
 func (x *ModelSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[45]
+	mi := &file_noted_v1_noted_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3396,7 +3842,7 @@ func (x *ModelSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModelSettings.ProtoReflect.Descriptor instead.
 func (*ModelSettings) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{45}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *ModelSettings) GetBaseUrl() string {
@@ -3449,7 +3895,7 @@ type GetModelSettingsRequest struct {
 
 func (x *GetModelSettingsRequest) Reset() {
 	*x = GetModelSettingsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[46]
+	mi := &file_noted_v1_noted_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3461,7 +3907,7 @@ func (x *GetModelSettingsRequest) String() string {
 func (*GetModelSettingsRequest) ProtoMessage() {}
 
 func (x *GetModelSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[46]
+	mi := &file_noted_v1_noted_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3474,7 +3920,7 @@ func (x *GetModelSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetModelSettingsRequest.ProtoReflect.Descriptor instead.
 func (*GetModelSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{46}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{56}
 }
 
 type SetModelSettingsRequest struct {
@@ -3488,7 +3934,7 @@ type SetModelSettingsRequest struct {
 
 func (x *SetModelSettingsRequest) Reset() {
 	*x = SetModelSettingsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[47]
+	mi := &file_noted_v1_noted_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3500,7 +3946,7 @@ func (x *SetModelSettingsRequest) String() string {
 func (*SetModelSettingsRequest) ProtoMessage() {}
 
 func (x *SetModelSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[47]
+	mi := &file_noted_v1_noted_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3513,7 +3959,7 @@ func (x *SetModelSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetModelSettingsRequest.ProtoReflect.Descriptor instead.
 func (*SetModelSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{47}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *SetModelSettingsRequest) GetBaseUrl() string {
@@ -3545,7 +3991,7 @@ type ClearModelSettingsRequest struct {
 
 func (x *ClearModelSettingsRequest) Reset() {
 	*x = ClearModelSettingsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[48]
+	mi := &file_noted_v1_noted_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3557,7 +4003,7 @@ func (x *ClearModelSettingsRequest) String() string {
 func (*ClearModelSettingsRequest) ProtoMessage() {}
 
 func (x *ClearModelSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[48]
+	mi := &file_noted_v1_noted_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3570,7 +4016,7 @@ func (x *ClearModelSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearModelSettingsRequest.ProtoReflect.Descriptor instead.
 func (*ClearModelSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{48}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{58}
 }
 
 type AIFeatures struct {
@@ -3585,7 +4031,7 @@ type AIFeatures struct {
 
 func (x *AIFeatures) Reset() {
 	*x = AIFeatures{}
-	mi := &file_noted_v1_noted_proto_msgTypes[49]
+	mi := &file_noted_v1_noted_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3597,7 +4043,7 @@ func (x *AIFeatures) String() string {
 func (*AIFeatures) ProtoMessage() {}
 
 func (x *AIFeatures) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[49]
+	mi := &file_noted_v1_noted_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3610,7 +4056,7 @@ func (x *AIFeatures) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIFeatures.ProtoReflect.Descriptor instead.
 func (*AIFeatures) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{49}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *AIFeatures) GetDailyBriefing() bool {
@@ -3649,7 +4095,7 @@ type GetAIFeaturesRequest struct {
 
 func (x *GetAIFeaturesRequest) Reset() {
 	*x = GetAIFeaturesRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[50]
+	mi := &file_noted_v1_noted_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3661,7 +4107,7 @@ func (x *GetAIFeaturesRequest) String() string {
 func (*GetAIFeaturesRequest) ProtoMessage() {}
 
 func (x *GetAIFeaturesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[50]
+	mi := &file_noted_v1_noted_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3674,7 +4120,7 @@ func (x *GetAIFeaturesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAIFeaturesRequest.ProtoReflect.Descriptor instead.
 func (*GetAIFeaturesRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{50}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{60}
 }
 
 type SetAIFeaturesRequest struct {
@@ -3689,7 +4135,7 @@ type SetAIFeaturesRequest struct {
 
 func (x *SetAIFeaturesRequest) Reset() {
 	*x = SetAIFeaturesRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[51]
+	mi := &file_noted_v1_noted_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3701,7 +4147,7 @@ func (x *SetAIFeaturesRequest) String() string {
 func (*SetAIFeaturesRequest) ProtoMessage() {}
 
 func (x *SetAIFeaturesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[51]
+	mi := &file_noted_v1_noted_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3714,7 +4160,7 @@ func (x *SetAIFeaturesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAIFeaturesRequest.ProtoReflect.Descriptor instead.
 func (*SetAIFeaturesRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{51}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *SetAIFeaturesRequest) GetDailyBriefing() bool {
@@ -3755,7 +4201,7 @@ type AIAccess struct {
 
 func (x *AIAccess) Reset() {
 	*x = AIAccess{}
-	mi := &file_noted_v1_noted_proto_msgTypes[52]
+	mi := &file_noted_v1_noted_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3767,7 +4213,7 @@ func (x *AIAccess) String() string {
 func (*AIAccess) ProtoMessage() {}
 
 func (x *AIAccess) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[52]
+	mi := &file_noted_v1_noted_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3780,7 +4226,7 @@ func (x *AIAccess) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIAccess.ProtoReflect.Descriptor instead.
 func (*AIAccess) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{52}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *AIAccess) GetAllowWork() bool {
@@ -3805,7 +4251,7 @@ type GetAIAccessRequest struct {
 
 func (x *GetAIAccessRequest) Reset() {
 	*x = GetAIAccessRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[53]
+	mi := &file_noted_v1_noted_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3817,7 +4263,7 @@ func (x *GetAIAccessRequest) String() string {
 func (*GetAIAccessRequest) ProtoMessage() {}
 
 func (x *GetAIAccessRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[53]
+	mi := &file_noted_v1_noted_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3830,7 +4276,7 @@ func (x *GetAIAccessRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAIAccessRequest.ProtoReflect.Descriptor instead.
 func (*GetAIAccessRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{53}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{63}
 }
 
 type SetAIAccessRequest struct {
@@ -3843,7 +4289,7 @@ type SetAIAccessRequest struct {
 
 func (x *SetAIAccessRequest) Reset() {
 	*x = SetAIAccessRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[54]
+	mi := &file_noted_v1_noted_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3855,7 +4301,7 @@ func (x *SetAIAccessRequest) String() string {
 func (*SetAIAccessRequest) ProtoMessage() {}
 
 func (x *SetAIAccessRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[54]
+	mi := &file_noted_v1_noted_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3868,7 +4314,7 @@ func (x *SetAIAccessRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAIAccessRequest.ProtoReflect.Descriptor instead.
 func (*SetAIAccessRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{54}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *SetAIAccessRequest) GetAllowWork() bool {
@@ -3895,7 +4341,7 @@ type PlanFromTextRequest struct {
 
 func (x *PlanFromTextRequest) Reset() {
 	*x = PlanFromTextRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[55]
+	mi := &file_noted_v1_noted_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3907,7 +4353,7 @@ func (x *PlanFromTextRequest) String() string {
 func (*PlanFromTextRequest) ProtoMessage() {}
 
 func (x *PlanFromTextRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[55]
+	mi := &file_noted_v1_noted_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3920,7 +4366,7 @@ func (x *PlanFromTextRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanFromTextRequest.ProtoReflect.Descriptor instead.
 func (*PlanFromTextRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{55}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *PlanFromTextRequest) GetText() string {
@@ -3946,7 +4392,7 @@ type ExtractTasksRequest struct {
 
 func (x *ExtractTasksRequest) Reset() {
 	*x = ExtractTasksRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[56]
+	mi := &file_noted_v1_noted_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3958,7 +4404,7 @@ func (x *ExtractTasksRequest) String() string {
 func (*ExtractTasksRequest) ProtoMessage() {}
 
 func (x *ExtractTasksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[56]
+	mi := &file_noted_v1_noted_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3971,7 +4417,7 @@ func (x *ExtractTasksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExtractTasksRequest.ProtoReflect.Descriptor instead.
 func (*ExtractTasksRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{56}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *ExtractTasksRequest) GetNoteId() string {
@@ -3997,7 +4443,7 @@ type Milestone struct {
 
 func (x *Milestone) Reset() {
 	*x = Milestone{}
-	mi := &file_noted_v1_noted_proto_msgTypes[57]
+	mi := &file_noted_v1_noted_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4009,7 +4455,7 @@ func (x *Milestone) String() string {
 func (*Milestone) ProtoMessage() {}
 
 func (x *Milestone) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[57]
+	mi := &file_noted_v1_noted_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4022,7 +4468,7 @@ func (x *Milestone) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Milestone.ProtoReflect.Descriptor instead.
 func (*Milestone) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{57}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *Milestone) GetId() string {
@@ -4077,7 +4523,7 @@ type DayTotal struct {
 
 func (x *DayTotal) Reset() {
 	*x = DayTotal{}
-	mi := &file_noted_v1_noted_proto_msgTypes[58]
+	mi := &file_noted_v1_noted_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4089,7 +4535,7 @@ func (x *DayTotal) String() string {
 func (*DayTotal) ProtoMessage() {}
 
 func (x *DayTotal) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[58]
+	mi := &file_noted_v1_noted_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4102,7 +4548,7 @@ func (x *DayTotal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DayTotal.ProtoReflect.Descriptor instead.
 func (*DayTotal) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{58}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *DayTotal) GetDate() string {
@@ -4147,7 +4593,7 @@ type GoalProgress struct {
 
 func (x *GoalProgress) Reset() {
 	*x = GoalProgress{}
-	mi := &file_noted_v1_noted_proto_msgTypes[59]
+	mi := &file_noted_v1_noted_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4159,7 +4605,7 @@ func (x *GoalProgress) String() string {
 func (*GoalProgress) ProtoMessage() {}
 
 func (x *GoalProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[59]
+	mi := &file_noted_v1_noted_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4172,7 +4618,7 @@ func (x *GoalProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GoalProgress.ProtoReflect.Descriptor instead.
 func (*GoalProgress) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{59}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *GoalProgress) GetPeriodStart() *timestamppb.Timestamp {
@@ -4316,7 +4762,7 @@ type Goal struct {
 
 func (x *Goal) Reset() {
 	*x = Goal{}
-	mi := &file_noted_v1_noted_proto_msgTypes[60]
+	mi := &file_noted_v1_noted_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4328,7 +4774,7 @@ func (x *Goal) String() string {
 func (*Goal) ProtoMessage() {}
 
 func (x *Goal) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[60]
+	mi := &file_noted_v1_noted_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4341,7 +4787,7 @@ func (x *Goal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Goal.ProtoReflect.Descriptor instead.
 func (*Goal) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{60}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *Goal) GetId() string {
@@ -4487,7 +4933,7 @@ type CheckIn struct {
 
 func (x *CheckIn) Reset() {
 	*x = CheckIn{}
-	mi := &file_noted_v1_noted_proto_msgTypes[61]
+	mi := &file_noted_v1_noted_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4499,7 +4945,7 @@ func (x *CheckIn) String() string {
 func (*CheckIn) ProtoMessage() {}
 
 func (x *CheckIn) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[61]
+	mi := &file_noted_v1_noted_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4512,7 +4958,7 @@ func (x *CheckIn) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckIn.ProtoReflect.Descriptor instead.
 func (*CheckIn) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{61}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *CheckIn) GetId() string {
@@ -4573,7 +5019,7 @@ type CreateGoalRequest struct {
 
 func (x *CreateGoalRequest) Reset() {
 	*x = CreateGoalRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[62]
+	mi := &file_noted_v1_noted_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4585,7 +5031,7 @@ func (x *CreateGoalRequest) String() string {
 func (*CreateGoalRequest) ProtoMessage() {}
 
 func (x *CreateGoalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[62]
+	mi := &file_noted_v1_noted_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4598,7 +5044,7 @@ func (x *CreateGoalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGoalRequest.ProtoReflect.Descriptor instead.
 func (*CreateGoalRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{62}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *CreateGoalRequest) GetGoal() *Goal {
@@ -4617,7 +5063,7 @@ type GetGoalRequest struct {
 
 func (x *GetGoalRequest) Reset() {
 	*x = GetGoalRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[63]
+	mi := &file_noted_v1_noted_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4629,7 +5075,7 @@ func (x *GetGoalRequest) String() string {
 func (*GetGoalRequest) ProtoMessage() {}
 
 func (x *GetGoalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[63]
+	mi := &file_noted_v1_noted_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4642,7 +5088,7 @@ func (x *GetGoalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGoalRequest.ProtoReflect.Descriptor instead.
 func (*GetGoalRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{63}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *GetGoalRequest) GetId() string {
@@ -4665,7 +5111,7 @@ type UpdateGoalRequest struct {
 
 func (x *UpdateGoalRequest) Reset() {
 	*x = UpdateGoalRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[64]
+	mi := &file_noted_v1_noted_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4677,7 +5123,7 @@ func (x *UpdateGoalRequest) String() string {
 func (*UpdateGoalRequest) ProtoMessage() {}
 
 func (x *UpdateGoalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[64]
+	mi := &file_noted_v1_noted_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4690,7 +5136,7 @@ func (x *UpdateGoalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGoalRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGoalRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{64}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *UpdateGoalRequest) GetGoal() *Goal {
@@ -4716,7 +5162,7 @@ type DeleteGoalRequest struct {
 
 func (x *DeleteGoalRequest) Reset() {
 	*x = DeleteGoalRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[65]
+	mi := &file_noted_v1_noted_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4728,7 +5174,7 @@ func (x *DeleteGoalRequest) String() string {
 func (*DeleteGoalRequest) ProtoMessage() {}
 
 func (x *DeleteGoalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[65]
+	mi := &file_noted_v1_noted_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4741,7 +5187,7 @@ func (x *DeleteGoalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGoalRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGoalRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{65}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *DeleteGoalRequest) GetId() string {
@@ -4761,7 +5207,7 @@ type ListGoalsRequest struct {
 
 func (x *ListGoalsRequest) Reset() {
 	*x = ListGoalsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[66]
+	mi := &file_noted_v1_noted_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4773,7 +5219,7 @@ func (x *ListGoalsRequest) String() string {
 func (*ListGoalsRequest) ProtoMessage() {}
 
 func (x *ListGoalsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[66]
+	mi := &file_noted_v1_noted_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4786,7 +5232,7 @@ func (x *ListGoalsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGoalsRequest.ProtoReflect.Descriptor instead.
 func (*ListGoalsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{66}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *ListGoalsRequest) GetIncludeArchived() bool {
@@ -4812,7 +5258,7 @@ type ListGoalsResponse struct {
 
 func (x *ListGoalsResponse) Reset() {
 	*x = ListGoalsResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[67]
+	mi := &file_noted_v1_noted_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4824,7 +5270,7 @@ func (x *ListGoalsResponse) String() string {
 func (*ListGoalsResponse) ProtoMessage() {}
 
 func (x *ListGoalsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[67]
+	mi := &file_noted_v1_noted_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4837,7 +5283,7 @@ func (x *ListGoalsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGoalsResponse.ProtoReflect.Descriptor instead.
 func (*ListGoalsResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{67}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *ListGoalsResponse) GetGoals() []*Goal {
@@ -4863,7 +5309,7 @@ type RecordCheckInRequest struct {
 
 func (x *RecordCheckInRequest) Reset() {
 	*x = RecordCheckInRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[68]
+	mi := &file_noted_v1_noted_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4875,7 +5321,7 @@ func (x *RecordCheckInRequest) String() string {
 func (*RecordCheckInRequest) ProtoMessage() {}
 
 func (x *RecordCheckInRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[68]
+	mi := &file_noted_v1_noted_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4888,7 +5334,7 @@ func (x *RecordCheckInRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordCheckInRequest.ProtoReflect.Descriptor instead.
 func (*RecordCheckInRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{68}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *RecordCheckInRequest) GetGoalId() string {
@@ -4936,7 +5382,7 @@ type RecordCheckInResponse struct {
 
 func (x *RecordCheckInResponse) Reset() {
 	*x = RecordCheckInResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[69]
+	mi := &file_noted_v1_noted_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4948,7 +5394,7 @@ func (x *RecordCheckInResponse) String() string {
 func (*RecordCheckInResponse) ProtoMessage() {}
 
 func (x *RecordCheckInResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[69]
+	mi := &file_noted_v1_noted_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4961,7 +5407,7 @@ func (x *RecordCheckInResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordCheckInResponse.ProtoReflect.Descriptor instead.
 func (*RecordCheckInResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{69}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *RecordCheckInResponse) GetCheckIn() *CheckIn {
@@ -4987,7 +5433,7 @@ type DeleteCheckInRequest struct {
 
 func (x *DeleteCheckInRequest) Reset() {
 	*x = DeleteCheckInRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[70]
+	mi := &file_noted_v1_noted_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4999,7 +5445,7 @@ func (x *DeleteCheckInRequest) String() string {
 func (*DeleteCheckInRequest) ProtoMessage() {}
 
 func (x *DeleteCheckInRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[70]
+	mi := &file_noted_v1_noted_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5012,7 +5458,7 @@ func (x *DeleteCheckInRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCheckInRequest.ProtoReflect.Descriptor instead.
 func (*DeleteCheckInRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{70}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *DeleteCheckInRequest) GetId() string {
@@ -5034,7 +5480,7 @@ type ListCheckInsRequest struct {
 
 func (x *ListCheckInsRequest) Reset() {
 	*x = ListCheckInsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[71]
+	mi := &file_noted_v1_noted_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5046,7 +5492,7 @@ func (x *ListCheckInsRequest) String() string {
 func (*ListCheckInsRequest) ProtoMessage() {}
 
 func (x *ListCheckInsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[71]
+	mi := &file_noted_v1_noted_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5059,7 +5505,7 @@ func (x *ListCheckInsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCheckInsRequest.ProtoReflect.Descriptor instead.
 func (*ListCheckInsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{71}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *ListCheckInsRequest) GetGoalId() string {
@@ -5099,7 +5545,7 @@ type ListCheckInsResponse struct {
 
 func (x *ListCheckInsResponse) Reset() {
 	*x = ListCheckInsResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[72]
+	mi := &file_noted_v1_noted_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5111,7 +5557,7 @@ func (x *ListCheckInsResponse) String() string {
 func (*ListCheckInsResponse) ProtoMessage() {}
 
 func (x *ListCheckInsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[72]
+	mi := &file_noted_v1_noted_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5124,7 +5570,7 @@ func (x *ListCheckInsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCheckInsResponse.ProtoReflect.Descriptor instead.
 func (*ListCheckInsResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{72}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *ListCheckInsResponse) GetCheckIns() []*CheckIn {
@@ -5145,7 +5591,7 @@ type SetMilestoneDoneRequest struct {
 
 func (x *SetMilestoneDoneRequest) Reset() {
 	*x = SetMilestoneDoneRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[73]
+	mi := &file_noted_v1_noted_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5157,7 +5603,7 @@ func (x *SetMilestoneDoneRequest) String() string {
 func (*SetMilestoneDoneRequest) ProtoMessage() {}
 
 func (x *SetMilestoneDoneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[73]
+	mi := &file_noted_v1_noted_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5170,7 +5616,7 @@ func (x *SetMilestoneDoneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMilestoneDoneRequest.ProtoReflect.Descriptor instead.
 func (*SetMilestoneDoneRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{73}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *SetMilestoneDoneRequest) GetGoalId() string {
@@ -5192,6 +5638,50 @@ func (x *SetMilestoneDoneRequest) GetDone() bool {
 		return x.Done
 	}
 	return false
+}
+
+type BatchDeleteGoalsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteGoalsRequest) Reset() {
+	*x = BatchDeleteGoalsRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[84]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteGoalsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteGoalsRequest) ProtoMessage() {}
+
+func (x *BatchDeleteGoalsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[84]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteGoalsRequest.ProtoReflect.Descriptor instead.
+func (*BatchDeleteGoalsRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{84}
+}
+
+func (x *BatchDeleteGoalsRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
 }
 
 // An objective is a larger goal such as losing weight: several dimensions (goals
@@ -5223,7 +5713,7 @@ type Objective struct {
 
 func (x *Objective) Reset() {
 	*x = Objective{}
-	mi := &file_noted_v1_noted_proto_msgTypes[74]
+	mi := &file_noted_v1_noted_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5235,7 +5725,7 @@ func (x *Objective) String() string {
 func (*Objective) ProtoMessage() {}
 
 func (x *Objective) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[74]
+	mi := &file_noted_v1_noted_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5248,7 +5738,7 @@ func (x *Objective) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Objective.ProtoReflect.Descriptor instead.
 func (*Objective) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{74}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *Objective) GetId() string {
@@ -5400,7 +5890,7 @@ type ObjectiveProgress struct {
 
 func (x *ObjectiveProgress) Reset() {
 	*x = ObjectiveProgress{}
-	mi := &file_noted_v1_noted_proto_msgTypes[75]
+	mi := &file_noted_v1_noted_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5412,7 +5902,7 @@ func (x *ObjectiveProgress) String() string {
 func (*ObjectiveProgress) ProtoMessage() {}
 
 func (x *ObjectiveProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[75]
+	mi := &file_noted_v1_noted_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5425,7 +5915,7 @@ func (x *ObjectiveProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObjectiveProgress.ProtoReflect.Descriptor instead.
 func (*ObjectiveProgress) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{75}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *ObjectiveProgress) GetGoalsTotal() int32 {
@@ -5567,7 +6057,7 @@ type Measurement struct {
 
 func (x *Measurement) Reset() {
 	*x = Measurement{}
-	mi := &file_noted_v1_noted_proto_msgTypes[76]
+	mi := &file_noted_v1_noted_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5579,7 +6069,7 @@ func (x *Measurement) String() string {
 func (*Measurement) ProtoMessage() {}
 
 func (x *Measurement) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[76]
+	mi := &file_noted_v1_noted_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5592,7 +6082,7 @@ func (x *Measurement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Measurement.ProtoReflect.Descriptor instead.
 func (*Measurement) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{76}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *Measurement) GetId() string {
@@ -5639,7 +6129,7 @@ type CreateObjectiveRequest struct {
 
 func (x *CreateObjectiveRequest) Reset() {
 	*x = CreateObjectiveRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[77]
+	mi := &file_noted_v1_noted_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5651,7 +6141,7 @@ func (x *CreateObjectiveRequest) String() string {
 func (*CreateObjectiveRequest) ProtoMessage() {}
 
 func (x *CreateObjectiveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[77]
+	mi := &file_noted_v1_noted_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5664,7 +6154,7 @@ func (x *CreateObjectiveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateObjectiveRequest.ProtoReflect.Descriptor instead.
 func (*CreateObjectiveRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{77}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *CreateObjectiveRequest) GetObjective() *Objective {
@@ -5683,7 +6173,7 @@ type GetObjectiveRequest struct {
 
 func (x *GetObjectiveRequest) Reset() {
 	*x = GetObjectiveRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[78]
+	mi := &file_noted_v1_noted_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5695,7 +6185,7 @@ func (x *GetObjectiveRequest) String() string {
 func (*GetObjectiveRequest) ProtoMessage() {}
 
 func (x *GetObjectiveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[78]
+	mi := &file_noted_v1_noted_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5708,7 +6198,7 @@ func (x *GetObjectiveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetObjectiveRequest.ProtoReflect.Descriptor instead.
 func (*GetObjectiveRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{78}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *GetObjectiveRequest) GetId() string {
@@ -5732,7 +6222,7 @@ type UpdateObjectiveRequest struct {
 
 func (x *UpdateObjectiveRequest) Reset() {
 	*x = UpdateObjectiveRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[79]
+	mi := &file_noted_v1_noted_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5744,7 +6234,7 @@ func (x *UpdateObjectiveRequest) String() string {
 func (*UpdateObjectiveRequest) ProtoMessage() {}
 
 func (x *UpdateObjectiveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[79]
+	mi := &file_noted_v1_noted_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5757,7 +6247,7 @@ func (x *UpdateObjectiveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateObjectiveRequest.ProtoReflect.Descriptor instead.
 func (*UpdateObjectiveRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{79}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *UpdateObjectiveRequest) GetObjective() *Objective {
@@ -5783,7 +6273,7 @@ type DeleteObjectiveRequest struct {
 
 func (x *DeleteObjectiveRequest) Reset() {
 	*x = DeleteObjectiveRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[80]
+	mi := &file_noted_v1_noted_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5795,7 +6285,7 @@ func (x *DeleteObjectiveRequest) String() string {
 func (*DeleteObjectiveRequest) ProtoMessage() {}
 
 func (x *DeleteObjectiveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[80]
+	mi := &file_noted_v1_noted_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5808,7 +6298,7 @@ func (x *DeleteObjectiveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteObjectiveRequest.ProtoReflect.Descriptor instead.
 func (*DeleteObjectiveRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{80}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *DeleteObjectiveRequest) GetId() string {
@@ -5828,7 +6318,7 @@ type ListObjectivesRequest struct {
 
 func (x *ListObjectivesRequest) Reset() {
 	*x = ListObjectivesRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[81]
+	mi := &file_noted_v1_noted_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5840,7 +6330,7 @@ func (x *ListObjectivesRequest) String() string {
 func (*ListObjectivesRequest) ProtoMessage() {}
 
 func (x *ListObjectivesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[81]
+	mi := &file_noted_v1_noted_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5853,7 +6343,7 @@ func (x *ListObjectivesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListObjectivesRequest.ProtoReflect.Descriptor instead.
 func (*ListObjectivesRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{81}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *ListObjectivesRequest) GetIncludeArchived() bool {
@@ -5879,7 +6369,7 @@ type ListObjectivesResponse struct {
 
 func (x *ListObjectivesResponse) Reset() {
 	*x = ListObjectivesResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[82]
+	mi := &file_noted_v1_noted_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5891,7 +6381,7 @@ func (x *ListObjectivesResponse) String() string {
 func (*ListObjectivesResponse) ProtoMessage() {}
 
 func (x *ListObjectivesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[82]
+	mi := &file_noted_v1_noted_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5904,7 +6394,7 @@ func (x *ListObjectivesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListObjectivesResponse.ProtoReflect.Descriptor instead.
 func (*ListObjectivesResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{82}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *ListObjectivesResponse) GetObjectives() []*Objective {
@@ -5926,7 +6416,7 @@ type RecordMeasurementRequest struct {
 
 func (x *RecordMeasurementRequest) Reset() {
 	*x = RecordMeasurementRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[83]
+	mi := &file_noted_v1_noted_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5938,7 +6428,7 @@ func (x *RecordMeasurementRequest) String() string {
 func (*RecordMeasurementRequest) ProtoMessage() {}
 
 func (x *RecordMeasurementRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[83]
+	mi := &file_noted_v1_noted_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5951,7 +6441,7 @@ func (x *RecordMeasurementRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordMeasurementRequest.ProtoReflect.Descriptor instead.
 func (*RecordMeasurementRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{83}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *RecordMeasurementRequest) GetObjectiveId() string {
@@ -5991,7 +6481,7 @@ type DeleteMeasurementRequest struct {
 
 func (x *DeleteMeasurementRequest) Reset() {
 	*x = DeleteMeasurementRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[84]
+	mi := &file_noted_v1_noted_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6003,7 +6493,7 @@ func (x *DeleteMeasurementRequest) String() string {
 func (*DeleteMeasurementRequest) ProtoMessage() {}
 
 func (x *DeleteMeasurementRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[84]
+	mi := &file_noted_v1_noted_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6016,7 +6506,7 @@ func (x *DeleteMeasurementRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMeasurementRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMeasurementRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{84}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *DeleteMeasurementRequest) GetId() string {
@@ -6038,7 +6528,7 @@ type ListMeasurementsRequest struct {
 
 func (x *ListMeasurementsRequest) Reset() {
 	*x = ListMeasurementsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[85]
+	mi := &file_noted_v1_noted_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6050,7 +6540,7 @@ func (x *ListMeasurementsRequest) String() string {
 func (*ListMeasurementsRequest) ProtoMessage() {}
 
 func (x *ListMeasurementsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[85]
+	mi := &file_noted_v1_noted_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6063,7 +6553,7 @@ func (x *ListMeasurementsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMeasurementsRequest.ProtoReflect.Descriptor instead.
 func (*ListMeasurementsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{85}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *ListMeasurementsRequest) GetObjectiveId() string {
@@ -6103,7 +6593,7 @@ type ListMeasurementsResponse struct {
 
 func (x *ListMeasurementsResponse) Reset() {
 	*x = ListMeasurementsResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[86]
+	mi := &file_noted_v1_noted_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6115,7 +6605,7 @@ func (x *ListMeasurementsResponse) String() string {
 func (*ListMeasurementsResponse) ProtoMessage() {}
 
 func (x *ListMeasurementsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[86]
+	mi := &file_noted_v1_noted_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6128,7 +6618,7 @@ func (x *ListMeasurementsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMeasurementsResponse.ProtoReflect.Descriptor instead.
 func (*ListMeasurementsResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{86}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *ListMeasurementsResponse) GetMeasurements() []*Measurement {
@@ -6149,7 +6639,7 @@ type SetObjectiveMilestoneDoneRequest struct {
 
 func (x *SetObjectiveMilestoneDoneRequest) Reset() {
 	*x = SetObjectiveMilestoneDoneRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[87]
+	mi := &file_noted_v1_noted_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6161,7 +6651,7 @@ func (x *SetObjectiveMilestoneDoneRequest) String() string {
 func (*SetObjectiveMilestoneDoneRequest) ProtoMessage() {}
 
 func (x *SetObjectiveMilestoneDoneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[87]
+	mi := &file_noted_v1_noted_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6174,7 +6664,7 @@ func (x *SetObjectiveMilestoneDoneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetObjectiveMilestoneDoneRequest.ProtoReflect.Descriptor instead.
 func (*SetObjectiveMilestoneDoneRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{87}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *SetObjectiveMilestoneDoneRequest) GetObjectiveId() string {
@@ -6198,6 +6688,94 @@ func (x *SetObjectiveMilestoneDoneRequest) GetDone() bool {
 	return false
 }
 
+type BatchDeleteObjectivesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteObjectivesRequest) Reset() {
+	*x = BatchDeleteObjectivesRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[99]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteObjectivesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteObjectivesRequest) ProtoMessage() {}
+
+func (x *BatchDeleteObjectivesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[99]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteObjectivesRequest.ProtoReflect.Descriptor instead.
+func (*BatchDeleteObjectivesRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{99}
+}
+
+func (x *BatchDeleteObjectivesRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+type BatchDeleteMeasurementsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteMeasurementsRequest) Reset() {
+	*x = BatchDeleteMeasurementsRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[100]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteMeasurementsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteMeasurementsRequest) ProtoMessage() {}
+
+func (x *BatchDeleteMeasurementsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[100]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteMeasurementsRequest.ProtoReflect.Descriptor instead.
+func (*BatchDeleteMeasurementsRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{100}
+}
+
+func (x *BatchDeleteMeasurementsRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
 type ProjectProgress struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	TasksTotal     int32                  `protobuf:"varint,1,opt,name=tasks_total,json=tasksTotal,proto3" json:"tasks_total,omitempty"`
@@ -6219,7 +6797,7 @@ type ProjectProgress struct {
 
 func (x *ProjectProgress) Reset() {
 	*x = ProjectProgress{}
-	mi := &file_noted_v1_noted_proto_msgTypes[88]
+	mi := &file_noted_v1_noted_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6231,7 +6809,7 @@ func (x *ProjectProgress) String() string {
 func (*ProjectProgress) ProtoMessage() {}
 
 func (x *ProjectProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[88]
+	mi := &file_noted_v1_noted_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6244,7 +6822,7 @@ func (x *ProjectProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectProgress.ProtoReflect.Descriptor instead.
 func (*ProjectProgress) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{88}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *ProjectProgress) GetTasksTotal() int32 {
@@ -6336,7 +6914,7 @@ type Project struct {
 
 func (x *Project) Reset() {
 	*x = Project{}
-	mi := &file_noted_v1_noted_proto_msgTypes[89]
+	mi := &file_noted_v1_noted_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6348,7 +6926,7 @@ func (x *Project) String() string {
 func (*Project) ProtoMessage() {}
 
 func (x *Project) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[89]
+	mi := &file_noted_v1_noted_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6361,7 +6939,7 @@ func (x *Project) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Project.ProtoReflect.Descriptor instead.
 func (*Project) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{89}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *Project) GetId() string {
@@ -6450,7 +7028,7 @@ type CreateProjectRequest struct {
 
 func (x *CreateProjectRequest) Reset() {
 	*x = CreateProjectRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[90]
+	mi := &file_noted_v1_noted_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6462,7 +7040,7 @@ func (x *CreateProjectRequest) String() string {
 func (*CreateProjectRequest) ProtoMessage() {}
 
 func (x *CreateProjectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[90]
+	mi := &file_noted_v1_noted_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6475,7 +7053,7 @@ func (x *CreateProjectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateProjectRequest.ProtoReflect.Descriptor instead.
 func (*CreateProjectRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{90}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *CreateProjectRequest) GetProject() *Project {
@@ -6494,7 +7072,7 @@ type GetProjectRequest struct {
 
 func (x *GetProjectRequest) Reset() {
 	*x = GetProjectRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[91]
+	mi := &file_noted_v1_noted_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6506,7 +7084,7 @@ func (x *GetProjectRequest) String() string {
 func (*GetProjectRequest) ProtoMessage() {}
 
 func (x *GetProjectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[91]
+	mi := &file_noted_v1_noted_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6519,7 +7097,7 @@ func (x *GetProjectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProjectRequest.ProtoReflect.Descriptor instead.
 func (*GetProjectRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{91}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *GetProjectRequest) GetId() string {
@@ -6544,7 +7122,7 @@ type ProjectDetail struct {
 
 func (x *ProjectDetail) Reset() {
 	*x = ProjectDetail{}
-	mi := &file_noted_v1_noted_proto_msgTypes[92]
+	mi := &file_noted_v1_noted_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6556,7 +7134,7 @@ func (x *ProjectDetail) String() string {
 func (*ProjectDetail) ProtoMessage() {}
 
 func (x *ProjectDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[92]
+	mi := &file_noted_v1_noted_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6569,7 +7147,7 @@ func (x *ProjectDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectDetail.ProtoReflect.Descriptor instead.
 func (*ProjectDetail) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{92}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *ProjectDetail) GetProject() *Project {
@@ -6632,7 +7210,7 @@ type UpdateProjectRequest struct {
 
 func (x *UpdateProjectRequest) Reset() {
 	*x = UpdateProjectRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[93]
+	mi := &file_noted_v1_noted_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6644,7 +7222,7 @@ func (x *UpdateProjectRequest) String() string {
 func (*UpdateProjectRequest) ProtoMessage() {}
 
 func (x *UpdateProjectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[93]
+	mi := &file_noted_v1_noted_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6657,7 +7235,7 @@ func (x *UpdateProjectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProjectRequest.ProtoReflect.Descriptor instead.
 func (*UpdateProjectRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{93}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *UpdateProjectRequest) GetProject() *Project {
@@ -6687,7 +7265,7 @@ type DeleteProjectRequest struct {
 
 func (x *DeleteProjectRequest) Reset() {
 	*x = DeleteProjectRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[94]
+	mi := &file_noted_v1_noted_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6699,7 +7277,7 @@ func (x *DeleteProjectRequest) String() string {
 func (*DeleteProjectRequest) ProtoMessage() {}
 
 func (x *DeleteProjectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[94]
+	mi := &file_noted_v1_noted_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6712,7 +7290,7 @@ func (x *DeleteProjectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteProjectRequest.ProtoReflect.Descriptor instead.
 func (*DeleteProjectRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{94}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *DeleteProjectRequest) GetId() string {
@@ -6740,7 +7318,7 @@ type ListProjectsRequest struct {
 
 func (x *ListProjectsRequest) Reset() {
 	*x = ListProjectsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[95]
+	mi := &file_noted_v1_noted_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6752,7 +7330,7 @@ func (x *ListProjectsRequest) String() string {
 func (*ListProjectsRequest) ProtoMessage() {}
 
 func (x *ListProjectsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[95]
+	mi := &file_noted_v1_noted_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6765,7 +7343,7 @@ func (x *ListProjectsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProjectsRequest.ProtoReflect.Descriptor instead.
 func (*ListProjectsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{95}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *ListProjectsRequest) GetIncludeArchived() bool {
@@ -6798,7 +7376,7 @@ type ListProjectsResponse struct {
 
 func (x *ListProjectsResponse) Reset() {
 	*x = ListProjectsResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[96]
+	mi := &file_noted_v1_noted_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6810,7 +7388,7 @@ func (x *ListProjectsResponse) String() string {
 func (*ListProjectsResponse) ProtoMessage() {}
 
 func (x *ListProjectsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[96]
+	mi := &file_noted_v1_noted_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6823,7 +7401,7 @@ func (x *ListProjectsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProjectsResponse.ProtoReflect.Descriptor instead.
 func (*ListProjectsResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{96}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *ListProjectsResponse) GetProjects() []*Project {
@@ -6831,6 +7409,58 @@ func (x *ListProjectsResponse) GetProjects() []*Project {
 		return x.Projects
 	}
 	return nil
+}
+
+type BatchDeleteProjectsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	DeleteItems   bool                   `protobuf:"varint,2,opt,name=delete_items,json=deleteItems,proto3" json:"delete_items,omitempty"` // as DeleteProjectRequest.delete_items, for every project
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteProjectsRequest) Reset() {
+	*x = BatchDeleteProjectsRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[110]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteProjectsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteProjectsRequest) ProtoMessage() {}
+
+func (x *BatchDeleteProjectsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[110]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteProjectsRequest.ProtoReflect.Descriptor instead.
+func (*BatchDeleteProjectsRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{110}
+}
+
+func (x *BatchDeleteProjectsRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+func (x *BatchDeleteProjectsRequest) GetDeleteItems() bool {
+	if x != nil {
+		return x.DeleteItems
+	}
+	return false
 }
 
 type GetFocusRequest struct {
@@ -6844,7 +7474,7 @@ type GetFocusRequest struct {
 
 func (x *GetFocusRequest) Reset() {
 	*x = GetFocusRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[97]
+	mi := &file_noted_v1_noted_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6856,7 +7486,7 @@ func (x *GetFocusRequest) String() string {
 func (*GetFocusRequest) ProtoMessage() {}
 
 func (x *GetFocusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[97]
+	mi := &file_noted_v1_noted_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6869,7 +7499,7 @@ func (x *GetFocusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFocusRequest.ProtoReflect.Descriptor instead.
 func (*GetFocusRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{97}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *GetFocusRequest) GetHorizon() Horizon {
@@ -6910,7 +7540,7 @@ type FocusItem struct {
 
 func (x *FocusItem) Reset() {
 	*x = FocusItem{}
-	mi := &file_noted_v1_noted_proto_msgTypes[98]
+	mi := &file_noted_v1_noted_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6922,7 +7552,7 @@ func (x *FocusItem) String() string {
 func (*FocusItem) ProtoMessage() {}
 
 func (x *FocusItem) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[98]
+	mi := &file_noted_v1_noted_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6935,7 +7565,7 @@ func (x *FocusItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FocusItem.ProtoReflect.Descriptor instead.
 func (*FocusItem) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{98}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *FocusItem) GetItem() isFocusItem_Item {
@@ -7024,7 +7654,7 @@ type GetFocusResponse struct {
 
 func (x *GetFocusResponse) Reset() {
 	*x = GetFocusResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[99]
+	mi := &file_noted_v1_noted_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7036,7 +7666,7 @@ func (x *GetFocusResponse) String() string {
 func (*GetFocusResponse) ProtoMessage() {}
 
 func (x *GetFocusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[99]
+	mi := &file_noted_v1_noted_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7049,7 +7679,7 @@ func (x *GetFocusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFocusResponse.ProtoReflect.Descriptor instead.
 func (*GetFocusResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{99}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *GetFocusResponse) GetHorizon() Horizon {
@@ -7127,7 +7757,7 @@ type Preference struct {
 
 func (x *Preference) Reset() {
 	*x = Preference{}
-	mi := &file_noted_v1_noted_proto_msgTypes[100]
+	mi := &file_noted_v1_noted_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7139,7 +7769,7 @@ func (x *Preference) String() string {
 func (*Preference) ProtoMessage() {}
 
 func (x *Preference) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[100]
+	mi := &file_noted_v1_noted_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7152,7 +7782,7 @@ func (x *Preference) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Preference.ProtoReflect.Descriptor instead.
 func (*Preference) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{100}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *Preference) GetKey() string {
@@ -7192,7 +7822,7 @@ type GetPreferenceRequest struct {
 
 func (x *GetPreferenceRequest) Reset() {
 	*x = GetPreferenceRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[101]
+	mi := &file_noted_v1_noted_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7204,7 +7834,7 @@ func (x *GetPreferenceRequest) String() string {
 func (*GetPreferenceRequest) ProtoMessage() {}
 
 func (x *GetPreferenceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[101]
+	mi := &file_noted_v1_noted_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7217,7 +7847,7 @@ func (x *GetPreferenceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPreferenceRequest.ProtoReflect.Descriptor instead.
 func (*GetPreferenceRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{101}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *GetPreferenceRequest) GetKey() string {
@@ -7240,7 +7870,7 @@ type SetPreferenceRequest struct {
 
 func (x *SetPreferenceRequest) Reset() {
 	*x = SetPreferenceRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[102]
+	mi := &file_noted_v1_noted_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7252,7 +7882,7 @@ func (x *SetPreferenceRequest) String() string {
 func (*SetPreferenceRequest) ProtoMessage() {}
 
 func (x *SetPreferenceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[102]
+	mi := &file_noted_v1_noted_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7265,7 +7895,7 @@ func (x *SetPreferenceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPreferenceRequest.ProtoReflect.Descriptor instead.
 func (*SetPreferenceRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{102}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *SetPreferenceRequest) GetKey() string {
@@ -7298,7 +7928,7 @@ type DeletePreferenceRequest struct {
 
 func (x *DeletePreferenceRequest) Reset() {
 	*x = DeletePreferenceRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[103]
+	mi := &file_noted_v1_noted_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7310,7 +7940,7 @@ func (x *DeletePreferenceRequest) String() string {
 func (*DeletePreferenceRequest) ProtoMessage() {}
 
 func (x *DeletePreferenceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[103]
+	mi := &file_noted_v1_noted_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7323,7 +7953,7 @@ func (x *DeletePreferenceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePreferenceRequest.ProtoReflect.Descriptor instead.
 func (*DeletePreferenceRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{103}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *DeletePreferenceRequest) GetKey() string {
@@ -7342,7 +7972,7 @@ type ListPreferencesRequest struct {
 
 func (x *ListPreferencesRequest) Reset() {
 	*x = ListPreferencesRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[104]
+	mi := &file_noted_v1_noted_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7354,7 +7984,7 @@ func (x *ListPreferencesRequest) String() string {
 func (*ListPreferencesRequest) ProtoMessage() {}
 
 func (x *ListPreferencesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[104]
+	mi := &file_noted_v1_noted_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7367,7 +7997,7 @@ func (x *ListPreferencesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPreferencesRequest.ProtoReflect.Descriptor instead.
 func (*ListPreferencesRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{104}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *ListPreferencesRequest) GetPrefix() string {
@@ -7386,7 +8016,7 @@ type ListPreferencesResponse struct {
 
 func (x *ListPreferencesResponse) Reset() {
 	*x = ListPreferencesResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[105]
+	mi := &file_noted_v1_noted_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7398,7 +8028,7 @@ func (x *ListPreferencesResponse) String() string {
 func (*ListPreferencesResponse) ProtoMessage() {}
 
 func (x *ListPreferencesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[105]
+	mi := &file_noted_v1_noted_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7411,7 +8041,7 @@ func (x *ListPreferencesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPreferencesResponse.ProtoReflect.Descriptor instead.
 func (*ListPreferencesResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{105}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *ListPreferencesResponse) GetPreferences() []*Preference {
@@ -7429,7 +8059,7 @@ type ExportRequest struct {
 
 func (x *ExportRequest) Reset() {
 	*x = ExportRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[106]
+	mi := &file_noted_v1_noted_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7441,7 +8071,7 @@ func (x *ExportRequest) String() string {
 func (*ExportRequest) ProtoMessage() {}
 
 func (x *ExportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[106]
+	mi := &file_noted_v1_noted_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7454,7 +8084,7 @@ func (x *ExportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportRequest.ProtoReflect.Descriptor instead.
 func (*ExportRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{106}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{120}
 }
 
 type ExportChunk struct {
@@ -7467,7 +8097,7 @@ type ExportChunk struct {
 
 func (x *ExportChunk) Reset() {
 	*x = ExportChunk{}
-	mi := &file_noted_v1_noted_proto_msgTypes[107]
+	mi := &file_noted_v1_noted_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7479,7 +8109,7 @@ func (x *ExportChunk) String() string {
 func (*ExportChunk) ProtoMessage() {}
 
 func (x *ExportChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[107]
+	mi := &file_noted_v1_noted_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7492,7 +8122,7 @@ func (x *ExportChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportChunk.ProtoReflect.Descriptor instead.
 func (*ExportChunk) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{107}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *ExportChunk) GetFilename() string {
@@ -7522,7 +8152,7 @@ type Operation struct {
 
 func (x *Operation) Reset() {
 	*x = Operation{}
-	mi := &file_noted_v1_noted_proto_msgTypes[108]
+	mi := &file_noted_v1_noted_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7534,7 +8164,7 @@ func (x *Operation) String() string {
 func (*Operation) ProtoMessage() {}
 
 func (x *Operation) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[108]
+	mi := &file_noted_v1_noted_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7547,7 +8177,7 @@ func (x *Operation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Operation.ProtoReflect.Descriptor instead.
 func (*Operation) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{108}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *Operation) GetType() string {
@@ -7584,7 +8214,7 @@ type ProposalInput struct {
 
 func (x *ProposalInput) Reset() {
 	*x = ProposalInput{}
-	mi := &file_noted_v1_noted_proto_msgTypes[109]
+	mi := &file_noted_v1_noted_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7596,7 +8226,7 @@ func (x *ProposalInput) String() string {
 func (*ProposalInput) ProtoMessage() {}
 
 func (x *ProposalInput) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[109]
+	mi := &file_noted_v1_noted_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7609,7 +8239,7 @@ func (x *ProposalInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProposalInput.ProtoReflect.Descriptor instead.
 func (*ProposalInput) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{109}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *ProposalInput) GetName() string {
@@ -7661,7 +8291,7 @@ type Proposal struct {
 
 func (x *Proposal) Reset() {
 	*x = Proposal{}
-	mi := &file_noted_v1_noted_proto_msgTypes[110]
+	mi := &file_noted_v1_noted_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7673,7 +8303,7 @@ func (x *Proposal) String() string {
 func (*Proposal) ProtoMessage() {}
 
 func (x *Proposal) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[110]
+	mi := &file_noted_v1_noted_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7686,7 +8316,7 @@ func (x *Proposal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Proposal.ProtoReflect.Descriptor instead.
 func (*Proposal) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{110}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *Proposal) GetId() string {
@@ -7781,7 +8411,7 @@ type Change struct {
 
 func (x *Change) Reset() {
 	*x = Change{}
-	mi := &file_noted_v1_noted_proto_msgTypes[111]
+	mi := &file_noted_v1_noted_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7793,7 +8423,7 @@ func (x *Change) String() string {
 func (*Change) ProtoMessage() {}
 
 func (x *Change) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[111]
+	mi := &file_noted_v1_noted_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7806,7 +8436,7 @@ func (x *Change) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Change.ProtoReflect.Descriptor instead.
 func (*Change) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{111}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *Change) GetId() string {
@@ -7871,7 +8501,7 @@ type ListProposalsRequest struct {
 
 func (x *ListProposalsRequest) Reset() {
 	*x = ListProposalsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[112]
+	mi := &file_noted_v1_noted_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7883,7 +8513,7 @@ func (x *ListProposalsRequest) String() string {
 func (*ListProposalsRequest) ProtoMessage() {}
 
 func (x *ListProposalsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[112]
+	mi := &file_noted_v1_noted_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7896,7 +8526,7 @@ func (x *ListProposalsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProposalsRequest.ProtoReflect.Descriptor instead.
 func (*ListProposalsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{112}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *ListProposalsRequest) GetSpace() Space {
@@ -7929,7 +8559,7 @@ type ListProposalsResponse struct {
 
 func (x *ListProposalsResponse) Reset() {
 	*x = ListProposalsResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[113]
+	mi := &file_noted_v1_noted_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7941,7 +8571,7 @@ func (x *ListProposalsResponse) String() string {
 func (*ListProposalsResponse) ProtoMessage() {}
 
 func (x *ListProposalsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[113]
+	mi := &file_noted_v1_noted_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7954,7 +8584,7 @@ func (x *ListProposalsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProposalsResponse.ProtoReflect.Descriptor instead.
 func (*ListProposalsResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{113}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *ListProposalsResponse) GetProposals() []*Proposal {
@@ -7973,7 +8603,7 @@ type OperationSelection struct {
 
 func (x *OperationSelection) Reset() {
 	*x = OperationSelection{}
-	mi := &file_noted_v1_noted_proto_msgTypes[114]
+	mi := &file_noted_v1_noted_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7985,7 +8615,7 @@ func (x *OperationSelection) String() string {
 func (*OperationSelection) ProtoMessage() {}
 
 func (x *OperationSelection) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[114]
+	mi := &file_noted_v1_noted_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7998,7 +8628,7 @@ func (x *OperationSelection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OperationSelection.ProtoReflect.Descriptor instead.
 func (*OperationSelection) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{114}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *OperationSelection) GetIndexes() []int32 {
@@ -8021,7 +8651,7 @@ type AcceptProposalRequest struct {
 
 func (x *AcceptProposalRequest) Reset() {
 	*x = AcceptProposalRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[115]
+	mi := &file_noted_v1_noted_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8033,7 +8663,7 @@ func (x *AcceptProposalRequest) String() string {
 func (*AcceptProposalRequest) ProtoMessage() {}
 
 func (x *AcceptProposalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[115]
+	mi := &file_noted_v1_noted_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8046,7 +8676,7 @@ func (x *AcceptProposalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcceptProposalRequest.ProtoReflect.Descriptor instead.
 func (*AcceptProposalRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{115}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *AcceptProposalRequest) GetId() string {
@@ -8080,7 +8710,7 @@ type AcceptProposalResponse struct {
 
 func (x *AcceptProposalResponse) Reset() {
 	*x = AcceptProposalResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[116]
+	mi := &file_noted_v1_noted_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8092,7 +8722,7 @@ func (x *AcceptProposalResponse) String() string {
 func (*AcceptProposalResponse) ProtoMessage() {}
 
 func (x *AcceptProposalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[116]
+	mi := &file_noted_v1_noted_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8105,7 +8735,7 @@ func (x *AcceptProposalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcceptProposalResponse.ProtoReflect.Descriptor instead.
 func (*AcceptProposalResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{116}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *AcceptProposalResponse) GetProposal() *Proposal {
@@ -8131,7 +8761,7 @@ type DismissProposalRequest struct {
 
 func (x *DismissProposalRequest) Reset() {
 	*x = DismissProposalRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[117]
+	mi := &file_noted_v1_noted_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8143,7 +8773,7 @@ func (x *DismissProposalRequest) String() string {
 func (*DismissProposalRequest) ProtoMessage() {}
 
 func (x *DismissProposalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[117]
+	mi := &file_noted_v1_noted_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8156,7 +8786,7 @@ func (x *DismissProposalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DismissProposalRequest.ProtoReflect.Descriptor instead.
 func (*DismissProposalRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{117}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *DismissProposalRequest) GetId() string {
@@ -8181,7 +8811,7 @@ type ProposeScheduleRequest struct {
 
 func (x *ProposeScheduleRequest) Reset() {
 	*x = ProposeScheduleRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[118]
+	mi := &file_noted_v1_noted_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8193,7 +8823,7 @@ func (x *ProposeScheduleRequest) String() string {
 func (*ProposeScheduleRequest) ProtoMessage() {}
 
 func (x *ProposeScheduleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[118]
+	mi := &file_noted_v1_noted_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8206,7 +8836,7 @@ func (x *ProposeScheduleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProposeScheduleRequest.ProtoReflect.Descriptor instead.
 func (*ProposeScheduleRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{118}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *ProposeScheduleRequest) GetTaskIds() []string {
@@ -8255,7 +8885,7 @@ type GetWeeklyReviewRequest struct {
 
 func (x *GetWeeklyReviewRequest) Reset() {
 	*x = GetWeeklyReviewRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[119]
+	mi := &file_noted_v1_noted_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8267,7 +8897,7 @@ func (x *GetWeeklyReviewRequest) String() string {
 func (*GetWeeklyReviewRequest) ProtoMessage() {}
 
 func (x *GetWeeklyReviewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[119]
+	mi := &file_noted_v1_noted_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8280,7 +8910,7 @@ func (x *GetWeeklyReviewRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWeeklyReviewRequest.ProtoReflect.Descriptor instead.
 func (*GetWeeklyReviewRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{119}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *GetWeeklyReviewRequest) GetWeekOf() *timestamppb.Timestamp {
@@ -8325,7 +8955,7 @@ type WeeklyReview struct {
 
 func (x *WeeklyReview) Reset() {
 	*x = WeeklyReview{}
-	mi := &file_noted_v1_noted_proto_msgTypes[120]
+	mi := &file_noted_v1_noted_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8337,7 +8967,7 @@ func (x *WeeklyReview) String() string {
 func (*WeeklyReview) ProtoMessage() {}
 
 func (x *WeeklyReview) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[120]
+	mi := &file_noted_v1_noted_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8350,7 +8980,7 @@ func (x *WeeklyReview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WeeklyReview.ProtoReflect.Descriptor instead.
 func (*WeeklyReview) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{120}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *WeeklyReview) GetCompass() *Compass {
@@ -8451,7 +9081,7 @@ type BehaviorRow struct {
 
 func (x *BehaviorRow) Reset() {
 	*x = BehaviorRow{}
-	mi := &file_noted_v1_noted_proto_msgTypes[121]
+	mi := &file_noted_v1_noted_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8463,7 +9093,7 @@ func (x *BehaviorRow) String() string {
 func (*BehaviorRow) ProtoMessage() {}
 
 func (x *BehaviorRow) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[121]
+	mi := &file_noted_v1_noted_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8476,7 +9106,7 @@ func (x *BehaviorRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BehaviorRow.ProtoReflect.Descriptor instead.
 func (*BehaviorRow) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{121}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{135}
 }
 
 func (x *BehaviorRow) GetKind() string {
@@ -8561,7 +9191,7 @@ type UnlinkedTime struct {
 
 func (x *UnlinkedTime) Reset() {
 	*x = UnlinkedTime{}
-	mi := &file_noted_v1_noted_proto_msgTypes[122]
+	mi := &file_noted_v1_noted_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8573,7 +9203,7 @@ func (x *UnlinkedTime) String() string {
 func (*UnlinkedTime) ProtoMessage() {}
 
 func (x *UnlinkedTime) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[122]
+	mi := &file_noted_v1_noted_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8586,7 +9216,7 @@ func (x *UnlinkedTime) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnlinkedTime.ProtoReflect.Descriptor instead.
 func (*UnlinkedTime) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{122}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *UnlinkedTime) GetTitle() string {
@@ -8622,7 +9252,7 @@ type BehaviorReview struct {
 
 func (x *BehaviorReview) Reset() {
 	*x = BehaviorReview{}
-	mi := &file_noted_v1_noted_proto_msgTypes[123]
+	mi := &file_noted_v1_noted_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8634,7 +9264,7 @@ func (x *BehaviorReview) String() string {
 func (*BehaviorReview) ProtoMessage() {}
 
 func (x *BehaviorReview) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[123]
+	mi := &file_noted_v1_noted_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8647,7 +9277,7 @@ func (x *BehaviorReview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BehaviorReview.ProtoReflect.Descriptor instead.
 func (*BehaviorReview) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{123}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{137}
 }
 
 func (x *BehaviorReview) GetMismatches() []string {
@@ -8687,7 +9317,7 @@ type ListChangesRequest struct {
 
 func (x *ListChangesRequest) Reset() {
 	*x = ListChangesRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[124]
+	mi := &file_noted_v1_noted_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8699,7 +9329,7 @@ func (x *ListChangesRequest) String() string {
 func (*ListChangesRequest) ProtoMessage() {}
 
 func (x *ListChangesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[124]
+	mi := &file_noted_v1_noted_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8712,7 +9342,7 @@ func (x *ListChangesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListChangesRequest.ProtoReflect.Descriptor instead.
 func (*ListChangesRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{124}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{138}
 }
 
 func (x *ListChangesRequest) GetLimit() int32 {
@@ -8731,7 +9361,7 @@ type ListChangesResponse struct {
 
 func (x *ListChangesResponse) Reset() {
 	*x = ListChangesResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[125]
+	mi := &file_noted_v1_noted_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8743,7 +9373,7 @@ func (x *ListChangesResponse) String() string {
 func (*ListChangesResponse) ProtoMessage() {}
 
 func (x *ListChangesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[125]
+	mi := &file_noted_v1_noted_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8756,7 +9386,7 @@ func (x *ListChangesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListChangesResponse.ProtoReflect.Descriptor instead.
 func (*ListChangesResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{125}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{139}
 }
 
 func (x *ListChangesResponse) GetChanges() []*Change {
@@ -8775,7 +9405,7 @@ type UndoChangeRequest struct {
 
 func (x *UndoChangeRequest) Reset() {
 	*x = UndoChangeRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[126]
+	mi := &file_noted_v1_noted_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8787,7 +9417,7 @@ func (x *UndoChangeRequest) String() string {
 func (*UndoChangeRequest) ProtoMessage() {}
 
 func (x *UndoChangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[126]
+	mi := &file_noted_v1_noted_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8800,7 +9430,7 @@ func (x *UndoChangeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UndoChangeRequest.ProtoReflect.Descriptor instead.
 func (*UndoChangeRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{126}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{140}
 }
 
 func (x *UndoChangeRequest) GetId() string {
@@ -8838,7 +9468,7 @@ type Holding struct {
 
 func (x *Holding) Reset() {
 	*x = Holding{}
-	mi := &file_noted_v1_noted_proto_msgTypes[127]
+	mi := &file_noted_v1_noted_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8850,7 +9480,7 @@ func (x *Holding) String() string {
 func (*Holding) ProtoMessage() {}
 
 func (x *Holding) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[127]
+	mi := &file_noted_v1_noted_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8863,7 +9493,7 @@ func (x *Holding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Holding.ProtoReflect.Descriptor instead.
 func (*Holding) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{127}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{141}
 }
 
 func (x *Holding) GetId() string {
@@ -8997,7 +9627,7 @@ type Position struct {
 
 func (x *Position) Reset() {
 	*x = Position{}
-	mi := &file_noted_v1_noted_proto_msgTypes[128]
+	mi := &file_noted_v1_noted_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9009,7 +9639,7 @@ func (x *Position) String() string {
 func (*Position) ProtoMessage() {}
 
 func (x *Position) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[128]
+	mi := &file_noted_v1_noted_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9022,7 +9652,7 @@ func (x *Position) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Position.ProtoReflect.Descriptor instead.
 func (*Position) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{128}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{142}
 }
 
 func (x *Position) GetShares() float64 {
@@ -9115,7 +9745,7 @@ type DcaStatus struct {
 
 func (x *DcaStatus) Reset() {
 	*x = DcaStatus{}
-	mi := &file_noted_v1_noted_proto_msgTypes[129]
+	mi := &file_noted_v1_noted_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9127,7 +9757,7 @@ func (x *DcaStatus) String() string {
 func (*DcaStatus) ProtoMessage() {}
 
 func (x *DcaStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[129]
+	mi := &file_noted_v1_noted_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9140,7 +9770,7 @@ func (x *DcaStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DcaStatus.ProtoReflect.Descriptor instead.
 func (*DcaStatus) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{129}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{143}
 }
 
 func (x *DcaStatus) GetActive() bool {
@@ -9194,7 +9824,7 @@ type Trade struct {
 
 func (x *Trade) Reset() {
 	*x = Trade{}
-	mi := &file_noted_v1_noted_proto_msgTypes[130]
+	mi := &file_noted_v1_noted_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9206,7 +9836,7 @@ func (x *Trade) String() string {
 func (*Trade) ProtoMessage() {}
 
 func (x *Trade) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[130]
+	mi := &file_noted_v1_noted_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9219,7 +9849,7 @@ func (x *Trade) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Trade.ProtoReflect.Descriptor instead.
 func (*Trade) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{130}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{144}
 }
 
 func (x *Trade) GetId() string {
@@ -9287,7 +9917,7 @@ type CreateHoldingRequest struct {
 
 func (x *CreateHoldingRequest) Reset() {
 	*x = CreateHoldingRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[131]
+	mi := &file_noted_v1_noted_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9299,7 +9929,7 @@ func (x *CreateHoldingRequest) String() string {
 func (*CreateHoldingRequest) ProtoMessage() {}
 
 func (x *CreateHoldingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[131]
+	mi := &file_noted_v1_noted_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9312,7 +9942,7 @@ func (x *CreateHoldingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateHoldingRequest.ProtoReflect.Descriptor instead.
 func (*CreateHoldingRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{131}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{145}
 }
 
 func (x *CreateHoldingRequest) GetHolding() *Holding {
@@ -9331,7 +9961,7 @@ type GetHoldingRequest struct {
 
 func (x *GetHoldingRequest) Reset() {
 	*x = GetHoldingRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[132]
+	mi := &file_noted_v1_noted_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9343,7 +9973,7 @@ func (x *GetHoldingRequest) String() string {
 func (*GetHoldingRequest) ProtoMessage() {}
 
 func (x *GetHoldingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[132]
+	mi := &file_noted_v1_noted_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9356,7 +9986,7 @@ func (x *GetHoldingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetHoldingRequest.ProtoReflect.Descriptor instead.
 func (*GetHoldingRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{132}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{146}
 }
 
 func (x *GetHoldingRequest) GetId() string {
@@ -9378,7 +10008,7 @@ type UpdateHoldingRequest struct {
 
 func (x *UpdateHoldingRequest) Reset() {
 	*x = UpdateHoldingRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[133]
+	mi := &file_noted_v1_noted_proto_msgTypes[147]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9390,7 +10020,7 @@ func (x *UpdateHoldingRequest) String() string {
 func (*UpdateHoldingRequest) ProtoMessage() {}
 
 func (x *UpdateHoldingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[133]
+	mi := &file_noted_v1_noted_proto_msgTypes[147]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9403,7 +10033,7 @@ func (x *UpdateHoldingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateHoldingRequest.ProtoReflect.Descriptor instead.
 func (*UpdateHoldingRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{133}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{147}
 }
 
 func (x *UpdateHoldingRequest) GetHolding() *Holding {
@@ -9429,7 +10059,7 @@ type DeleteHoldingRequest struct {
 
 func (x *DeleteHoldingRequest) Reset() {
 	*x = DeleteHoldingRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[134]
+	mi := &file_noted_v1_noted_proto_msgTypes[148]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9441,7 +10071,7 @@ func (x *DeleteHoldingRequest) String() string {
 func (*DeleteHoldingRequest) ProtoMessage() {}
 
 func (x *DeleteHoldingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[134]
+	mi := &file_noted_v1_noted_proto_msgTypes[148]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9454,7 +10084,7 @@ func (x *DeleteHoldingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteHoldingRequest.ProtoReflect.Descriptor instead.
 func (*DeleteHoldingRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{134}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{148}
 }
 
 func (x *DeleteHoldingRequest) GetId() string {
@@ -9473,7 +10103,7 @@ type ListHoldingsRequest struct {
 
 func (x *ListHoldingsRequest) Reset() {
 	*x = ListHoldingsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[135]
+	mi := &file_noted_v1_noted_proto_msgTypes[149]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9485,7 +10115,7 @@ func (x *ListHoldingsRequest) String() string {
 func (*ListHoldingsRequest) ProtoMessage() {}
 
 func (x *ListHoldingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[135]
+	mi := &file_noted_v1_noted_proto_msgTypes[149]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9498,7 +10128,7 @@ func (x *ListHoldingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHoldingsRequest.ProtoReflect.Descriptor instead.
 func (*ListHoldingsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{135}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{149}
 }
 
 func (x *ListHoldingsRequest) GetIncludeArchived() bool {
@@ -9517,7 +10147,7 @@ type ListHoldingsResponse struct {
 
 func (x *ListHoldingsResponse) Reset() {
 	*x = ListHoldingsResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[136]
+	mi := &file_noted_v1_noted_proto_msgTypes[150]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9529,7 +10159,7 @@ func (x *ListHoldingsResponse) String() string {
 func (*ListHoldingsResponse) ProtoMessage() {}
 
 func (x *ListHoldingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[136]
+	mi := &file_noted_v1_noted_proto_msgTypes[150]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9542,7 +10172,7 @@ func (x *ListHoldingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHoldingsResponse.ProtoReflect.Descriptor instead.
 func (*ListHoldingsResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{136}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{150}
 }
 
 func (x *ListHoldingsResponse) GetHoldings() []*Holding {
@@ -9562,7 +10192,7 @@ type RecordTradeRequest struct {
 
 func (x *RecordTradeRequest) Reset() {
 	*x = RecordTradeRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[137]
+	mi := &file_noted_v1_noted_proto_msgTypes[151]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9574,7 +10204,7 @@ func (x *RecordTradeRequest) String() string {
 func (*RecordTradeRequest) ProtoMessage() {}
 
 func (x *RecordTradeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[137]
+	mi := &file_noted_v1_noted_proto_msgTypes[151]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9587,7 +10217,7 @@ func (x *RecordTradeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordTradeRequest.ProtoReflect.Descriptor instead.
 func (*RecordTradeRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{137}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{151}
 }
 
 func (x *RecordTradeRequest) GetHoldingId() string {
@@ -9613,7 +10243,7 @@ type DeleteTradeRequest struct {
 
 func (x *DeleteTradeRequest) Reset() {
 	*x = DeleteTradeRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[138]
+	mi := &file_noted_v1_noted_proto_msgTypes[152]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9625,7 +10255,7 @@ func (x *DeleteTradeRequest) String() string {
 func (*DeleteTradeRequest) ProtoMessage() {}
 
 func (x *DeleteTradeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[138]
+	mi := &file_noted_v1_noted_proto_msgTypes[152]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9638,7 +10268,7 @@ func (x *DeleteTradeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTradeRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTradeRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{138}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{152}
 }
 
 func (x *DeleteTradeRequest) GetId() string {
@@ -9657,7 +10287,7 @@ type ListTradesRequest struct {
 
 func (x *ListTradesRequest) Reset() {
 	*x = ListTradesRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[139]
+	mi := &file_noted_v1_noted_proto_msgTypes[153]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9669,7 +10299,7 @@ func (x *ListTradesRequest) String() string {
 func (*ListTradesRequest) ProtoMessage() {}
 
 func (x *ListTradesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[139]
+	mi := &file_noted_v1_noted_proto_msgTypes[153]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9682,7 +10312,7 @@ func (x *ListTradesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTradesRequest.ProtoReflect.Descriptor instead.
 func (*ListTradesRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{139}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{153}
 }
 
 func (x *ListTradesRequest) GetHoldingId() string {
@@ -9701,7 +10331,7 @@ type ListTradesResponse struct {
 
 func (x *ListTradesResponse) Reset() {
 	*x = ListTradesResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[140]
+	mi := &file_noted_v1_noted_proto_msgTypes[154]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9713,7 +10343,7 @@ func (x *ListTradesResponse) String() string {
 func (*ListTradesResponse) ProtoMessage() {}
 
 func (x *ListTradesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[140]
+	mi := &file_noted_v1_noted_proto_msgTypes[154]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9726,7 +10356,7 @@ func (x *ListTradesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTradesResponse.ProtoReflect.Descriptor instead.
 func (*ListTradesResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{140}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{154}
 }
 
 func (x *ListTradesResponse) GetTrades() []*Trade {
@@ -9769,7 +10399,7 @@ type TimeEntry struct {
 
 func (x *TimeEntry) Reset() {
 	*x = TimeEntry{}
-	mi := &file_noted_v1_noted_proto_msgTypes[141]
+	mi := &file_noted_v1_noted_proto_msgTypes[155]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9781,7 +10411,7 @@ func (x *TimeEntry) String() string {
 func (*TimeEntry) ProtoMessage() {}
 
 func (x *TimeEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[141]
+	mi := &file_noted_v1_noted_proto_msgTypes[155]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9794,7 +10424,7 @@ func (x *TimeEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TimeEntry.ProtoReflect.Descriptor instead.
 func (*TimeEntry) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{141}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{155}
 }
 
 func (x *TimeEntry) GetId() string {
@@ -9904,7 +10534,7 @@ type CreateTimeEntryRequest struct {
 
 func (x *CreateTimeEntryRequest) Reset() {
 	*x = CreateTimeEntryRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[142]
+	mi := &file_noted_v1_noted_proto_msgTypes[156]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9916,7 +10546,7 @@ func (x *CreateTimeEntryRequest) String() string {
 func (*CreateTimeEntryRequest) ProtoMessage() {}
 
 func (x *CreateTimeEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[142]
+	mi := &file_noted_v1_noted_proto_msgTypes[156]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9929,7 +10559,7 @@ func (x *CreateTimeEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTimeEntryRequest.ProtoReflect.Descriptor instead.
 func (*CreateTimeEntryRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{142}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{156}
 }
 
 func (x *CreateTimeEntryRequest) GetEntry() *TimeEntry {
@@ -9948,7 +10578,7 @@ type GetTimeEntryRequest struct {
 
 func (x *GetTimeEntryRequest) Reset() {
 	*x = GetTimeEntryRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[143]
+	mi := &file_noted_v1_noted_proto_msgTypes[157]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9960,7 +10590,7 @@ func (x *GetTimeEntryRequest) String() string {
 func (*GetTimeEntryRequest) ProtoMessage() {}
 
 func (x *GetTimeEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[143]
+	mi := &file_noted_v1_noted_proto_msgTypes[157]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9973,7 +10603,7 @@ func (x *GetTimeEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTimeEntryRequest.ProtoReflect.Descriptor instead.
 func (*GetTimeEntryRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{143}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{157}
 }
 
 func (x *GetTimeEntryRequest) GetId() string {
@@ -9998,7 +10628,7 @@ type UpdateTimeEntryRequest struct {
 
 func (x *UpdateTimeEntryRequest) Reset() {
 	*x = UpdateTimeEntryRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[144]
+	mi := &file_noted_v1_noted_proto_msgTypes[158]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10010,7 +10640,7 @@ func (x *UpdateTimeEntryRequest) String() string {
 func (*UpdateTimeEntryRequest) ProtoMessage() {}
 
 func (x *UpdateTimeEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[144]
+	mi := &file_noted_v1_noted_proto_msgTypes[158]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10023,7 +10653,7 @@ func (x *UpdateTimeEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTimeEntryRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTimeEntryRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{144}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{158}
 }
 
 func (x *UpdateTimeEntryRequest) GetEntry() *TimeEntry {
@@ -10049,7 +10679,7 @@ type DeleteTimeEntryRequest struct {
 
 func (x *DeleteTimeEntryRequest) Reset() {
 	*x = DeleteTimeEntryRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[145]
+	mi := &file_noted_v1_noted_proto_msgTypes[159]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10061,7 +10691,7 @@ func (x *DeleteTimeEntryRequest) String() string {
 func (*DeleteTimeEntryRequest) ProtoMessage() {}
 
 func (x *DeleteTimeEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[145]
+	mi := &file_noted_v1_noted_proto_msgTypes[159]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10074,7 +10704,7 @@ func (x *DeleteTimeEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTimeEntryRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTimeEntryRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{145}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{159}
 }
 
 func (x *DeleteTimeEntryRequest) GetId() string {
@@ -10100,7 +10730,7 @@ type ListTimeEntriesRequest struct {
 
 func (x *ListTimeEntriesRequest) Reset() {
 	*x = ListTimeEntriesRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[146]
+	mi := &file_noted_v1_noted_proto_msgTypes[160]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10112,7 +10742,7 @@ func (x *ListTimeEntriesRequest) String() string {
 func (*ListTimeEntriesRequest) ProtoMessage() {}
 
 func (x *ListTimeEntriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[146]
+	mi := &file_noted_v1_noted_proto_msgTypes[160]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10125,7 +10755,7 @@ func (x *ListTimeEntriesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTimeEntriesRequest.ProtoReflect.Descriptor instead.
 func (*ListTimeEntriesRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{146}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{160}
 }
 
 func (x *ListTimeEntriesRequest) GetPageSize() int32 {
@@ -10194,7 +10824,7 @@ type ListTimeEntriesResponse struct {
 
 func (x *ListTimeEntriesResponse) Reset() {
 	*x = ListTimeEntriesResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[147]
+	mi := &file_noted_v1_noted_proto_msgTypes[161]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10206,7 +10836,7 @@ func (x *ListTimeEntriesResponse) String() string {
 func (*ListTimeEntriesResponse) ProtoMessage() {}
 
 func (x *ListTimeEntriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[147]
+	mi := &file_noted_v1_noted_proto_msgTypes[161]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10219,7 +10849,7 @@ func (x *ListTimeEntriesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTimeEntriesResponse.ProtoReflect.Descriptor instead.
 func (*ListTimeEntriesResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{147}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{161}
 }
 
 func (x *ListTimeEntriesResponse) GetEntries() []*TimeEntry {
@@ -10250,7 +10880,7 @@ type StartTimerRequest struct {
 
 func (x *StartTimerRequest) Reset() {
 	*x = StartTimerRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[148]
+	mi := &file_noted_v1_noted_proto_msgTypes[162]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10262,7 +10892,7 @@ func (x *StartTimerRequest) String() string {
 func (*StartTimerRequest) ProtoMessage() {}
 
 func (x *StartTimerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[148]
+	mi := &file_noted_v1_noted_proto_msgTypes[162]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10275,7 +10905,7 @@ func (x *StartTimerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartTimerRequest.ProtoReflect.Descriptor instead.
 func (*StartTimerRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{148}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{162}
 }
 
 func (x *StartTimerRequest) GetTitle() string {
@@ -10330,7 +10960,7 @@ type StopTimerRequest struct {
 
 func (x *StopTimerRequest) Reset() {
 	*x = StopTimerRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[149]
+	mi := &file_noted_v1_noted_proto_msgTypes[163]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10342,7 +10972,7 @@ func (x *StopTimerRequest) String() string {
 func (*StopTimerRequest) ProtoMessage() {}
 
 func (x *StopTimerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[149]
+	mi := &file_noted_v1_noted_proto_msgTypes[163]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10355,7 +10985,7 @@ func (x *StopTimerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopTimerRequest.ProtoReflect.Descriptor instead.
 func (*StopTimerRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{149}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{163}
 }
 
 func (x *StopTimerRequest) GetEndTime() *timestamppb.Timestamp {
@@ -10373,7 +11003,7 @@ type GetRunningTimerRequest struct {
 
 func (x *GetRunningTimerRequest) Reset() {
 	*x = GetRunningTimerRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[150]
+	mi := &file_noted_v1_noted_proto_msgTypes[164]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10385,7 +11015,7 @@ func (x *GetRunningTimerRequest) String() string {
 func (*GetRunningTimerRequest) ProtoMessage() {}
 
 func (x *GetRunningTimerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[150]
+	mi := &file_noted_v1_noted_proto_msgTypes[164]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10398,7 +11028,7 @@ func (x *GetRunningTimerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunningTimerRequest.ProtoReflect.Descriptor instead.
 func (*GetRunningTimerRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{150}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{164}
 }
 
 type GetRunningTimerResponse struct {
@@ -10410,7 +11040,7 @@ type GetRunningTimerResponse struct {
 
 func (x *GetRunningTimerResponse) Reset() {
 	*x = GetRunningTimerResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[151]
+	mi := &file_noted_v1_noted_proto_msgTypes[165]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10422,7 +11052,7 @@ func (x *GetRunningTimerResponse) String() string {
 func (*GetRunningTimerResponse) ProtoMessage() {}
 
 func (x *GetRunningTimerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[151]
+	mi := &file_noted_v1_noted_proto_msgTypes[165]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10435,7 +11065,7 @@ func (x *GetRunningTimerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunningTimerResponse.ProtoReflect.Descriptor instead.
 func (*GetRunningTimerResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{151}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{165}
 }
 
 func (x *GetRunningTimerResponse) GetEntry() *TimeEntry {
@@ -10460,7 +11090,7 @@ type SummarizeTimeRequest struct {
 
 func (x *SummarizeTimeRequest) Reset() {
 	*x = SummarizeTimeRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[152]
+	mi := &file_noted_v1_noted_proto_msgTypes[166]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10472,7 +11102,7 @@ func (x *SummarizeTimeRequest) String() string {
 func (*SummarizeTimeRequest) ProtoMessage() {}
 
 func (x *SummarizeTimeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[152]
+	mi := &file_noted_v1_noted_proto_msgTypes[166]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10485,7 +11115,7 @@ func (x *SummarizeTimeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SummarizeTimeRequest.ProtoReflect.Descriptor instead.
 func (*SummarizeTimeRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{152}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{166}
 }
 
 func (x *SummarizeTimeRequest) GetFrom() *timestamppb.Timestamp {
@@ -10551,7 +11181,7 @@ type TimeSummaryRow struct {
 
 func (x *TimeSummaryRow) Reset() {
 	*x = TimeSummaryRow{}
-	mi := &file_noted_v1_noted_proto_msgTypes[153]
+	mi := &file_noted_v1_noted_proto_msgTypes[167]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10563,7 +11193,7 @@ func (x *TimeSummaryRow) String() string {
 func (*TimeSummaryRow) ProtoMessage() {}
 
 func (x *TimeSummaryRow) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[153]
+	mi := &file_noted_v1_noted_proto_msgTypes[167]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10576,7 +11206,7 @@ func (x *TimeSummaryRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TimeSummaryRow.ProtoReflect.Descriptor instead.
 func (*TimeSummaryRow) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{153}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{167}
 }
 
 func (x *TimeSummaryRow) GetKey() string {
@@ -10622,7 +11252,7 @@ type TimeSummary struct {
 
 func (x *TimeSummary) Reset() {
 	*x = TimeSummary{}
-	mi := &file_noted_v1_noted_proto_msgTypes[154]
+	mi := &file_noted_v1_noted_proto_msgTypes[168]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10634,7 +11264,7 @@ func (x *TimeSummary) String() string {
 func (*TimeSummary) ProtoMessage() {}
 
 func (x *TimeSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[154]
+	mi := &file_noted_v1_noted_proto_msgTypes[168]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10647,7 +11277,7 @@ func (x *TimeSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TimeSummary.ProtoReflect.Descriptor instead.
 func (*TimeSummary) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{154}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{168}
 }
 
 func (x *TimeSummary) GetFrom() *timestamppb.Timestamp {
@@ -10692,6 +11322,50 @@ func (x *TimeSummary) GetTotalCount() int32 {
 	return 0
 }
 
+type BatchDeleteTimeEntriesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteTimeEntriesRequest) Reset() {
+	*x = BatchDeleteTimeEntriesRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[169]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteTimeEntriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteTimeEntriesRequest) ProtoMessage() {}
+
+func (x *BatchDeleteTimeEntriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[169]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteTimeEntriesRequest.ProtoReflect.Descriptor instead.
+func (*BatchDeleteTimeEntriesRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{169}
+}
+
+func (x *BatchDeleteTimeEntriesRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
 type AlarmRecurrence struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	Freq       string                 `protobuf:"bytes,1,opt,name=freq,proto3" json:"freq,omitempty"`                                  // minutely, hourly, daily, weekly or monthly
@@ -10710,7 +11384,7 @@ type AlarmRecurrence struct {
 
 func (x *AlarmRecurrence) Reset() {
 	*x = AlarmRecurrence{}
-	mi := &file_noted_v1_noted_proto_msgTypes[155]
+	mi := &file_noted_v1_noted_proto_msgTypes[170]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10722,7 +11396,7 @@ func (x *AlarmRecurrence) String() string {
 func (*AlarmRecurrence) ProtoMessage() {}
 
 func (x *AlarmRecurrence) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[155]
+	mi := &file_noted_v1_noted_proto_msgTypes[170]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10735,7 +11409,7 @@ func (x *AlarmRecurrence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AlarmRecurrence.ProtoReflect.Descriptor instead.
 func (*AlarmRecurrence) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{155}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{170}
 }
 
 func (x *AlarmRecurrence) GetFreq() string {
@@ -10808,7 +11482,7 @@ type AlarmSchedule struct {
 
 func (x *AlarmSchedule) Reset() {
 	*x = AlarmSchedule{}
-	mi := &file_noted_v1_noted_proto_msgTypes[156]
+	mi := &file_noted_v1_noted_proto_msgTypes[171]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10820,7 +11494,7 @@ func (x *AlarmSchedule) String() string {
 func (*AlarmSchedule) ProtoMessage() {}
 
 func (x *AlarmSchedule) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[156]
+	mi := &file_noted_v1_noted_proto_msgTypes[171]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10833,7 +11507,7 @@ func (x *AlarmSchedule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AlarmSchedule.ProtoReflect.Descriptor instead.
 func (*AlarmSchedule) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{156}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{171}
 }
 
 func (x *AlarmSchedule) GetKind() string {
@@ -10918,7 +11592,7 @@ type Alarm struct {
 
 func (x *Alarm) Reset() {
 	*x = Alarm{}
-	mi := &file_noted_v1_noted_proto_msgTypes[157]
+	mi := &file_noted_v1_noted_proto_msgTypes[172]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10930,7 +11604,7 @@ func (x *Alarm) String() string {
 func (*Alarm) ProtoMessage() {}
 
 func (x *Alarm) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[157]
+	mi := &file_noted_v1_noted_proto_msgTypes[172]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10943,7 +11617,7 @@ func (x *Alarm) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Alarm.ProtoReflect.Descriptor instead.
 func (*Alarm) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{157}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{172}
 }
 
 func (x *Alarm) GetId() string {
@@ -11074,7 +11748,7 @@ type CreateAlarmRequest struct {
 
 func (x *CreateAlarmRequest) Reset() {
 	*x = CreateAlarmRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[158]
+	mi := &file_noted_v1_noted_proto_msgTypes[173]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11086,7 +11760,7 @@ func (x *CreateAlarmRequest) String() string {
 func (*CreateAlarmRequest) ProtoMessage() {}
 
 func (x *CreateAlarmRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[158]
+	mi := &file_noted_v1_noted_proto_msgTypes[173]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11099,7 +11773,7 @@ func (x *CreateAlarmRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAlarmRequest.ProtoReflect.Descriptor instead.
 func (*CreateAlarmRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{158}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{173}
 }
 
 func (x *CreateAlarmRequest) GetAlarm() *Alarm {
@@ -11118,7 +11792,7 @@ type GetAlarmRequest struct {
 
 func (x *GetAlarmRequest) Reset() {
 	*x = GetAlarmRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[159]
+	mi := &file_noted_v1_noted_proto_msgTypes[174]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11130,7 +11804,7 @@ func (x *GetAlarmRequest) String() string {
 func (*GetAlarmRequest) ProtoMessage() {}
 
 func (x *GetAlarmRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[159]
+	mi := &file_noted_v1_noted_proto_msgTypes[174]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11143,7 +11817,7 @@ func (x *GetAlarmRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAlarmRequest.ProtoReflect.Descriptor instead.
 func (*GetAlarmRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{159}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{174}
 }
 
 func (x *GetAlarmRequest) GetId() string {
@@ -11165,7 +11839,7 @@ type UpdateAlarmRequest struct {
 
 func (x *UpdateAlarmRequest) Reset() {
 	*x = UpdateAlarmRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[160]
+	mi := &file_noted_v1_noted_proto_msgTypes[175]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11177,7 +11851,7 @@ func (x *UpdateAlarmRequest) String() string {
 func (*UpdateAlarmRequest) ProtoMessage() {}
 
 func (x *UpdateAlarmRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[160]
+	mi := &file_noted_v1_noted_proto_msgTypes[175]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11190,7 +11864,7 @@ func (x *UpdateAlarmRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAlarmRequest.ProtoReflect.Descriptor instead.
 func (*UpdateAlarmRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{160}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{175}
 }
 
 func (x *UpdateAlarmRequest) GetAlarm() *Alarm {
@@ -11216,7 +11890,7 @@ type DeleteAlarmRequest struct {
 
 func (x *DeleteAlarmRequest) Reset() {
 	*x = DeleteAlarmRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[161]
+	mi := &file_noted_v1_noted_proto_msgTypes[176]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11228,7 +11902,7 @@ func (x *DeleteAlarmRequest) String() string {
 func (*DeleteAlarmRequest) ProtoMessage() {}
 
 func (x *DeleteAlarmRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[161]
+	mi := &file_noted_v1_noted_proto_msgTypes[176]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11241,7 +11915,7 @@ func (x *DeleteAlarmRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAlarmRequest.ProtoReflect.Descriptor instead.
 func (*DeleteAlarmRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{161}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{176}
 }
 
 func (x *DeleteAlarmRequest) GetId() string {
@@ -11269,7 +11943,7 @@ type ListAlarmsRequest struct {
 
 func (x *ListAlarmsRequest) Reset() {
 	*x = ListAlarmsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[162]
+	mi := &file_noted_v1_noted_proto_msgTypes[177]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11281,7 +11955,7 @@ func (x *ListAlarmsRequest) String() string {
 func (*ListAlarmsRequest) ProtoMessage() {}
 
 func (x *ListAlarmsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[162]
+	mi := &file_noted_v1_noted_proto_msgTypes[177]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11294,7 +11968,7 @@ func (x *ListAlarmsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAlarmsRequest.ProtoReflect.Descriptor instead.
 func (*ListAlarmsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{162}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{177}
 }
 
 func (x *ListAlarmsRequest) GetEnabled() bool {
@@ -11335,7 +12009,7 @@ type ListAlarmsResponse struct {
 
 func (x *ListAlarmsResponse) Reset() {
 	*x = ListAlarmsResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[163]
+	mi := &file_noted_v1_noted_proto_msgTypes[178]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11347,7 +12021,7 @@ func (x *ListAlarmsResponse) String() string {
 func (*ListAlarmsResponse) ProtoMessage() {}
 
 func (x *ListAlarmsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[163]
+	mi := &file_noted_v1_noted_proto_msgTypes[178]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11360,7 +12034,7 @@ func (x *ListAlarmsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAlarmsResponse.ProtoReflect.Descriptor instead.
 func (*ListAlarmsResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{163}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{178}
 }
 
 func (x *ListAlarmsResponse) GetAlarms() []*Alarm {
@@ -11385,7 +12059,7 @@ type GetAlarmsVersionRequest struct {
 
 func (x *GetAlarmsVersionRequest) Reset() {
 	*x = GetAlarmsVersionRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[164]
+	mi := &file_noted_v1_noted_proto_msgTypes[179]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11397,7 +12071,7 @@ func (x *GetAlarmsVersionRequest) String() string {
 func (*GetAlarmsVersionRequest) ProtoMessage() {}
 
 func (x *GetAlarmsVersionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[164]
+	mi := &file_noted_v1_noted_proto_msgTypes[179]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11410,7 +12084,7 @@ func (x *GetAlarmsVersionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAlarmsVersionRequest.ProtoReflect.Descriptor instead.
 func (*GetAlarmsVersionRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{164}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{179}
 }
 
 type GetAlarmsVersionResponse struct {
@@ -11425,7 +12099,7 @@ type GetAlarmsVersionResponse struct {
 
 func (x *GetAlarmsVersionResponse) Reset() {
 	*x = GetAlarmsVersionResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[165]
+	mi := &file_noted_v1_noted_proto_msgTypes[180]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11437,7 +12111,7 @@ func (x *GetAlarmsVersionResponse) String() string {
 func (*GetAlarmsVersionResponse) ProtoMessage() {}
 
 func (x *GetAlarmsVersionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[165]
+	mi := &file_noted_v1_noted_proto_msgTypes[180]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11450,7 +12124,7 @@ func (x *GetAlarmsVersionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAlarmsVersionResponse.ProtoReflect.Descriptor instead.
 func (*GetAlarmsVersionResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{165}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{180}
 }
 
 func (x *GetAlarmsVersionResponse) GetVersion() string {
@@ -11458,6 +12132,50 @@ func (x *GetAlarmsVersionResponse) GetVersion() string {
 		return x.Version
 	}
 	return ""
+}
+
+type BatchDeleteAlarmsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeleteAlarmsRequest) Reset() {
+	*x = BatchDeleteAlarmsRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[181]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeleteAlarmsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeleteAlarmsRequest) ProtoMessage() {}
+
+func (x *BatchDeleteAlarmsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[181]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeleteAlarmsRequest.ProtoReflect.Descriptor instead.
+func (*BatchDeleteAlarmsRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{181}
+}
+
+func (x *BatchDeleteAlarmsRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
 }
 
 type ListFiresRequest struct {
@@ -11472,7 +12190,7 @@ type ListFiresRequest struct {
 
 func (x *ListFiresRequest) Reset() {
 	*x = ListFiresRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[166]
+	mi := &file_noted_v1_noted_proto_msgTypes[182]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11484,7 +12202,7 @@ func (x *ListFiresRequest) String() string {
 func (*ListFiresRequest) ProtoMessage() {}
 
 func (x *ListFiresRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[166]
+	mi := &file_noted_v1_noted_proto_msgTypes[182]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11497,7 +12215,7 @@ func (x *ListFiresRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFiresRequest.ProtoReflect.Descriptor instead.
 func (*ListFiresRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{166}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{182}
 }
 
 func (x *ListFiresRequest) GetFrom() *timestamppb.Timestamp {
@@ -11549,7 +12267,7 @@ type Fire struct {
 
 func (x *Fire) Reset() {
 	*x = Fire{}
-	mi := &file_noted_v1_noted_proto_msgTypes[167]
+	mi := &file_noted_v1_noted_proto_msgTypes[183]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11561,7 +12279,7 @@ func (x *Fire) String() string {
 func (*Fire) ProtoMessage() {}
 
 func (x *Fire) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[167]
+	mi := &file_noted_v1_noted_proto_msgTypes[183]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11574,7 +12292,7 @@ func (x *Fire) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Fire.ProtoReflect.Descriptor instead.
 func (*Fire) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{167}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{183}
 }
 
 func (x *Fire) GetItemId() string {
@@ -11673,7 +12391,7 @@ type ListFiresResponse struct {
 
 func (x *ListFiresResponse) Reset() {
 	*x = ListFiresResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[168]
+	mi := &file_noted_v1_noted_proto_msgTypes[184]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11685,7 +12403,7 @@ func (x *ListFiresResponse) String() string {
 func (*ListFiresResponse) ProtoMessage() {}
 
 func (x *ListFiresResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[168]
+	mi := &file_noted_v1_noted_proto_msgTypes[184]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11698,7 +12416,7 @@ func (x *ListFiresResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFiresResponse.ProtoReflect.Descriptor instead.
 func (*ListFiresResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{168}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{184}
 }
 
 func (x *ListFiresResponse) GetFires() []*Fire {
@@ -11740,7 +12458,7 @@ type GetHolidaysRequest struct {
 
 func (x *GetHolidaysRequest) Reset() {
 	*x = GetHolidaysRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[169]
+	mi := &file_noted_v1_noted_proto_msgTypes[185]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11752,7 +12470,7 @@ func (x *GetHolidaysRequest) String() string {
 func (*GetHolidaysRequest) ProtoMessage() {}
 
 func (x *GetHolidaysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[169]
+	mi := &file_noted_v1_noted_proto_msgTypes[185]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11765,7 +12483,7 @@ func (x *GetHolidaysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetHolidaysRequest.ProtoReflect.Descriptor instead.
 func (*GetHolidaysRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{169}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{185}
 }
 
 func (x *GetHolidaysRequest) GetYear() int32 {
@@ -11793,7 +12511,7 @@ type HolidayDay struct {
 
 func (x *HolidayDay) Reset() {
 	*x = HolidayDay{}
-	mi := &file_noted_v1_noted_proto_msgTypes[170]
+	mi := &file_noted_v1_noted_proto_msgTypes[186]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11805,7 +12523,7 @@ func (x *HolidayDay) String() string {
 func (*HolidayDay) ProtoMessage() {}
 
 func (x *HolidayDay) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[170]
+	mi := &file_noted_v1_noted_proto_msgTypes[186]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11818,7 +12536,7 @@ func (x *HolidayDay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HolidayDay.ProtoReflect.Descriptor instead.
 func (*HolidayDay) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{170}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{186}
 }
 
 func (x *HolidayDay) GetDate() string {
@@ -11855,7 +12573,7 @@ type GetHolidaysResponse struct {
 
 func (x *GetHolidaysResponse) Reset() {
 	*x = GetHolidaysResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[171]
+	mi := &file_noted_v1_noted_proto_msgTypes[187]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11867,7 +12585,7 @@ func (x *GetHolidaysResponse) String() string {
 func (*GetHolidaysResponse) ProtoMessage() {}
 
 func (x *GetHolidaysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[171]
+	mi := &file_noted_v1_noted_proto_msgTypes[187]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11880,7 +12598,7 @@ func (x *GetHolidaysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetHolidaysResponse.ProtoReflect.Descriptor instead.
 func (*GetHolidaysResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{171}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{187}
 }
 
 func (x *GetHolidaysResponse) GetYear() int32 {
@@ -11934,7 +12652,7 @@ type SignInWithAppleRequest struct {
 
 func (x *SignInWithAppleRequest) Reset() {
 	*x = SignInWithAppleRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[172]
+	mi := &file_noted_v1_noted_proto_msgTypes[188]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11946,7 +12664,7 @@ func (x *SignInWithAppleRequest) String() string {
 func (*SignInWithAppleRequest) ProtoMessage() {}
 
 func (x *SignInWithAppleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[172]
+	mi := &file_noted_v1_noted_proto_msgTypes[188]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11959,7 +12677,7 @@ func (x *SignInWithAppleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignInWithAppleRequest.ProtoReflect.Descriptor instead.
 func (*SignInWithAppleRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{172}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{188}
 }
 
 func (x *SignInWithAppleRequest) GetIdentityToken() string {
@@ -11993,7 +12711,7 @@ type SignInWithAppleResponse struct {
 
 func (x *SignInWithAppleResponse) Reset() {
 	*x = SignInWithAppleResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[173]
+	mi := &file_noted_v1_noted_proto_msgTypes[189]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12005,7 +12723,7 @@ func (x *SignInWithAppleResponse) String() string {
 func (*SignInWithAppleResponse) ProtoMessage() {}
 
 func (x *SignInWithAppleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[173]
+	mi := &file_noted_v1_noted_proto_msgTypes[189]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12018,7 +12736,7 @@ func (x *SignInWithAppleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignInWithAppleResponse.ProtoReflect.Descriptor instead.
 func (*SignInWithAppleResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{173}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{189}
 }
 
 func (x *SignInWithAppleResponse) GetToken() string {
@@ -12045,7 +12763,7 @@ type LinkAppleRequest struct {
 
 func (x *LinkAppleRequest) Reset() {
 	*x = LinkAppleRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[174]
+	mi := &file_noted_v1_noted_proto_msgTypes[190]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12057,7 +12775,7 @@ func (x *LinkAppleRequest) String() string {
 func (*LinkAppleRequest) ProtoMessage() {}
 
 func (x *LinkAppleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[174]
+	mi := &file_noted_v1_noted_proto_msgTypes[190]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12070,7 +12788,7 @@ func (x *LinkAppleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkAppleRequest.ProtoReflect.Descriptor instead.
 func (*LinkAppleRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{174}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{190}
 }
 
 func (x *LinkAppleRequest) GetIdentityToken() string {
@@ -12095,7 +12813,7 @@ type UnlinkAppleRequest struct {
 
 func (x *UnlinkAppleRequest) Reset() {
 	*x = UnlinkAppleRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[175]
+	mi := &file_noted_v1_noted_proto_msgTypes[191]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12107,7 +12825,7 @@ func (x *UnlinkAppleRequest) String() string {
 func (*UnlinkAppleRequest) ProtoMessage() {}
 
 func (x *UnlinkAppleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[175]
+	mi := &file_noted_v1_noted_proto_msgTypes[191]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12120,7 +12838,7 @@ func (x *UnlinkAppleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnlinkAppleRequest.ProtoReflect.Descriptor instead.
 func (*UnlinkAppleRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{175}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{191}
 }
 
 type GetAccountRequest struct {
@@ -12131,7 +12849,7 @@ type GetAccountRequest struct {
 
 func (x *GetAccountRequest) Reset() {
 	*x = GetAccountRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[176]
+	mi := &file_noted_v1_noted_proto_msgTypes[192]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12143,7 +12861,7 @@ func (x *GetAccountRequest) String() string {
 func (*GetAccountRequest) ProtoMessage() {}
 
 func (x *GetAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[176]
+	mi := &file_noted_v1_noted_proto_msgTypes[192]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12156,7 +12874,7 @@ func (x *GetAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAccountRequest.ProtoReflect.Descriptor instead.
 func (*GetAccountRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{176}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{192}
 }
 
 type Account struct {
@@ -12172,7 +12890,7 @@ type Account struct {
 
 func (x *Account) Reset() {
 	*x = Account{}
-	mi := &file_noted_v1_noted_proto_msgTypes[177]
+	mi := &file_noted_v1_noted_proto_msgTypes[193]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12184,7 +12902,7 @@ func (x *Account) String() string {
 func (*Account) ProtoMessage() {}
 
 func (x *Account) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[177]
+	mi := &file_noted_v1_noted_proto_msgTypes[193]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12197,7 +12915,7 @@ func (x *Account) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Account.ProtoReflect.Descriptor instead.
 func (*Account) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{177}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{193}
 }
 
 func (x *Account) GetUserName() string {
@@ -12249,7 +12967,7 @@ type DeleteAccountRequest struct {
 
 func (x *DeleteAccountRequest) Reset() {
 	*x = DeleteAccountRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[178]
+	mi := &file_noted_v1_noted_proto_msgTypes[194]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12261,7 +12979,7 @@ func (x *DeleteAccountRequest) String() string {
 func (*DeleteAccountRequest) ProtoMessage() {}
 
 func (x *DeleteAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[178]
+	mi := &file_noted_v1_noted_proto_msgTypes[194]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12274,7 +12992,7 @@ func (x *DeleteAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAccountRequest.ProtoReflect.Descriptor instead.
 func (*DeleteAccountRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{178}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{194}
 }
 
 func (x *DeleteAccountRequest) GetConfirm() string {
@@ -12293,7 +13011,7 @@ type VerifyPurchaseRequest struct {
 
 func (x *VerifyPurchaseRequest) Reset() {
 	*x = VerifyPurchaseRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[179]
+	mi := &file_noted_v1_noted_proto_msgTypes[195]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12305,7 +13023,7 @@ func (x *VerifyPurchaseRequest) String() string {
 func (*VerifyPurchaseRequest) ProtoMessage() {}
 
 func (x *VerifyPurchaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[179]
+	mi := &file_noted_v1_noted_proto_msgTypes[195]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12318,7 +13036,7 @@ func (x *VerifyPurchaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyPurchaseRequest.ProtoReflect.Descriptor instead.
 func (*VerifyPurchaseRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{179}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{195}
 }
 
 func (x *VerifyPurchaseRequest) GetSignedTransaction() string {
@@ -12339,7 +13057,7 @@ type SignUpRequest struct {
 
 func (x *SignUpRequest) Reset() {
 	*x = SignUpRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[180]
+	mi := &file_noted_v1_noted_proto_msgTypes[196]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12351,7 +13069,7 @@ func (x *SignUpRequest) String() string {
 func (*SignUpRequest) ProtoMessage() {}
 
 func (x *SignUpRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[180]
+	mi := &file_noted_v1_noted_proto_msgTypes[196]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12364,7 +13082,7 @@ func (x *SignUpRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignUpRequest.ProtoReflect.Descriptor instead.
 func (*SignUpRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{180}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{196}
 }
 
 func (x *SignUpRequest) GetEmail() string {
@@ -12399,7 +13117,7 @@ type SignInRequest struct {
 
 func (x *SignInRequest) Reset() {
 	*x = SignInRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[181]
+	mi := &file_noted_v1_noted_proto_msgTypes[197]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12411,7 +13129,7 @@ func (x *SignInRequest) String() string {
 func (*SignInRequest) ProtoMessage() {}
 
 func (x *SignInRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[181]
+	mi := &file_noted_v1_noted_proto_msgTypes[197]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12424,7 +13142,7 @@ func (x *SignInRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignInRequest.ProtoReflect.Descriptor instead.
 func (*SignInRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{181}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{197}
 }
 
 func (x *SignInRequest) GetEmail() string {
@@ -12458,7 +13176,7 @@ type SignInResponse struct {
 
 func (x *SignInResponse) Reset() {
 	*x = SignInResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[182]
+	mi := &file_noted_v1_noted_proto_msgTypes[198]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12470,7 +13188,7 @@ func (x *SignInResponse) String() string {
 func (*SignInResponse) ProtoMessage() {}
 
 func (x *SignInResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[182]
+	mi := &file_noted_v1_noted_proto_msgTypes[198]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12483,7 +13201,7 @@ func (x *SignInResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignInResponse.ProtoReflect.Descriptor instead.
 func (*SignInResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{182}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{198}
 }
 
 func (x *SignInResponse) GetToken() string {
@@ -12511,7 +13229,7 @@ type SetEmailPasswordRequest struct {
 
 func (x *SetEmailPasswordRequest) Reset() {
 	*x = SetEmailPasswordRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[183]
+	mi := &file_noted_v1_noted_proto_msgTypes[199]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12523,7 +13241,7 @@ func (x *SetEmailPasswordRequest) String() string {
 func (*SetEmailPasswordRequest) ProtoMessage() {}
 
 func (x *SetEmailPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[183]
+	mi := &file_noted_v1_noted_proto_msgTypes[199]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12536,7 +13254,7 @@ func (x *SetEmailPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetEmailPasswordRequest.ProtoReflect.Descriptor instead.
 func (*SetEmailPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{183}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{199}
 }
 
 func (x *SetEmailPasswordRequest) GetEmail() string {
@@ -12576,7 +13294,7 @@ type TokenInfo struct {
 
 func (x *TokenInfo) Reset() {
 	*x = TokenInfo{}
-	mi := &file_noted_v1_noted_proto_msgTypes[184]
+	mi := &file_noted_v1_noted_proto_msgTypes[200]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12588,7 +13306,7 @@ func (x *TokenInfo) String() string {
 func (*TokenInfo) ProtoMessage() {}
 
 func (x *TokenInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[184]
+	mi := &file_noted_v1_noted_proto_msgTypes[200]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12601,7 +13319,7 @@ func (x *TokenInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TokenInfo.ProtoReflect.Descriptor instead.
 func (*TokenInfo) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{184}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{200}
 }
 
 func (x *TokenInfo) GetId() string {
@@ -12648,7 +13366,7 @@ type CreateTokenRequest struct {
 
 func (x *CreateTokenRequest) Reset() {
 	*x = CreateTokenRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[185]
+	mi := &file_noted_v1_noted_proto_msgTypes[201]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12660,7 +13378,7 @@ func (x *CreateTokenRequest) String() string {
 func (*CreateTokenRequest) ProtoMessage() {}
 
 func (x *CreateTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[185]
+	mi := &file_noted_v1_noted_proto_msgTypes[201]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12673,7 +13391,7 @@ func (x *CreateTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTokenRequest.ProtoReflect.Descriptor instead.
 func (*CreateTokenRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{185}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{201}
 }
 
 func (x *CreateTokenRequest) GetLabel() string {
@@ -12693,7 +13411,7 @@ type CreateTokenResponse struct {
 
 func (x *CreateTokenResponse) Reset() {
 	*x = CreateTokenResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[186]
+	mi := &file_noted_v1_noted_proto_msgTypes[202]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12705,7 +13423,7 @@ func (x *CreateTokenResponse) String() string {
 func (*CreateTokenResponse) ProtoMessage() {}
 
 func (x *CreateTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[186]
+	mi := &file_noted_v1_noted_proto_msgTypes[202]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12718,7 +13436,7 @@ func (x *CreateTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTokenResponse.ProtoReflect.Descriptor instead.
 func (*CreateTokenResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{186}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{202}
 }
 
 func (x *CreateTokenResponse) GetToken() string {
@@ -12743,7 +13461,7 @@ type ListTokensRequest struct {
 
 func (x *ListTokensRequest) Reset() {
 	*x = ListTokensRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[187]
+	mi := &file_noted_v1_noted_proto_msgTypes[203]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12755,7 +13473,7 @@ func (x *ListTokensRequest) String() string {
 func (*ListTokensRequest) ProtoMessage() {}
 
 func (x *ListTokensRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[187]
+	mi := &file_noted_v1_noted_proto_msgTypes[203]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12768,7 +13486,7 @@ func (x *ListTokensRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTokensRequest.ProtoReflect.Descriptor instead.
 func (*ListTokensRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{187}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{203}
 }
 
 type ListTokensResponse struct {
@@ -12780,7 +13498,7 @@ type ListTokensResponse struct {
 
 func (x *ListTokensResponse) Reset() {
 	*x = ListTokensResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[188]
+	mi := &file_noted_v1_noted_proto_msgTypes[204]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12792,7 +13510,7 @@ func (x *ListTokensResponse) String() string {
 func (*ListTokensResponse) ProtoMessage() {}
 
 func (x *ListTokensResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[188]
+	mi := &file_noted_v1_noted_proto_msgTypes[204]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12805,7 +13523,7 @@ func (x *ListTokensResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTokensResponse.ProtoReflect.Descriptor instead.
 func (*ListTokensResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{188}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{204}
 }
 
 func (x *ListTokensResponse) GetTokens() []*TokenInfo {
@@ -12824,7 +13542,7 @@ type RevokeTokenRequest struct {
 
 func (x *RevokeTokenRequest) Reset() {
 	*x = RevokeTokenRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[189]
+	mi := &file_noted_v1_noted_proto_msgTypes[205]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12836,7 +13554,7 @@ func (x *RevokeTokenRequest) String() string {
 func (*RevokeTokenRequest) ProtoMessage() {}
 
 func (x *RevokeTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[189]
+	mi := &file_noted_v1_noted_proto_msgTypes[205]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12849,7 +13567,7 @@ func (x *RevokeTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeTokenRequest.ProtoReflect.Descriptor instead.
 func (*RevokeTokenRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{189}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{205}
 }
 
 func (x *RevokeTokenRequest) GetId() string {
@@ -12872,7 +13590,7 @@ type Pairing struct {
 
 func (x *Pairing) Reset() {
 	*x = Pairing{}
-	mi := &file_noted_v1_noted_proto_msgTypes[190]
+	mi := &file_noted_v1_noted_proto_msgTypes[206]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12884,7 +13602,7 @@ func (x *Pairing) String() string {
 func (*Pairing) ProtoMessage() {}
 
 func (x *Pairing) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[190]
+	mi := &file_noted_v1_noted_proto_msgTypes[206]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12897,7 +13615,7 @@ func (x *Pairing) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Pairing.ProtoReflect.Descriptor instead.
 func (*Pairing) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{190}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{206}
 }
 
 func (x *Pairing) GetCode() string {
@@ -12944,7 +13662,7 @@ type GetPairingRequest struct {
 
 func (x *GetPairingRequest) Reset() {
 	*x = GetPairingRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[191]
+	mi := &file_noted_v1_noted_proto_msgTypes[207]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12956,7 +13674,7 @@ func (x *GetPairingRequest) String() string {
 func (*GetPairingRequest) ProtoMessage() {}
 
 func (x *GetPairingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[191]
+	mi := &file_noted_v1_noted_proto_msgTypes[207]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12969,7 +13687,7 @@ func (x *GetPairingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPairingRequest.ProtoReflect.Descriptor instead.
 func (*GetPairingRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{191}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{207}
 }
 
 func (x *GetPairingRequest) GetCode() string {
@@ -12989,7 +13707,7 @@ type ApprovePairingRequest struct {
 
 func (x *ApprovePairingRequest) Reset() {
 	*x = ApprovePairingRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[192]
+	mi := &file_noted_v1_noted_proto_msgTypes[208]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13001,7 +13719,7 @@ func (x *ApprovePairingRequest) String() string {
 func (*ApprovePairingRequest) ProtoMessage() {}
 
 func (x *ApprovePairingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[192]
+	mi := &file_noted_v1_noted_proto_msgTypes[208]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13014,7 +13732,7 @@ func (x *ApprovePairingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApprovePairingRequest.ProtoReflect.Descriptor instead.
 func (*ApprovePairingRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{192}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{208}
 }
 
 func (x *ApprovePairingRequest) GetCode() string {
@@ -13040,7 +13758,7 @@ type DenyPairingRequest struct {
 
 func (x *DenyPairingRequest) Reset() {
 	*x = DenyPairingRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[193]
+	mi := &file_noted_v1_noted_proto_msgTypes[209]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13052,7 +13770,7 @@ func (x *DenyPairingRequest) String() string {
 func (*DenyPairingRequest) ProtoMessage() {}
 
 func (x *DenyPairingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[193]
+	mi := &file_noted_v1_noted_proto_msgTypes[209]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13065,7 +13783,7 @@ func (x *DenyPairingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DenyPairingRequest.ProtoReflect.Descriptor instead.
 func (*DenyPairingRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{193}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{209}
 }
 
 func (x *DenyPairingRequest) GetCode() string {
@@ -13090,7 +13808,7 @@ type Compass struct {
 
 func (x *Compass) Reset() {
 	*x = Compass{}
-	mi := &file_noted_v1_noted_proto_msgTypes[194]
+	mi := &file_noted_v1_noted_proto_msgTypes[210]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13102,7 +13820,7 @@ func (x *Compass) String() string {
 func (*Compass) ProtoMessage() {}
 
 func (x *Compass) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[194]
+	mi := &file_noted_v1_noted_proto_msgTypes[210]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13115,7 +13833,7 @@ func (x *Compass) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Compass.ProtoReflect.Descriptor instead.
 func (*Compass) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{194}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{210}
 }
 
 func (x *Compass) GetSpace() Space {
@@ -13176,7 +13894,7 @@ type GetCompassRequest struct {
 
 func (x *GetCompassRequest) Reset() {
 	*x = GetCompassRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[195]
+	mi := &file_noted_v1_noted_proto_msgTypes[211]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13188,7 +13906,7 @@ func (x *GetCompassRequest) String() string {
 func (*GetCompassRequest) ProtoMessage() {}
 
 func (x *GetCompassRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[195]
+	mi := &file_noted_v1_noted_proto_msgTypes[211]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13201,7 +13919,7 @@ func (x *GetCompassRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCompassRequest.ProtoReflect.Descriptor instead.
 func (*GetCompassRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{195}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{211}
 }
 
 func (x *GetCompassRequest) GetSpace() Space {
@@ -13223,7 +13941,7 @@ type SetCompassRequest struct {
 
 func (x *SetCompassRequest) Reset() {
 	*x = SetCompassRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[196]
+	mi := &file_noted_v1_noted_proto_msgTypes[212]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13235,7 +13953,7 @@ func (x *SetCompassRequest) String() string {
 func (*SetCompassRequest) ProtoMessage() {}
 
 func (x *SetCompassRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[196]
+	mi := &file_noted_v1_noted_proto_msgTypes[212]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13248,7 +13966,7 @@ func (x *SetCompassRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCompassRequest.ProtoReflect.Descriptor instead.
 func (*SetCompassRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{196}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{212}
 }
 
 func (x *SetCompassRequest) GetCompass() *Compass {
@@ -13275,7 +13993,7 @@ type ListCompassRevisionsRequest struct {
 
 func (x *ListCompassRevisionsRequest) Reset() {
 	*x = ListCompassRevisionsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[197]
+	mi := &file_noted_v1_noted_proto_msgTypes[213]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13287,7 +14005,7 @@ func (x *ListCompassRevisionsRequest) String() string {
 func (*ListCompassRevisionsRequest) ProtoMessage() {}
 
 func (x *ListCompassRevisionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[197]
+	mi := &file_noted_v1_noted_proto_msgTypes[213]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13300,7 +14018,7 @@ func (x *ListCompassRevisionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCompassRevisionsRequest.ProtoReflect.Descriptor instead.
 func (*ListCompassRevisionsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{197}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{213}
 }
 
 func (x *ListCompassRevisionsRequest) GetSpace() Space {
@@ -13326,7 +14044,7 @@ type ListCompassRevisionsResponse struct {
 
 func (x *ListCompassRevisionsResponse) Reset() {
 	*x = ListCompassRevisionsResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[198]
+	mi := &file_noted_v1_noted_proto_msgTypes[214]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13338,7 +14056,7 @@ func (x *ListCompassRevisionsResponse) String() string {
 func (*ListCompassRevisionsResponse) ProtoMessage() {}
 
 func (x *ListCompassRevisionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[198]
+	mi := &file_noted_v1_noted_proto_msgTypes[214]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13351,7 +14069,7 @@ func (x *ListCompassRevisionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCompassRevisionsResponse.ProtoReflect.Descriptor instead.
 func (*ListCompassRevisionsResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{198}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{214}
 }
 
 func (x *ListCompassRevisionsResponse) GetRevisions() []*Compass {
@@ -13375,7 +14093,7 @@ type Person struct {
 
 func (x *Person) Reset() {
 	*x = Person{}
-	mi := &file_noted_v1_noted_proto_msgTypes[199]
+	mi := &file_noted_v1_noted_proto_msgTypes[215]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13387,7 +14105,7 @@ func (x *Person) String() string {
 func (*Person) ProtoMessage() {}
 
 func (x *Person) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[199]
+	mi := &file_noted_v1_noted_proto_msgTypes[215]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13400,7 +14118,7 @@ func (x *Person) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Person.ProtoReflect.Descriptor instead.
 func (*Person) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{199}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{215}
 }
 
 func (x *Person) GetId() string {
@@ -13453,7 +14171,7 @@ type UpsertPersonRequest struct {
 
 func (x *UpsertPersonRequest) Reset() {
 	*x = UpsertPersonRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[200]
+	mi := &file_noted_v1_noted_proto_msgTypes[216]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13465,7 +14183,7 @@ func (x *UpsertPersonRequest) String() string {
 func (*UpsertPersonRequest) ProtoMessage() {}
 
 func (x *UpsertPersonRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[200]
+	mi := &file_noted_v1_noted_proto_msgTypes[216]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13478,7 +14196,7 @@ func (x *UpsertPersonRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpsertPersonRequest.ProtoReflect.Descriptor instead.
 func (*UpsertPersonRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{200}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{216}
 }
 
 func (x *UpsertPersonRequest) GetName() string {
@@ -13512,7 +14230,7 @@ type GetPersonRequest struct {
 
 func (x *GetPersonRequest) Reset() {
 	*x = GetPersonRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[201]
+	mi := &file_noted_v1_noted_proto_msgTypes[217]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13524,7 +14242,7 @@ func (x *GetPersonRequest) String() string {
 func (*GetPersonRequest) ProtoMessage() {}
 
 func (x *GetPersonRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[201]
+	mi := &file_noted_v1_noted_proto_msgTypes[217]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13537,7 +14255,7 @@ func (x *GetPersonRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPersonRequest.ProtoReflect.Descriptor instead.
 func (*GetPersonRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{201}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{217}
 }
 
 func (x *GetPersonRequest) GetId() string {
@@ -13564,7 +14282,7 @@ type ListPeopleRequest struct {
 
 func (x *ListPeopleRequest) Reset() {
 	*x = ListPeopleRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[202]
+	mi := &file_noted_v1_noted_proto_msgTypes[218]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13576,7 +14294,7 @@ func (x *ListPeopleRequest) String() string {
 func (*ListPeopleRequest) ProtoMessage() {}
 
 func (x *ListPeopleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[202]
+	mi := &file_noted_v1_noted_proto_msgTypes[218]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13589,7 +14307,7 @@ func (x *ListPeopleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPeopleRequest.ProtoReflect.Descriptor instead.
 func (*ListPeopleRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{202}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{218}
 }
 
 func (x *ListPeopleRequest) GetQuery() string {
@@ -13615,7 +14333,7 @@ type ListPeopleResponse struct {
 
 func (x *ListPeopleResponse) Reset() {
 	*x = ListPeopleResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[203]
+	mi := &file_noted_v1_noted_proto_msgTypes[219]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13627,7 +14345,7 @@ func (x *ListPeopleResponse) String() string {
 func (*ListPeopleResponse) ProtoMessage() {}
 
 func (x *ListPeopleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[203]
+	mi := &file_noted_v1_noted_proto_msgTypes[219]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13640,7 +14358,7 @@ func (x *ListPeopleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPeopleResponse.ProtoReflect.Descriptor instead.
 func (*ListPeopleResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{203}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{219}
 }
 
 func (x *ListPeopleResponse) GetPeople() []*Person {
@@ -13660,7 +14378,7 @@ type DeletePersonRequest struct {
 
 func (x *DeletePersonRequest) Reset() {
 	*x = DeletePersonRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[204]
+	mi := &file_noted_v1_noted_proto_msgTypes[220]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13672,7 +14390,7 @@ func (x *DeletePersonRequest) String() string {
 func (*DeletePersonRequest) ProtoMessage() {}
 
 func (x *DeletePersonRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[204]
+	mi := &file_noted_v1_noted_proto_msgTypes[220]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13685,7 +14403,7 @@ func (x *DeletePersonRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePersonRequest.ProtoReflect.Descriptor instead.
 func (*DeletePersonRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{204}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{220}
 }
 
 func (x *DeletePersonRequest) GetId() string {
@@ -13702,6 +14420,50 @@ func (x *DeletePersonRequest) GetName() string {
 	return ""
 }
 
+type BatchDeletePeopleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDeletePeopleRequest) Reset() {
+	*x = BatchDeletePeopleRequest{}
+	mi := &file_noted_v1_noted_proto_msgTypes[221]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDeletePeopleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDeletePeopleRequest) ProtoMessage() {}
+
+func (x *BatchDeletePeopleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_noted_v1_noted_proto_msgTypes[221]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDeletePeopleRequest.ProtoReflect.Descriptor instead.
+func (*BatchDeletePeopleRequest) Descriptor() ([]byte, []int) {
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{221}
+}
+
+func (x *BatchDeletePeopleRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
 // ExtractionService lets an outside reader (the person's own agent) feed the
 // CortexDB sync with what their notes are about, when [cortexdb] extract is
 // "external". Only notes in spaces the user lets AI read are ever listed.
@@ -13714,7 +14476,7 @@ type ListPendingExtractionsRequest struct {
 
 func (x *ListPendingExtractionsRequest) Reset() {
 	*x = ListPendingExtractionsRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[205]
+	mi := &file_noted_v1_noted_proto_msgTypes[222]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13726,7 +14488,7 @@ func (x *ListPendingExtractionsRequest) String() string {
 func (*ListPendingExtractionsRequest) ProtoMessage() {}
 
 func (x *ListPendingExtractionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[205]
+	mi := &file_noted_v1_noted_proto_msgTypes[222]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13739,7 +14501,7 @@ func (x *ListPendingExtractionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPendingExtractionsRequest.ProtoReflect.Descriptor instead.
 func (*ListPendingExtractionsRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{205}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{222}
 }
 
 func (x *ListPendingExtractionsRequest) GetLimit() int32 {
@@ -13761,7 +14523,7 @@ type PendingExtraction struct {
 
 func (x *PendingExtraction) Reset() {
 	*x = PendingExtraction{}
-	mi := &file_noted_v1_noted_proto_msgTypes[206]
+	mi := &file_noted_v1_noted_proto_msgTypes[223]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13773,7 +14535,7 @@ func (x *PendingExtraction) String() string {
 func (*PendingExtraction) ProtoMessage() {}
 
 func (x *PendingExtraction) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[206]
+	mi := &file_noted_v1_noted_proto_msgTypes[223]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13786,7 +14548,7 @@ func (x *PendingExtraction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PendingExtraction.ProtoReflect.Descriptor instead.
 func (*PendingExtraction) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{206}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{223}
 }
 
 func (x *PendingExtraction) GetNoteId() string {
@@ -13828,7 +14590,7 @@ type ListPendingExtractionsResponse struct {
 
 func (x *ListPendingExtractionsResponse) Reset() {
 	*x = ListPendingExtractionsResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[207]
+	mi := &file_noted_v1_noted_proto_msgTypes[224]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13840,7 +14602,7 @@ func (x *ListPendingExtractionsResponse) String() string {
 func (*ListPendingExtractionsResponse) ProtoMessage() {}
 
 func (x *ListPendingExtractionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[207]
+	mi := &file_noted_v1_noted_proto_msgTypes[224]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13853,7 +14615,7 @@ func (x *ListPendingExtractionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPendingExtractionsResponse.ProtoReflect.Descriptor instead.
 func (*ListPendingExtractionsResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{207}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{224}
 }
 
 func (x *ListPendingExtractionsResponse) GetNotes() []*PendingExtraction {
@@ -13888,7 +14650,7 @@ type SubmitExtractionRequest struct {
 
 func (x *SubmitExtractionRequest) Reset() {
 	*x = SubmitExtractionRequest{}
-	mi := &file_noted_v1_noted_proto_msgTypes[208]
+	mi := &file_noted_v1_noted_proto_msgTypes[225]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13900,7 +14662,7 @@ func (x *SubmitExtractionRequest) String() string {
 func (*SubmitExtractionRequest) ProtoMessage() {}
 
 func (x *SubmitExtractionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[208]
+	mi := &file_noted_v1_noted_proto_msgTypes[225]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13913,7 +14675,7 @@ func (x *SubmitExtractionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitExtractionRequest.ProtoReflect.Descriptor instead.
 func (*SubmitExtractionRequest) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{208}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{225}
 }
 
 func (x *SubmitExtractionRequest) GetNoteId() string {
@@ -13948,7 +14710,7 @@ type SubmitExtractionResponse struct {
 
 func (x *SubmitExtractionResponse) Reset() {
 	*x = SubmitExtractionResponse{}
-	mi := &file_noted_v1_noted_proto_msgTypes[209]
+	mi := &file_noted_v1_noted_proto_msgTypes[226]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13960,7 +14722,7 @@ func (x *SubmitExtractionResponse) String() string {
 func (*SubmitExtractionResponse) ProtoMessage() {}
 
 func (x *SubmitExtractionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_noted_v1_noted_proto_msgTypes[209]
+	mi := &file_noted_v1_noted_proto_msgTypes[226]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13973,7 +14735,7 @@ func (x *SubmitExtractionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitExtractionResponse.ProtoReflect.Descriptor instead.
 func (*SubmitExtractionResponse) Descriptor() ([]byte, []int) {
-	return file_noted_v1_noted_proto_rawDescGZIP(), []int{209}
+	return file_noted_v1_noted_proto_rawDescGZIP(), []int{226}
 }
 
 func (x *SubmitExtractionResponse) GetStatus() string {
@@ -14053,7 +14815,16 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\x05score\x18\x03 \x01(\x01R\x05score\"P\n" +
 	"\x13SearchNotesResponse\x12%\n" +
 	"\x04hits\x18\x01 \x03(\v2\x11.noted.v1.NoteHitR\x04hits\x12\x12\n" +
-	"\x04mode\x18\x02 \x01(\tR\x04mode\"\x82\a\n" +
+	"\x04mode\x18\x02 \x01(\tR\x04mode\"6\n" +
+	"\x13BatchDeleteResponse\x12\x1f\n" +
+	"\vdeleted_ids\x18\x01 \x03(\tR\n" +
+	"deletedIds\"?\n" +
+	"\x17BatchCreateNotesRequest\x12$\n" +
+	"\x05notes\x18\x01 \x03(\v2\x0e.noted.v1.NoteR\x05notes\"@\n" +
+	"\x18BatchCreateNotesResponse\x12$\n" +
+	"\x05notes\x18\x01 \x03(\v2\x0e.noted.v1.NoteR\x05notes\"+\n" +
+	"\x17BatchDeleteNotesRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"\x82\a\n" +
 	"\x05Event\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
@@ -14208,7 +14979,19 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12%\n" +
 	"\x05space\x18\x03 \x01(\x0e2\x0f.noted.v1.SpaceR\x05space\"I\n" +
 	"\x15ListRemindersResponse\x120\n" +
-	"\treminders\x18\x01 \x03(\v2\x12.noted.v1.ReminderR\treminders\"\x12\n" +
+	"\treminders\x18\x01 \x03(\v2\x12.noted.v1.ReminderR\treminders\"C\n" +
+	"\x18BatchCreateEventsRequest\x12'\n" +
+	"\x06events\x18\x01 \x03(\v2\x0f.noted.v1.EventR\x06events\"D\n" +
+	"\x19BatchCreateEventsResponse\x12'\n" +
+	"\x06events\x18\x01 \x03(\v2\x0f.noted.v1.EventR\x06events\",\n" +
+	"\x18BatchDeleteEventsRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"?\n" +
+	"\x17BatchCreateTasksRequest\x12$\n" +
+	"\x05tasks\x18\x01 \x03(\v2\x0e.noted.v1.TaskR\x05tasks\"@\n" +
+	"\x18BatchCreateTasksResponse\x12$\n" +
+	"\x05tasks\x18\x01 \x03(\v2\x0e.noted.v1.TaskR\x05tasks\"+\n" +
+	"\x17BatchDeleteTasksRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"\x12\n" +
 	"\x10GetStatusRequest\"\x80\x01\n" +
 	"\x11GetStatusResponse\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x12\n" +
@@ -14395,7 +15178,9 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\x17SetMilestoneDoneRequest\x12\x17\n" +
 	"\agoal_id\x18\x01 \x01(\tR\x06goalId\x12!\n" +
 	"\fmilestone_id\x18\x02 \x01(\tR\vmilestoneId\x12\x12\n" +
-	"\x04done\x18\x03 \x01(\bR\x04done\"\xb3\x05\n" +
+	"\x04done\x18\x03 \x01(\bR\x04done\"+\n" +
+	"\x17BatchDeleteGoalsRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"\xb3\x05\n" +
 	"\tObjective\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x14\n" +
@@ -14488,7 +15273,11 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	" SetObjectiveMilestoneDoneRequest\x12!\n" +
 	"\fobjective_id\x18\x01 \x01(\tR\vobjectiveId\x12!\n" +
 	"\fmilestone_id\x18\x02 \x01(\tR\vmilestoneId\x12\x12\n" +
-	"\x04done\x18\x03 \x01(\bR\x04done\"\x85\x03\n" +
+	"\x04done\x18\x03 \x01(\bR\x04done\"0\n" +
+	"\x1cBatchDeleteObjectivesRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"2\n" +
+	"\x1eBatchDeleteMeasurementsRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"\x85\x03\n" +
 	"\x0fProjectProgress\x12\x1f\n" +
 	"\vtasks_total\x18\x01 \x01(\x05R\n" +
 	"tasksTotal\x12\x1d\n" +
@@ -14550,7 +15339,10 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"pinnedOnly\x12%\n" +
 	"\x05space\x18\x03 \x01(\x0e2\x0f.noted.v1.SpaceR\x05space\"E\n" +
 	"\x14ListProjectsResponse\x12-\n" +
-	"\bprojects\x18\x01 \x03(\v2\x11.noted.v1.ProjectR\bprojects\"\x82\x01\n" +
+	"\bprojects\x18\x01 \x03(\v2\x11.noted.v1.ProjectR\bprojects\"Q\n" +
+	"\x1aBatchDeleteProjectsRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\x12!\n" +
+	"\fdelete_items\x18\x02 \x01(\bR\vdeleteItems\"\x82\x01\n" +
 	"\x0fGetFocusRequest\x12+\n" +
 	"\ahorizon\x18\x01 \x01(\x0e2\x11.noted.v1.HorizonR\ahorizon\x12\x1b\n" +
 	"\ttime_zone\x18\x02 \x01(\tR\btimeZone\x12%\n" +
@@ -14869,7 +15661,9 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\x04rows\x18\x04 \x03(\v2\x18.noted.v1.TimeSummaryRowR\x04rows\x12#\n" +
 	"\rtotal_minutes\x18\x05 \x01(\x05R\ftotalMinutes\x12\x1f\n" +
 	"\vtotal_count\x18\x06 \x01(\x05R\n" +
-	"totalCount\"\xda\x01\n" +
+	"totalCount\"1\n" +
+	"\x1dBatchDeleteTimeEntriesRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"\xda\x01\n" +
 	"\x0fAlarmRecurrence\x12\x12\n" +
 	"\x04freq\x18\x01 \x01(\tR\x04freq\x12\x1a\n" +
 	"\binterval\x18\x02 \x01(\x05R\binterval\x12\x15\n" +
@@ -14938,7 +15732,9 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\aversion\x18\x02 \x01(\tR\aversion\"\x19\n" +
 	"\x17GetAlarmsVersionRequest\"4\n" +
 	"\x18GetAlarmsVersionResponse\x12\x18\n" +
-	"\aversion\x18\x01 \x01(\tR\aversion\"\xad\x01\n" +
+	"\aversion\x18\x01 \x01(\tR\aversion\",\n" +
+	"\x18BatchDeleteAlarmsRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"\xad\x01\n" +
 	"\x10ListFiresRequest\x12.\n" +
 	"\x04from\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
 	"\x02to\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x02to\x12%\n" +
@@ -15097,7 +15893,9 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\x06people\x18\x01 \x03(\v2\x10.noted.v1.PersonR\x06people\"9\n" +
 	"\x13DeletePersonRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"5\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\",\n" +
+	"\x18BatchDeletePeopleRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"5\n" +
 	"\x1dListPendingExtractionsRequest\x12\x14\n" +
 	"\x05limit\x18\x01 \x01(\x05R\x05limit\"p\n" +
 	"\x11PendingExtraction\x12\x17\n" +
@@ -15145,7 +15943,7 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\x13TIME_GROUP_BY_TITLE\x10\x01\x12\x19\n" +
 	"\x15TIME_GROUP_BY_PROJECT\x10\x02\x12\x16\n" +
 	"\x12TIME_GROUP_BY_GOAL\x10\x03\x12\x15\n" +
-	"\x11TIME_GROUP_BY_DAY\x10\x042\x8d\x03\n" +
+	"\x11TIME_GROUP_BY_DAY\x10\x042\xbe\x04\n" +
 	"\vNoteService\x129\n" +
 	"\n" +
 	"CreateNote\x12\x1b.noted.v1.CreateNoteRequest\x1a\x0e.noted.v1.Note\x123\n" +
@@ -15153,14 +15951,19 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\n" +
 	"UpdateNote\x12\x1b.noted.v1.UpdateNoteRequest\x1a\x0e.noted.v1.Note\x12A\n" +
 	"\n" +
-	"DeleteNote\x12\x1b.noted.v1.DeleteNoteRequest\x1a\x16.google.protobuf.Empty\x12D\n" +
+	"DeleteNote\x12\x1b.noted.v1.DeleteNoteRequest\x1a\x16.google.protobuf.Empty\x12Y\n" +
+	"\x10BatchCreateNotes\x12!.noted.v1.BatchCreateNotesRequest\x1a\".noted.v1.BatchCreateNotesResponse\x12T\n" +
+	"\x10BatchDeleteNotes\x12!.noted.v1.BatchDeleteNotesRequest\x1a\x1d.noted.v1.BatchDeleteResponse\x12D\n" +
 	"\tListNotes\x12\x1a.noted.v1.ListNotesRequest\x1a\x1b.noted.v1.ListNotesResponse\x12J\n" +
-	"\vSearchNotes\x12\x1c.noted.v1.SearchNotesRequest\x1a\x1d.noted.v1.SearchNotesResponse2\xf1\a\n" +
+	"\vSearchNotes\x12\x1c.noted.v1.SearchNotesRequest\x1a\x1d.noted.v1.SearchNotesResponse2\xd8\n" +
+	"\n" +
 	"\x0fCalendarService\x12<\n" +
 	"\vCreateEvent\x12\x1c.noted.v1.CreateEventRequest\x1a\x0f.noted.v1.Event\x126\n" +
 	"\bGetEvent\x12\x19.noted.v1.GetEventRequest\x1a\x0f.noted.v1.Event\x12<\n" +
 	"\vUpdateEvent\x12\x1c.noted.v1.UpdateEventRequest\x1a\x0f.noted.v1.Event\x12C\n" +
-	"\vDeleteEvent\x12\x1c.noted.v1.DeleteEventRequest\x1a\x16.google.protobuf.Empty\x12G\n" +
+	"\vDeleteEvent\x12\x1c.noted.v1.DeleteEventRequest\x1a\x16.google.protobuf.Empty\x12\\\n" +
+	"\x11BatchCreateEvents\x12\".noted.v1.BatchCreateEventsRequest\x1a#.noted.v1.BatchCreateEventsResponse\x12V\n" +
+	"\x11BatchDeleteEvents\x12\".noted.v1.BatchDeleteEventsRequest\x1a\x1d.noted.v1.BatchDeleteResponse\x12G\n" +
 	"\n" +
 	"ListEvents\x12\x1b.noted.v1.ListEventsRequest\x1a\x1c.noted.v1.ListEventsResponse\x129\n" +
 	"\n" +
@@ -15169,7 +15972,9 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\n" +
 	"UpdateTask\x12\x1b.noted.v1.UpdateTaskRequest\x1a\x0e.noted.v1.Task\x12A\n" +
 	"\n" +
-	"DeleteTask\x12\x1b.noted.v1.DeleteTaskRequest\x1a\x16.google.protobuf.Empty\x12D\n" +
+	"DeleteTask\x12\x1b.noted.v1.DeleteTaskRequest\x1a\x16.google.protobuf.Empty\x12Y\n" +
+	"\x10BatchCreateTasks\x12!.noted.v1.BatchCreateTasksRequest\x1a\".noted.v1.BatchCreateTasksResponse\x12T\n" +
+	"\x10BatchDeleteTasks\x12!.noted.v1.BatchDeleteTasksRequest\x1a\x1d.noted.v1.BatchDeleteResponse\x12D\n" +
 	"\tListTasks\x12\x1a.noted.v1.ListTasksRequest\x1a\x1b.noted.v1.ListTasksResponse\x12;\n" +
 	"\vLogTaskWork\x12\x1c.noted.v1.LogTaskWorkRequest\x1a\x0e.noted.v1.Task\x12M\n" +
 	"\fListTaskWork\x12\x1d.noted.v1.ListTaskWorkRequest\x1a\x1e.noted.v1.ListTaskWorkResponse\x12A\n" +
@@ -15190,7 +15995,7 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\rSetAIFeatures\x12\x1e.noted.v1.SetAIFeaturesRequest\x1a\x14.noted.v1.AIFeatures\x12N\n" +
 	"\x10GetModelSettings\x12!.noted.v1.GetModelSettingsRequest\x1a\x17.noted.v1.ModelSettings\x12N\n" +
 	"\x10SetModelSettings\x12!.noted.v1.SetModelSettingsRequest\x1a\x17.noted.v1.ModelSettings\x12R\n" +
-	"\x12ClearModelSettings\x12#.noted.v1.ClearModelSettingsRequest\x1a\x17.noted.v1.ModelSettings2\xea\x04\n" +
+	"\x12ClearModelSettings\x12#.noted.v1.ClearModelSettingsRequest\x1a\x17.noted.v1.ModelSettings2\xc0\x05\n" +
 	"\vGoalService\x129\n" +
 	"\n" +
 	"CreateGoal\x12\x1b.noted.v1.CreateGoalRequest\x1a\x0e.noted.v1.Goal\x123\n" +
@@ -15198,28 +16003,32 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\n" +
 	"UpdateGoal\x12\x1b.noted.v1.UpdateGoalRequest\x1a\x0e.noted.v1.Goal\x12A\n" +
 	"\n" +
-	"DeleteGoal\x12\x1b.noted.v1.DeleteGoalRequest\x1a\x16.google.protobuf.Empty\x12D\n" +
+	"DeleteGoal\x12\x1b.noted.v1.DeleteGoalRequest\x1a\x16.google.protobuf.Empty\x12T\n" +
+	"\x10BatchDeleteGoals\x12!.noted.v1.BatchDeleteGoalsRequest\x1a\x1d.noted.v1.BatchDeleteResponse\x12D\n" +
 	"\tListGoals\x12\x1a.noted.v1.ListGoalsRequest\x1a\x1b.noted.v1.ListGoalsResponse\x12P\n" +
 	"\rRecordCheckIn\x12\x1e.noted.v1.RecordCheckInRequest\x1a\x1f.noted.v1.RecordCheckInResponse\x12?\n" +
 	"\rDeleteCheckIn\x12\x1e.noted.v1.DeleteCheckInRequest\x1a\x0e.noted.v1.Goal\x12M\n" +
 	"\fListCheckIns\x12\x1d.noted.v1.ListCheckInsRequest\x1a\x1e.noted.v1.ListCheckInsResponse\x12E\n" +
-	"\x10SetMilestoneDone\x12!.noted.v1.SetMilestoneDoneRequest\x1a\x0e.noted.v1.Goal2\xe4\x05\n" +
+	"\x10SetMilestoneDone\x12!.noted.v1.SetMilestoneDoneRequest\x1a\x0e.noted.v1.Goal2\xa8\a\n" +
 	"\x10ObjectiveService\x12H\n" +
 	"\x0fCreateObjective\x12 .noted.v1.CreateObjectiveRequest\x1a\x13.noted.v1.Objective\x12B\n" +
 	"\fGetObjective\x12\x1d.noted.v1.GetObjectiveRequest\x1a\x13.noted.v1.Objective\x12H\n" +
 	"\x0fUpdateObjective\x12 .noted.v1.UpdateObjectiveRequest\x1a\x13.noted.v1.Objective\x12K\n" +
-	"\x0fDeleteObjective\x12 .noted.v1.DeleteObjectiveRequest\x1a\x16.google.protobuf.Empty\x12S\n" +
+	"\x0fDeleteObjective\x12 .noted.v1.DeleteObjectiveRequest\x1a\x16.google.protobuf.Empty\x12^\n" +
+	"\x15BatchDeleteObjectives\x12&.noted.v1.BatchDeleteObjectivesRequest\x1a\x1d.noted.v1.BatchDeleteResponse\x12S\n" +
 	"\x0eListObjectives\x12\x1f.noted.v1.ListObjectivesRequest\x1a .noted.v1.ListObjectivesResponse\x12L\n" +
 	"\x11RecordMeasurement\x12\".noted.v1.RecordMeasurementRequest\x1a\x13.noted.v1.Objective\x12O\n" +
-	"\x11DeleteMeasurement\x12\".noted.v1.DeleteMeasurementRequest\x1a\x16.google.protobuf.Empty\x12Y\n" +
+	"\x11DeleteMeasurement\x12\".noted.v1.DeleteMeasurementRequest\x1a\x16.google.protobuf.Empty\x12b\n" +
+	"\x17BatchDeleteMeasurements\x12(.noted.v1.BatchDeleteMeasurementsRequest\x1a\x1d.noted.v1.BatchDeleteResponse\x12Y\n" +
 	"\x10ListMeasurements\x12!.noted.v1.ListMeasurementsRequest\x1a\".noted.v1.ListMeasurementsResponse\x12\\\n" +
-	"\x19SetObjectiveMilestoneDone\x12*.noted.v1.SetObjectiveMilestoneDoneRequest\x1a\x13.noted.v1.Objective2\xf4\x02\n" +
+	"\x19SetObjectiveMilestoneDone\x12*.noted.v1.SetObjectiveMilestoneDoneRequest\x1a\x13.noted.v1.Objective2\xd0\x03\n" +
 	"\x0eProjectService\x12B\n" +
 	"\rCreateProject\x12\x1e.noted.v1.CreateProjectRequest\x1a\x11.noted.v1.Project\x12B\n" +
 	"\n" +
 	"GetProject\x12\x1b.noted.v1.GetProjectRequest\x1a\x17.noted.v1.ProjectDetail\x12B\n" +
 	"\rUpdateProject\x12\x1e.noted.v1.UpdateProjectRequest\x1a\x11.noted.v1.Project\x12G\n" +
-	"\rDeleteProject\x12\x1e.noted.v1.DeleteProjectRequest\x1a\x16.google.protobuf.Empty\x12M\n" +
+	"\rDeleteProject\x12\x1e.noted.v1.DeleteProjectRequest\x1a\x16.google.protobuf.Empty\x12Z\n" +
+	"\x13BatchDeleteProjects\x12$.noted.v1.BatchDeleteProjectsRequest\x1a\x1d.noted.v1.BatchDeleteResponse\x12M\n" +
 	"\fListProjects\x12\x1d.noted.v1.ListProjectsRequest\x1a\x1e.noted.v1.ListProjectsResponse2Q\n" +
 	"\fFocusService\x12A\n" +
 	"\bGetFocus\x12\x19.noted.v1.GetFocusRequest\x1a\x1a.noted.v1.GetFocusResponse2\xc8\x02\n" +
@@ -15249,23 +16058,25 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"\vRecordTrade\x12\x1c.noted.v1.RecordTradeRequest\x1a\x11.noted.v1.Holding\x12C\n" +
 	"\vDeleteTrade\x12\x1c.noted.v1.DeleteTradeRequest\x1a\x16.google.protobuf.Empty\x12G\n" +
 	"\n" +
-	"ListTrades\x12\x1b.noted.v1.ListTradesRequest\x1a\x1c.noted.v1.ListTradesResponse2\xa8\x05\n" +
+	"ListTrades\x12\x1b.noted.v1.ListTradesRequest\x1a\x1c.noted.v1.ListTradesResponse2\x8a\x06\n" +
 	"\vTimeService\x12H\n" +
 	"\x0fCreateTimeEntry\x12 .noted.v1.CreateTimeEntryRequest\x1a\x13.noted.v1.TimeEntry\x12B\n" +
 	"\fGetTimeEntry\x12\x1d.noted.v1.GetTimeEntryRequest\x1a\x13.noted.v1.TimeEntry\x12H\n" +
 	"\x0fUpdateTimeEntry\x12 .noted.v1.UpdateTimeEntryRequest\x1a\x13.noted.v1.TimeEntry\x12K\n" +
-	"\x0fDeleteTimeEntry\x12 .noted.v1.DeleteTimeEntryRequest\x1a\x16.google.protobuf.Empty\x12V\n" +
+	"\x0fDeleteTimeEntry\x12 .noted.v1.DeleteTimeEntryRequest\x1a\x16.google.protobuf.Empty\x12`\n" +
+	"\x16BatchDeleteTimeEntries\x12'.noted.v1.BatchDeleteTimeEntriesRequest\x1a\x1d.noted.v1.BatchDeleteResponse\x12V\n" +
 	"\x0fListTimeEntries\x12 .noted.v1.ListTimeEntriesRequest\x1a!.noted.v1.ListTimeEntriesResponse\x12>\n" +
 	"\n" +
 	"StartTimer\x12\x1b.noted.v1.StartTimerRequest\x1a\x13.noted.v1.TimeEntry\x12<\n" +
 	"\tStopTimer\x12\x1a.noted.v1.StopTimerRequest\x1a\x13.noted.v1.TimeEntry\x12V\n" +
 	"\x0fGetRunningTimer\x12 .noted.v1.GetRunningTimerRequest\x1a!.noted.v1.GetRunningTimerResponse\x12F\n" +
-	"\rSummarizeTime\x12\x1e.noted.v1.SummarizeTimeRequest\x1a\x15.noted.v1.TimeSummary2\xf1\x03\n" +
+	"\rSummarizeTime\x12\x1e.noted.v1.SummarizeTimeRequest\x1a\x15.noted.v1.TimeSummary2\xc9\x04\n" +
 	"\fAlarmService\x12<\n" +
 	"\vCreateAlarm\x12\x1c.noted.v1.CreateAlarmRequest\x1a\x0f.noted.v1.Alarm\x126\n" +
 	"\bGetAlarm\x12\x19.noted.v1.GetAlarmRequest\x1a\x0f.noted.v1.Alarm\x12<\n" +
 	"\vUpdateAlarm\x12\x1c.noted.v1.UpdateAlarmRequest\x1a\x0f.noted.v1.Alarm\x12C\n" +
-	"\vDeleteAlarm\x12\x1c.noted.v1.DeleteAlarmRequest\x1a\x16.google.protobuf.Empty\x12G\n" +
+	"\vDeleteAlarm\x12\x1c.noted.v1.DeleteAlarmRequest\x1a\x16.google.protobuf.Empty\x12V\n" +
+	"\x11BatchDeleteAlarms\x12\".noted.v1.BatchDeleteAlarmsRequest\x1a\x1d.noted.v1.BatchDeleteResponse\x12G\n" +
 	"\n" +
 	"ListAlarms\x12\x1b.noted.v1.ListAlarmsRequest\x1a\x1c.noted.v1.ListAlarmsResponse\x12Y\n" +
 	"\x10GetAlarmsVersion\x12!.noted.v1.GetAlarmsVersionRequest\x1a\".noted.v1.GetAlarmsVersionResponse\x12D\n" +
@@ -15296,13 +16107,14 @@ const file_noted_v1_noted_proto_rawDesc = "" +
 	"GetCompass\x12\x1b.noted.v1.GetCompassRequest\x1a\x11.noted.v1.Compass\x12<\n" +
 	"\n" +
 	"SetCompass\x12\x1b.noted.v1.SetCompassRequest\x1a\x11.noted.v1.Compass\x12e\n" +
-	"\x14ListCompassRevisions\x12%.noted.v1.ListCompassRevisionsRequest\x1a&.noted.v1.ListCompassRevisionsResponse2\x9b\x02\n" +
+	"\x14ListCompassRevisions\x12%.noted.v1.ListCompassRevisionsRequest\x1a&.noted.v1.ListCompassRevisionsResponse2\xf3\x02\n" +
 	"\rPeopleService\x12?\n" +
 	"\fUpsertPerson\x12\x1d.noted.v1.UpsertPersonRequest\x1a\x10.noted.v1.Person\x129\n" +
 	"\tGetPerson\x12\x1a.noted.v1.GetPersonRequest\x1a\x10.noted.v1.Person\x12G\n" +
 	"\n" +
 	"ListPeople\x12\x1b.noted.v1.ListPeopleRequest\x1a\x1c.noted.v1.ListPeopleResponse\x12E\n" +
-	"\fDeletePerson\x12\x1d.noted.v1.DeletePersonRequest\x1a\x16.google.protobuf.Empty2\xdb\x01\n" +
+	"\fDeletePerson\x12\x1d.noted.v1.DeletePersonRequest\x1a\x16.google.protobuf.Empty\x12V\n" +
+	"\x11BatchDeletePeople\x12\".noted.v1.BatchDeletePeopleRequest\x1a\x1d.noted.v1.BatchDeleteResponse2\xdb\x01\n" +
 	"\x11ExtractionService\x12k\n" +
 	"\x16ListPendingExtractions\x12'.noted.v1.ListPendingExtractionsRequest\x1a(.noted.v1.ListPendingExtractionsResponse\x12Y\n" +
 	"\x10SubmitExtraction\x12!.noted.v1.SubmitExtractionRequest\x1a\".noted.v1.SubmitExtractionResponseB\x8d\x01\n" +
@@ -15322,7 +16134,7 @@ func file_noted_v1_noted_proto_rawDescGZIP() []byte {
 }
 
 var file_noted_v1_noted_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_noted_v1_noted_proto_msgTypes = make([]protoimpl.MessageInfo, 213)
+var file_noted_v1_noted_proto_msgTypes = make([]protoimpl.MessageInfo, 230)
 var file_noted_v1_noted_proto_goTypes = []any{
 	(Space)(0),                               // 0: noted.v1.Space
 	(Priority)(0),                            // 1: noted.v1.Priority
@@ -15341,707 +16153,756 @@ var file_noted_v1_noted_proto_goTypes = []any{
 	(*SearchNotesRequest)(nil),               // 14: noted.v1.SearchNotesRequest
 	(*NoteHit)(nil),                          // 15: noted.v1.NoteHit
 	(*SearchNotesResponse)(nil),              // 16: noted.v1.SearchNotesResponse
-	(*Event)(nil),                            // 17: noted.v1.Event
-	(*CreateEventRequest)(nil),               // 18: noted.v1.CreateEventRequest
-	(*GetEventRequest)(nil),                  // 19: noted.v1.GetEventRequest
-	(*UpdateEventRequest)(nil),               // 20: noted.v1.UpdateEventRequest
-	(*DeleteEventRequest)(nil),               // 21: noted.v1.DeleteEventRequest
-	(*ListEventsRequest)(nil),                // 22: noted.v1.ListEventsRequest
-	(*Occurrence)(nil),                       // 23: noted.v1.Occurrence
-	(*ListEventsResponse)(nil),               // 24: noted.v1.ListEventsResponse
-	(*Task)(nil),                             // 25: noted.v1.Task
-	(*TaskWork)(nil),                         // 26: noted.v1.TaskWork
-	(*CreateTaskRequest)(nil),                // 27: noted.v1.CreateTaskRequest
-	(*GetTaskRequest)(nil),                   // 28: noted.v1.GetTaskRequest
-	(*UpdateTaskRequest)(nil),                // 29: noted.v1.UpdateTaskRequest
-	(*DeleteTaskRequest)(nil),                // 30: noted.v1.DeleteTaskRequest
-	(*ListTasksRequest)(nil),                 // 31: noted.v1.ListTasksRequest
-	(*ListTasksResponse)(nil),                // 32: noted.v1.ListTasksResponse
-	(*LogTaskWorkRequest)(nil),               // 33: noted.v1.LogTaskWorkRequest
-	(*ListTaskWorkRequest)(nil),              // 34: noted.v1.ListTaskWorkRequest
-	(*ListTaskWorkResponse)(nil),             // 35: noted.v1.ListTaskWorkResponse
-	(*DeleteTaskWorkRequest)(nil),            // 36: noted.v1.DeleteTaskWorkRequest
-	(*Reminder)(nil),                         // 37: noted.v1.Reminder
-	(*WatchRemindersRequest)(nil),            // 38: noted.v1.WatchRemindersRequest
-	(*ListRemindersRequest)(nil),             // 39: noted.v1.ListRemindersRequest
-	(*ListRemindersResponse)(nil),            // 40: noted.v1.ListRemindersResponse
-	(*GetStatusRequest)(nil),                 // 41: noted.v1.GetStatusRequest
-	(*GetStatusResponse)(nil),                // 42: noted.v1.GetStatusResponse
-	(*AskRequest)(nil),                       // 43: noted.v1.AskRequest
-	(*AskResponse)(nil),                      // 44: noted.v1.AskResponse
-	(*Reference)(nil),                        // 45: noted.v1.Reference
-	(*SummarizeNoteRequest)(nil),             // 46: noted.v1.SummarizeNoteRequest
-	(*SummarizeNoteResponse)(nil),            // 47: noted.v1.SummarizeNoteResponse
-	(*SuggestTagsRequest)(nil),               // 48: noted.v1.SuggestTagsRequest
-	(*SuggestTagsResponse)(nil),              // 49: noted.v1.SuggestTagsResponse
-	(*DailyBriefingRequest)(nil),             // 50: noted.v1.DailyBriefingRequest
-	(*DailyBriefingResponse)(nil),            // 51: noted.v1.DailyBriefingResponse
-	(*ModelSettings)(nil),                    // 52: noted.v1.ModelSettings
-	(*GetModelSettingsRequest)(nil),          // 53: noted.v1.GetModelSettingsRequest
-	(*SetModelSettingsRequest)(nil),          // 54: noted.v1.SetModelSettingsRequest
-	(*ClearModelSettingsRequest)(nil),        // 55: noted.v1.ClearModelSettingsRequest
-	(*AIFeatures)(nil),                       // 56: noted.v1.AIFeatures
-	(*GetAIFeaturesRequest)(nil),             // 57: noted.v1.GetAIFeaturesRequest
-	(*SetAIFeaturesRequest)(nil),             // 58: noted.v1.SetAIFeaturesRequest
-	(*AIAccess)(nil),                         // 59: noted.v1.AIAccess
-	(*GetAIAccessRequest)(nil),               // 60: noted.v1.GetAIAccessRequest
-	(*SetAIAccessRequest)(nil),               // 61: noted.v1.SetAIAccessRequest
-	(*PlanFromTextRequest)(nil),              // 62: noted.v1.PlanFromTextRequest
-	(*ExtractTasksRequest)(nil),              // 63: noted.v1.ExtractTasksRequest
-	(*Milestone)(nil),                        // 64: noted.v1.Milestone
-	(*DayTotal)(nil),                         // 65: noted.v1.DayTotal
-	(*GoalProgress)(nil),                     // 66: noted.v1.GoalProgress
-	(*Goal)(nil),                             // 67: noted.v1.Goal
-	(*CheckIn)(nil),                          // 68: noted.v1.CheckIn
-	(*CreateGoalRequest)(nil),                // 69: noted.v1.CreateGoalRequest
-	(*GetGoalRequest)(nil),                   // 70: noted.v1.GetGoalRequest
-	(*UpdateGoalRequest)(nil),                // 71: noted.v1.UpdateGoalRequest
-	(*DeleteGoalRequest)(nil),                // 72: noted.v1.DeleteGoalRequest
-	(*ListGoalsRequest)(nil),                 // 73: noted.v1.ListGoalsRequest
-	(*ListGoalsResponse)(nil),                // 74: noted.v1.ListGoalsResponse
-	(*RecordCheckInRequest)(nil),             // 75: noted.v1.RecordCheckInRequest
-	(*RecordCheckInResponse)(nil),            // 76: noted.v1.RecordCheckInResponse
-	(*DeleteCheckInRequest)(nil),             // 77: noted.v1.DeleteCheckInRequest
-	(*ListCheckInsRequest)(nil),              // 78: noted.v1.ListCheckInsRequest
-	(*ListCheckInsResponse)(nil),             // 79: noted.v1.ListCheckInsResponse
-	(*SetMilestoneDoneRequest)(nil),          // 80: noted.v1.SetMilestoneDoneRequest
-	(*Objective)(nil),                        // 81: noted.v1.Objective
-	(*ObjectiveProgress)(nil),                // 82: noted.v1.ObjectiveProgress
-	(*Measurement)(nil),                      // 83: noted.v1.Measurement
-	(*CreateObjectiveRequest)(nil),           // 84: noted.v1.CreateObjectiveRequest
-	(*GetObjectiveRequest)(nil),              // 85: noted.v1.GetObjectiveRequest
-	(*UpdateObjectiveRequest)(nil),           // 86: noted.v1.UpdateObjectiveRequest
-	(*DeleteObjectiveRequest)(nil),           // 87: noted.v1.DeleteObjectiveRequest
-	(*ListObjectivesRequest)(nil),            // 88: noted.v1.ListObjectivesRequest
-	(*ListObjectivesResponse)(nil),           // 89: noted.v1.ListObjectivesResponse
-	(*RecordMeasurementRequest)(nil),         // 90: noted.v1.RecordMeasurementRequest
-	(*DeleteMeasurementRequest)(nil),         // 91: noted.v1.DeleteMeasurementRequest
-	(*ListMeasurementsRequest)(nil),          // 92: noted.v1.ListMeasurementsRequest
-	(*ListMeasurementsResponse)(nil),         // 93: noted.v1.ListMeasurementsResponse
-	(*SetObjectiveMilestoneDoneRequest)(nil), // 94: noted.v1.SetObjectiveMilestoneDoneRequest
-	(*ProjectProgress)(nil),                  // 95: noted.v1.ProjectProgress
-	(*Project)(nil),                          // 96: noted.v1.Project
-	(*CreateProjectRequest)(nil),             // 97: noted.v1.CreateProjectRequest
-	(*GetProjectRequest)(nil),                // 98: noted.v1.GetProjectRequest
-	(*ProjectDetail)(nil),                    // 99: noted.v1.ProjectDetail
-	(*UpdateProjectRequest)(nil),             // 100: noted.v1.UpdateProjectRequest
-	(*DeleteProjectRequest)(nil),             // 101: noted.v1.DeleteProjectRequest
-	(*ListProjectsRequest)(nil),              // 102: noted.v1.ListProjectsRequest
-	(*ListProjectsResponse)(nil),             // 103: noted.v1.ListProjectsResponse
-	(*GetFocusRequest)(nil),                  // 104: noted.v1.GetFocusRequest
-	(*FocusItem)(nil),                        // 105: noted.v1.FocusItem
-	(*GetFocusResponse)(nil),                 // 106: noted.v1.GetFocusResponse
-	(*Preference)(nil),                       // 107: noted.v1.Preference
-	(*GetPreferenceRequest)(nil),             // 108: noted.v1.GetPreferenceRequest
-	(*SetPreferenceRequest)(nil),             // 109: noted.v1.SetPreferenceRequest
-	(*DeletePreferenceRequest)(nil),          // 110: noted.v1.DeletePreferenceRequest
-	(*ListPreferencesRequest)(nil),           // 111: noted.v1.ListPreferencesRequest
-	(*ListPreferencesResponse)(nil),          // 112: noted.v1.ListPreferencesResponse
-	(*ExportRequest)(nil),                    // 113: noted.v1.ExportRequest
-	(*ExportChunk)(nil),                      // 114: noted.v1.ExportChunk
-	(*Operation)(nil),                        // 115: noted.v1.Operation
-	(*ProposalInput)(nil),                    // 116: noted.v1.ProposalInput
-	(*Proposal)(nil),                         // 117: noted.v1.Proposal
-	(*Change)(nil),                           // 118: noted.v1.Change
-	(*ListProposalsRequest)(nil),             // 119: noted.v1.ListProposalsRequest
-	(*ListProposalsResponse)(nil),            // 120: noted.v1.ListProposalsResponse
-	(*OperationSelection)(nil),               // 121: noted.v1.OperationSelection
-	(*AcceptProposalRequest)(nil),            // 122: noted.v1.AcceptProposalRequest
-	(*AcceptProposalResponse)(nil),           // 123: noted.v1.AcceptProposalResponse
-	(*DismissProposalRequest)(nil),           // 124: noted.v1.DismissProposalRequest
-	(*ProposeScheduleRequest)(nil),           // 125: noted.v1.ProposeScheduleRequest
-	(*GetWeeklyReviewRequest)(nil),           // 126: noted.v1.GetWeeklyReviewRequest
-	(*WeeklyReview)(nil),                     // 127: noted.v1.WeeklyReview
-	(*BehaviorRow)(nil),                      // 128: noted.v1.BehaviorRow
-	(*UnlinkedTime)(nil),                     // 129: noted.v1.UnlinkedTime
-	(*BehaviorReview)(nil),                   // 130: noted.v1.BehaviorReview
-	(*ListChangesRequest)(nil),               // 131: noted.v1.ListChangesRequest
-	(*ListChangesResponse)(nil),              // 132: noted.v1.ListChangesResponse
-	(*UndoChangeRequest)(nil),                // 133: noted.v1.UndoChangeRequest
-	(*Holding)(nil),                          // 134: noted.v1.Holding
-	(*Position)(nil),                         // 135: noted.v1.Position
-	(*DcaStatus)(nil),                        // 136: noted.v1.DcaStatus
-	(*Trade)(nil),                            // 137: noted.v1.Trade
-	(*CreateHoldingRequest)(nil),             // 138: noted.v1.CreateHoldingRequest
-	(*GetHoldingRequest)(nil),                // 139: noted.v1.GetHoldingRequest
-	(*UpdateHoldingRequest)(nil),             // 140: noted.v1.UpdateHoldingRequest
-	(*DeleteHoldingRequest)(nil),             // 141: noted.v1.DeleteHoldingRequest
-	(*ListHoldingsRequest)(nil),              // 142: noted.v1.ListHoldingsRequest
-	(*ListHoldingsResponse)(nil),             // 143: noted.v1.ListHoldingsResponse
-	(*RecordTradeRequest)(nil),               // 144: noted.v1.RecordTradeRequest
-	(*DeleteTradeRequest)(nil),               // 145: noted.v1.DeleteTradeRequest
-	(*ListTradesRequest)(nil),                // 146: noted.v1.ListTradesRequest
-	(*ListTradesResponse)(nil),               // 147: noted.v1.ListTradesResponse
-	(*TimeEntry)(nil),                        // 148: noted.v1.TimeEntry
-	(*CreateTimeEntryRequest)(nil),           // 149: noted.v1.CreateTimeEntryRequest
-	(*GetTimeEntryRequest)(nil),              // 150: noted.v1.GetTimeEntryRequest
-	(*UpdateTimeEntryRequest)(nil),           // 151: noted.v1.UpdateTimeEntryRequest
-	(*DeleteTimeEntryRequest)(nil),           // 152: noted.v1.DeleteTimeEntryRequest
-	(*ListTimeEntriesRequest)(nil),           // 153: noted.v1.ListTimeEntriesRequest
-	(*ListTimeEntriesResponse)(nil),          // 154: noted.v1.ListTimeEntriesResponse
-	(*StartTimerRequest)(nil),                // 155: noted.v1.StartTimerRequest
-	(*StopTimerRequest)(nil),                 // 156: noted.v1.StopTimerRequest
-	(*GetRunningTimerRequest)(nil),           // 157: noted.v1.GetRunningTimerRequest
-	(*GetRunningTimerResponse)(nil),          // 158: noted.v1.GetRunningTimerResponse
-	(*SummarizeTimeRequest)(nil),             // 159: noted.v1.SummarizeTimeRequest
-	(*TimeSummaryRow)(nil),                   // 160: noted.v1.TimeSummaryRow
-	(*TimeSummary)(nil),                      // 161: noted.v1.TimeSummary
-	(*AlarmRecurrence)(nil),                  // 162: noted.v1.AlarmRecurrence
-	(*AlarmSchedule)(nil),                    // 163: noted.v1.AlarmSchedule
-	(*Alarm)(nil),                            // 164: noted.v1.Alarm
-	(*CreateAlarmRequest)(nil),               // 165: noted.v1.CreateAlarmRequest
-	(*GetAlarmRequest)(nil),                  // 166: noted.v1.GetAlarmRequest
-	(*UpdateAlarmRequest)(nil),               // 167: noted.v1.UpdateAlarmRequest
-	(*DeleteAlarmRequest)(nil),               // 168: noted.v1.DeleteAlarmRequest
-	(*ListAlarmsRequest)(nil),                // 169: noted.v1.ListAlarmsRequest
-	(*ListAlarmsResponse)(nil),               // 170: noted.v1.ListAlarmsResponse
-	(*GetAlarmsVersionRequest)(nil),          // 171: noted.v1.GetAlarmsVersionRequest
-	(*GetAlarmsVersionResponse)(nil),         // 172: noted.v1.GetAlarmsVersionResponse
-	(*ListFiresRequest)(nil),                 // 173: noted.v1.ListFiresRequest
-	(*Fire)(nil),                             // 174: noted.v1.Fire
-	(*ListFiresResponse)(nil),                // 175: noted.v1.ListFiresResponse
-	(*GetHolidaysRequest)(nil),               // 176: noted.v1.GetHolidaysRequest
-	(*HolidayDay)(nil),                       // 177: noted.v1.HolidayDay
-	(*GetHolidaysResponse)(nil),              // 178: noted.v1.GetHolidaysResponse
-	(*SignInWithAppleRequest)(nil),           // 179: noted.v1.SignInWithAppleRequest
-	(*SignInWithAppleResponse)(nil),          // 180: noted.v1.SignInWithAppleResponse
-	(*LinkAppleRequest)(nil),                 // 181: noted.v1.LinkAppleRequest
-	(*UnlinkAppleRequest)(nil),               // 182: noted.v1.UnlinkAppleRequest
-	(*GetAccountRequest)(nil),                // 183: noted.v1.GetAccountRequest
-	(*Account)(nil),                          // 184: noted.v1.Account
-	(*DeleteAccountRequest)(nil),             // 185: noted.v1.DeleteAccountRequest
-	(*VerifyPurchaseRequest)(nil),            // 186: noted.v1.VerifyPurchaseRequest
-	(*SignUpRequest)(nil),                    // 187: noted.v1.SignUpRequest
-	(*SignInRequest)(nil),                    // 188: noted.v1.SignInRequest
-	(*SignInResponse)(nil),                   // 189: noted.v1.SignInResponse
-	(*SetEmailPasswordRequest)(nil),          // 190: noted.v1.SetEmailPasswordRequest
-	(*TokenInfo)(nil),                        // 191: noted.v1.TokenInfo
-	(*CreateTokenRequest)(nil),               // 192: noted.v1.CreateTokenRequest
-	(*CreateTokenResponse)(nil),              // 193: noted.v1.CreateTokenResponse
-	(*ListTokensRequest)(nil),                // 194: noted.v1.ListTokensRequest
-	(*ListTokensResponse)(nil),               // 195: noted.v1.ListTokensResponse
-	(*RevokeTokenRequest)(nil),               // 196: noted.v1.RevokeTokenRequest
-	(*Pairing)(nil),                          // 197: noted.v1.Pairing
-	(*GetPairingRequest)(nil),                // 198: noted.v1.GetPairingRequest
-	(*ApprovePairingRequest)(nil),            // 199: noted.v1.ApprovePairingRequest
-	(*DenyPairingRequest)(nil),               // 200: noted.v1.DenyPairingRequest
-	(*Compass)(nil),                          // 201: noted.v1.Compass
-	(*GetCompassRequest)(nil),                // 202: noted.v1.GetCompassRequest
-	(*SetCompassRequest)(nil),                // 203: noted.v1.SetCompassRequest
-	(*ListCompassRevisionsRequest)(nil),      // 204: noted.v1.ListCompassRevisionsRequest
-	(*ListCompassRevisionsResponse)(nil),     // 205: noted.v1.ListCompassRevisionsResponse
-	(*Person)(nil),                           // 206: noted.v1.Person
-	(*UpsertPersonRequest)(nil),              // 207: noted.v1.UpsertPersonRequest
-	(*GetPersonRequest)(nil),                 // 208: noted.v1.GetPersonRequest
-	(*ListPeopleRequest)(nil),                // 209: noted.v1.ListPeopleRequest
-	(*ListPeopleResponse)(nil),               // 210: noted.v1.ListPeopleResponse
-	(*DeletePersonRequest)(nil),              // 211: noted.v1.DeletePersonRequest
-	(*ListPendingExtractionsRequest)(nil),    // 212: noted.v1.ListPendingExtractionsRequest
-	(*PendingExtraction)(nil),                // 213: noted.v1.PendingExtraction
-	(*ListPendingExtractionsResponse)(nil),   // 214: noted.v1.ListPendingExtractionsResponse
-	(*SubmitExtractionRequest)(nil),          // 215: noted.v1.SubmitExtractionRequest
-	(*SubmitExtractionResponse)(nil),         // 216: noted.v1.SubmitExtractionResponse
-	nil,                                      // 217: noted.v1.AcceptProposalRequest.InputsEntry
-	nil,                                      // 218: noted.v1.Person.FieldsEntry
-	nil,                                      // 219: noted.v1.UpsertPersonRequest.FieldsEntry
-	(*timestamppb.Timestamp)(nil),            // 220: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),            // 221: google.protobuf.FieldMask
-	(*structpb.Struct)(nil),                  // 222: google.protobuf.Struct
-	(*emptypb.Empty)(nil),                    // 223: google.protobuf.Empty
+	(*BatchDeleteResponse)(nil),              // 17: noted.v1.BatchDeleteResponse
+	(*BatchCreateNotesRequest)(nil),          // 18: noted.v1.BatchCreateNotesRequest
+	(*BatchCreateNotesResponse)(nil),         // 19: noted.v1.BatchCreateNotesResponse
+	(*BatchDeleteNotesRequest)(nil),          // 20: noted.v1.BatchDeleteNotesRequest
+	(*Event)(nil),                            // 21: noted.v1.Event
+	(*CreateEventRequest)(nil),               // 22: noted.v1.CreateEventRequest
+	(*GetEventRequest)(nil),                  // 23: noted.v1.GetEventRequest
+	(*UpdateEventRequest)(nil),               // 24: noted.v1.UpdateEventRequest
+	(*DeleteEventRequest)(nil),               // 25: noted.v1.DeleteEventRequest
+	(*ListEventsRequest)(nil),                // 26: noted.v1.ListEventsRequest
+	(*Occurrence)(nil),                       // 27: noted.v1.Occurrence
+	(*ListEventsResponse)(nil),               // 28: noted.v1.ListEventsResponse
+	(*Task)(nil),                             // 29: noted.v1.Task
+	(*TaskWork)(nil),                         // 30: noted.v1.TaskWork
+	(*CreateTaskRequest)(nil),                // 31: noted.v1.CreateTaskRequest
+	(*GetTaskRequest)(nil),                   // 32: noted.v1.GetTaskRequest
+	(*UpdateTaskRequest)(nil),                // 33: noted.v1.UpdateTaskRequest
+	(*DeleteTaskRequest)(nil),                // 34: noted.v1.DeleteTaskRequest
+	(*ListTasksRequest)(nil),                 // 35: noted.v1.ListTasksRequest
+	(*ListTasksResponse)(nil),                // 36: noted.v1.ListTasksResponse
+	(*LogTaskWorkRequest)(nil),               // 37: noted.v1.LogTaskWorkRequest
+	(*ListTaskWorkRequest)(nil),              // 38: noted.v1.ListTaskWorkRequest
+	(*ListTaskWorkResponse)(nil),             // 39: noted.v1.ListTaskWorkResponse
+	(*DeleteTaskWorkRequest)(nil),            // 40: noted.v1.DeleteTaskWorkRequest
+	(*Reminder)(nil),                         // 41: noted.v1.Reminder
+	(*WatchRemindersRequest)(nil),            // 42: noted.v1.WatchRemindersRequest
+	(*ListRemindersRequest)(nil),             // 43: noted.v1.ListRemindersRequest
+	(*ListRemindersResponse)(nil),            // 44: noted.v1.ListRemindersResponse
+	(*BatchCreateEventsRequest)(nil),         // 45: noted.v1.BatchCreateEventsRequest
+	(*BatchCreateEventsResponse)(nil),        // 46: noted.v1.BatchCreateEventsResponse
+	(*BatchDeleteEventsRequest)(nil),         // 47: noted.v1.BatchDeleteEventsRequest
+	(*BatchCreateTasksRequest)(nil),          // 48: noted.v1.BatchCreateTasksRequest
+	(*BatchCreateTasksResponse)(nil),         // 49: noted.v1.BatchCreateTasksResponse
+	(*BatchDeleteTasksRequest)(nil),          // 50: noted.v1.BatchDeleteTasksRequest
+	(*GetStatusRequest)(nil),                 // 51: noted.v1.GetStatusRequest
+	(*GetStatusResponse)(nil),                // 52: noted.v1.GetStatusResponse
+	(*AskRequest)(nil),                       // 53: noted.v1.AskRequest
+	(*AskResponse)(nil),                      // 54: noted.v1.AskResponse
+	(*Reference)(nil),                        // 55: noted.v1.Reference
+	(*SummarizeNoteRequest)(nil),             // 56: noted.v1.SummarizeNoteRequest
+	(*SummarizeNoteResponse)(nil),            // 57: noted.v1.SummarizeNoteResponse
+	(*SuggestTagsRequest)(nil),               // 58: noted.v1.SuggestTagsRequest
+	(*SuggestTagsResponse)(nil),              // 59: noted.v1.SuggestTagsResponse
+	(*DailyBriefingRequest)(nil),             // 60: noted.v1.DailyBriefingRequest
+	(*DailyBriefingResponse)(nil),            // 61: noted.v1.DailyBriefingResponse
+	(*ModelSettings)(nil),                    // 62: noted.v1.ModelSettings
+	(*GetModelSettingsRequest)(nil),          // 63: noted.v1.GetModelSettingsRequest
+	(*SetModelSettingsRequest)(nil),          // 64: noted.v1.SetModelSettingsRequest
+	(*ClearModelSettingsRequest)(nil),        // 65: noted.v1.ClearModelSettingsRequest
+	(*AIFeatures)(nil),                       // 66: noted.v1.AIFeatures
+	(*GetAIFeaturesRequest)(nil),             // 67: noted.v1.GetAIFeaturesRequest
+	(*SetAIFeaturesRequest)(nil),             // 68: noted.v1.SetAIFeaturesRequest
+	(*AIAccess)(nil),                         // 69: noted.v1.AIAccess
+	(*GetAIAccessRequest)(nil),               // 70: noted.v1.GetAIAccessRequest
+	(*SetAIAccessRequest)(nil),               // 71: noted.v1.SetAIAccessRequest
+	(*PlanFromTextRequest)(nil),              // 72: noted.v1.PlanFromTextRequest
+	(*ExtractTasksRequest)(nil),              // 73: noted.v1.ExtractTasksRequest
+	(*Milestone)(nil),                        // 74: noted.v1.Milestone
+	(*DayTotal)(nil),                         // 75: noted.v1.DayTotal
+	(*GoalProgress)(nil),                     // 76: noted.v1.GoalProgress
+	(*Goal)(nil),                             // 77: noted.v1.Goal
+	(*CheckIn)(nil),                          // 78: noted.v1.CheckIn
+	(*CreateGoalRequest)(nil),                // 79: noted.v1.CreateGoalRequest
+	(*GetGoalRequest)(nil),                   // 80: noted.v1.GetGoalRequest
+	(*UpdateGoalRequest)(nil),                // 81: noted.v1.UpdateGoalRequest
+	(*DeleteGoalRequest)(nil),                // 82: noted.v1.DeleteGoalRequest
+	(*ListGoalsRequest)(nil),                 // 83: noted.v1.ListGoalsRequest
+	(*ListGoalsResponse)(nil),                // 84: noted.v1.ListGoalsResponse
+	(*RecordCheckInRequest)(nil),             // 85: noted.v1.RecordCheckInRequest
+	(*RecordCheckInResponse)(nil),            // 86: noted.v1.RecordCheckInResponse
+	(*DeleteCheckInRequest)(nil),             // 87: noted.v1.DeleteCheckInRequest
+	(*ListCheckInsRequest)(nil),              // 88: noted.v1.ListCheckInsRequest
+	(*ListCheckInsResponse)(nil),             // 89: noted.v1.ListCheckInsResponse
+	(*SetMilestoneDoneRequest)(nil),          // 90: noted.v1.SetMilestoneDoneRequest
+	(*BatchDeleteGoalsRequest)(nil),          // 91: noted.v1.BatchDeleteGoalsRequest
+	(*Objective)(nil),                        // 92: noted.v1.Objective
+	(*ObjectiveProgress)(nil),                // 93: noted.v1.ObjectiveProgress
+	(*Measurement)(nil),                      // 94: noted.v1.Measurement
+	(*CreateObjectiveRequest)(nil),           // 95: noted.v1.CreateObjectiveRequest
+	(*GetObjectiveRequest)(nil),              // 96: noted.v1.GetObjectiveRequest
+	(*UpdateObjectiveRequest)(nil),           // 97: noted.v1.UpdateObjectiveRequest
+	(*DeleteObjectiveRequest)(nil),           // 98: noted.v1.DeleteObjectiveRequest
+	(*ListObjectivesRequest)(nil),            // 99: noted.v1.ListObjectivesRequest
+	(*ListObjectivesResponse)(nil),           // 100: noted.v1.ListObjectivesResponse
+	(*RecordMeasurementRequest)(nil),         // 101: noted.v1.RecordMeasurementRequest
+	(*DeleteMeasurementRequest)(nil),         // 102: noted.v1.DeleteMeasurementRequest
+	(*ListMeasurementsRequest)(nil),          // 103: noted.v1.ListMeasurementsRequest
+	(*ListMeasurementsResponse)(nil),         // 104: noted.v1.ListMeasurementsResponse
+	(*SetObjectiveMilestoneDoneRequest)(nil), // 105: noted.v1.SetObjectiveMilestoneDoneRequest
+	(*BatchDeleteObjectivesRequest)(nil),     // 106: noted.v1.BatchDeleteObjectivesRequest
+	(*BatchDeleteMeasurementsRequest)(nil),   // 107: noted.v1.BatchDeleteMeasurementsRequest
+	(*ProjectProgress)(nil),                  // 108: noted.v1.ProjectProgress
+	(*Project)(nil),                          // 109: noted.v1.Project
+	(*CreateProjectRequest)(nil),             // 110: noted.v1.CreateProjectRequest
+	(*GetProjectRequest)(nil),                // 111: noted.v1.GetProjectRequest
+	(*ProjectDetail)(nil),                    // 112: noted.v1.ProjectDetail
+	(*UpdateProjectRequest)(nil),             // 113: noted.v1.UpdateProjectRequest
+	(*DeleteProjectRequest)(nil),             // 114: noted.v1.DeleteProjectRequest
+	(*ListProjectsRequest)(nil),              // 115: noted.v1.ListProjectsRequest
+	(*ListProjectsResponse)(nil),             // 116: noted.v1.ListProjectsResponse
+	(*BatchDeleteProjectsRequest)(nil),       // 117: noted.v1.BatchDeleteProjectsRequest
+	(*GetFocusRequest)(nil),                  // 118: noted.v1.GetFocusRequest
+	(*FocusItem)(nil),                        // 119: noted.v1.FocusItem
+	(*GetFocusResponse)(nil),                 // 120: noted.v1.GetFocusResponse
+	(*Preference)(nil),                       // 121: noted.v1.Preference
+	(*GetPreferenceRequest)(nil),             // 122: noted.v1.GetPreferenceRequest
+	(*SetPreferenceRequest)(nil),             // 123: noted.v1.SetPreferenceRequest
+	(*DeletePreferenceRequest)(nil),          // 124: noted.v1.DeletePreferenceRequest
+	(*ListPreferencesRequest)(nil),           // 125: noted.v1.ListPreferencesRequest
+	(*ListPreferencesResponse)(nil),          // 126: noted.v1.ListPreferencesResponse
+	(*ExportRequest)(nil),                    // 127: noted.v1.ExportRequest
+	(*ExportChunk)(nil),                      // 128: noted.v1.ExportChunk
+	(*Operation)(nil),                        // 129: noted.v1.Operation
+	(*ProposalInput)(nil),                    // 130: noted.v1.ProposalInput
+	(*Proposal)(nil),                         // 131: noted.v1.Proposal
+	(*Change)(nil),                           // 132: noted.v1.Change
+	(*ListProposalsRequest)(nil),             // 133: noted.v1.ListProposalsRequest
+	(*ListProposalsResponse)(nil),            // 134: noted.v1.ListProposalsResponse
+	(*OperationSelection)(nil),               // 135: noted.v1.OperationSelection
+	(*AcceptProposalRequest)(nil),            // 136: noted.v1.AcceptProposalRequest
+	(*AcceptProposalResponse)(nil),           // 137: noted.v1.AcceptProposalResponse
+	(*DismissProposalRequest)(nil),           // 138: noted.v1.DismissProposalRequest
+	(*ProposeScheduleRequest)(nil),           // 139: noted.v1.ProposeScheduleRequest
+	(*GetWeeklyReviewRequest)(nil),           // 140: noted.v1.GetWeeklyReviewRequest
+	(*WeeklyReview)(nil),                     // 141: noted.v1.WeeklyReview
+	(*BehaviorRow)(nil),                      // 142: noted.v1.BehaviorRow
+	(*UnlinkedTime)(nil),                     // 143: noted.v1.UnlinkedTime
+	(*BehaviorReview)(nil),                   // 144: noted.v1.BehaviorReview
+	(*ListChangesRequest)(nil),               // 145: noted.v1.ListChangesRequest
+	(*ListChangesResponse)(nil),              // 146: noted.v1.ListChangesResponse
+	(*UndoChangeRequest)(nil),                // 147: noted.v1.UndoChangeRequest
+	(*Holding)(nil),                          // 148: noted.v1.Holding
+	(*Position)(nil),                         // 149: noted.v1.Position
+	(*DcaStatus)(nil),                        // 150: noted.v1.DcaStatus
+	(*Trade)(nil),                            // 151: noted.v1.Trade
+	(*CreateHoldingRequest)(nil),             // 152: noted.v1.CreateHoldingRequest
+	(*GetHoldingRequest)(nil),                // 153: noted.v1.GetHoldingRequest
+	(*UpdateHoldingRequest)(nil),             // 154: noted.v1.UpdateHoldingRequest
+	(*DeleteHoldingRequest)(nil),             // 155: noted.v1.DeleteHoldingRequest
+	(*ListHoldingsRequest)(nil),              // 156: noted.v1.ListHoldingsRequest
+	(*ListHoldingsResponse)(nil),             // 157: noted.v1.ListHoldingsResponse
+	(*RecordTradeRequest)(nil),               // 158: noted.v1.RecordTradeRequest
+	(*DeleteTradeRequest)(nil),               // 159: noted.v1.DeleteTradeRequest
+	(*ListTradesRequest)(nil),                // 160: noted.v1.ListTradesRequest
+	(*ListTradesResponse)(nil),               // 161: noted.v1.ListTradesResponse
+	(*TimeEntry)(nil),                        // 162: noted.v1.TimeEntry
+	(*CreateTimeEntryRequest)(nil),           // 163: noted.v1.CreateTimeEntryRequest
+	(*GetTimeEntryRequest)(nil),              // 164: noted.v1.GetTimeEntryRequest
+	(*UpdateTimeEntryRequest)(nil),           // 165: noted.v1.UpdateTimeEntryRequest
+	(*DeleteTimeEntryRequest)(nil),           // 166: noted.v1.DeleteTimeEntryRequest
+	(*ListTimeEntriesRequest)(nil),           // 167: noted.v1.ListTimeEntriesRequest
+	(*ListTimeEntriesResponse)(nil),          // 168: noted.v1.ListTimeEntriesResponse
+	(*StartTimerRequest)(nil),                // 169: noted.v1.StartTimerRequest
+	(*StopTimerRequest)(nil),                 // 170: noted.v1.StopTimerRequest
+	(*GetRunningTimerRequest)(nil),           // 171: noted.v1.GetRunningTimerRequest
+	(*GetRunningTimerResponse)(nil),          // 172: noted.v1.GetRunningTimerResponse
+	(*SummarizeTimeRequest)(nil),             // 173: noted.v1.SummarizeTimeRequest
+	(*TimeSummaryRow)(nil),                   // 174: noted.v1.TimeSummaryRow
+	(*TimeSummary)(nil),                      // 175: noted.v1.TimeSummary
+	(*BatchDeleteTimeEntriesRequest)(nil),    // 176: noted.v1.BatchDeleteTimeEntriesRequest
+	(*AlarmRecurrence)(nil),                  // 177: noted.v1.AlarmRecurrence
+	(*AlarmSchedule)(nil),                    // 178: noted.v1.AlarmSchedule
+	(*Alarm)(nil),                            // 179: noted.v1.Alarm
+	(*CreateAlarmRequest)(nil),               // 180: noted.v1.CreateAlarmRequest
+	(*GetAlarmRequest)(nil),                  // 181: noted.v1.GetAlarmRequest
+	(*UpdateAlarmRequest)(nil),               // 182: noted.v1.UpdateAlarmRequest
+	(*DeleteAlarmRequest)(nil),               // 183: noted.v1.DeleteAlarmRequest
+	(*ListAlarmsRequest)(nil),                // 184: noted.v1.ListAlarmsRequest
+	(*ListAlarmsResponse)(nil),               // 185: noted.v1.ListAlarmsResponse
+	(*GetAlarmsVersionRequest)(nil),          // 186: noted.v1.GetAlarmsVersionRequest
+	(*GetAlarmsVersionResponse)(nil),         // 187: noted.v1.GetAlarmsVersionResponse
+	(*BatchDeleteAlarmsRequest)(nil),         // 188: noted.v1.BatchDeleteAlarmsRequest
+	(*ListFiresRequest)(nil),                 // 189: noted.v1.ListFiresRequest
+	(*Fire)(nil),                             // 190: noted.v1.Fire
+	(*ListFiresResponse)(nil),                // 191: noted.v1.ListFiresResponse
+	(*GetHolidaysRequest)(nil),               // 192: noted.v1.GetHolidaysRequest
+	(*HolidayDay)(nil),                       // 193: noted.v1.HolidayDay
+	(*GetHolidaysResponse)(nil),              // 194: noted.v1.GetHolidaysResponse
+	(*SignInWithAppleRequest)(nil),           // 195: noted.v1.SignInWithAppleRequest
+	(*SignInWithAppleResponse)(nil),          // 196: noted.v1.SignInWithAppleResponse
+	(*LinkAppleRequest)(nil),                 // 197: noted.v1.LinkAppleRequest
+	(*UnlinkAppleRequest)(nil),               // 198: noted.v1.UnlinkAppleRequest
+	(*GetAccountRequest)(nil),                // 199: noted.v1.GetAccountRequest
+	(*Account)(nil),                          // 200: noted.v1.Account
+	(*DeleteAccountRequest)(nil),             // 201: noted.v1.DeleteAccountRequest
+	(*VerifyPurchaseRequest)(nil),            // 202: noted.v1.VerifyPurchaseRequest
+	(*SignUpRequest)(nil),                    // 203: noted.v1.SignUpRequest
+	(*SignInRequest)(nil),                    // 204: noted.v1.SignInRequest
+	(*SignInResponse)(nil),                   // 205: noted.v1.SignInResponse
+	(*SetEmailPasswordRequest)(nil),          // 206: noted.v1.SetEmailPasswordRequest
+	(*TokenInfo)(nil),                        // 207: noted.v1.TokenInfo
+	(*CreateTokenRequest)(nil),               // 208: noted.v1.CreateTokenRequest
+	(*CreateTokenResponse)(nil),              // 209: noted.v1.CreateTokenResponse
+	(*ListTokensRequest)(nil),                // 210: noted.v1.ListTokensRequest
+	(*ListTokensResponse)(nil),               // 211: noted.v1.ListTokensResponse
+	(*RevokeTokenRequest)(nil),               // 212: noted.v1.RevokeTokenRequest
+	(*Pairing)(nil),                          // 213: noted.v1.Pairing
+	(*GetPairingRequest)(nil),                // 214: noted.v1.GetPairingRequest
+	(*ApprovePairingRequest)(nil),            // 215: noted.v1.ApprovePairingRequest
+	(*DenyPairingRequest)(nil),               // 216: noted.v1.DenyPairingRequest
+	(*Compass)(nil),                          // 217: noted.v1.Compass
+	(*GetCompassRequest)(nil),                // 218: noted.v1.GetCompassRequest
+	(*SetCompassRequest)(nil),                // 219: noted.v1.SetCompassRequest
+	(*ListCompassRevisionsRequest)(nil),      // 220: noted.v1.ListCompassRevisionsRequest
+	(*ListCompassRevisionsResponse)(nil),     // 221: noted.v1.ListCompassRevisionsResponse
+	(*Person)(nil),                           // 222: noted.v1.Person
+	(*UpsertPersonRequest)(nil),              // 223: noted.v1.UpsertPersonRequest
+	(*GetPersonRequest)(nil),                 // 224: noted.v1.GetPersonRequest
+	(*ListPeopleRequest)(nil),                // 225: noted.v1.ListPeopleRequest
+	(*ListPeopleResponse)(nil),               // 226: noted.v1.ListPeopleResponse
+	(*DeletePersonRequest)(nil),              // 227: noted.v1.DeletePersonRequest
+	(*BatchDeletePeopleRequest)(nil),         // 228: noted.v1.BatchDeletePeopleRequest
+	(*ListPendingExtractionsRequest)(nil),    // 229: noted.v1.ListPendingExtractionsRequest
+	(*PendingExtraction)(nil),                // 230: noted.v1.PendingExtraction
+	(*ListPendingExtractionsResponse)(nil),   // 231: noted.v1.ListPendingExtractionsResponse
+	(*SubmitExtractionRequest)(nil),          // 232: noted.v1.SubmitExtractionRequest
+	(*SubmitExtractionResponse)(nil),         // 233: noted.v1.SubmitExtractionResponse
+	nil,                                      // 234: noted.v1.AcceptProposalRequest.InputsEntry
+	nil,                                      // 235: noted.v1.Person.FieldsEntry
+	nil,                                      // 236: noted.v1.UpsertPersonRequest.FieldsEntry
+	(*timestamppb.Timestamp)(nil),            // 237: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),            // 238: google.protobuf.FieldMask
+	(*structpb.Struct)(nil),                  // 239: google.protobuf.Struct
+	(*emptypb.Empty)(nil),                    // 240: google.protobuf.Empty
 }
 var file_noted_v1_noted_proto_depIdxs = []int32{
-	220, // 0: noted.v1.Note.create_time:type_name -> google.protobuf.Timestamp
-	220, // 1: noted.v1.Note.update_time:type_name -> google.protobuf.Timestamp
+	237, // 0: noted.v1.Note.create_time:type_name -> google.protobuf.Timestamp
+	237, // 1: noted.v1.Note.update_time:type_name -> google.protobuf.Timestamp
 	0,   // 2: noted.v1.Note.space:type_name -> noted.v1.Space
 	7,   // 3: noted.v1.CreateNoteRequest.note:type_name -> noted.v1.Note
 	7,   // 4: noted.v1.UpdateNoteRequest.note:type_name -> noted.v1.Note
-	221, // 5: noted.v1.UpdateNoteRequest.update_mask:type_name -> google.protobuf.FieldMask
+	238, // 5: noted.v1.UpdateNoteRequest.update_mask:type_name -> google.protobuf.FieldMask
 	0,   // 6: noted.v1.ListNotesRequest.space:type_name -> noted.v1.Space
 	7,   // 7: noted.v1.ListNotesResponse.notes:type_name -> noted.v1.Note
 	0,   // 8: noted.v1.SearchNotesRequest.space:type_name -> noted.v1.Space
 	7,   // 9: noted.v1.NoteHit.note:type_name -> noted.v1.Note
 	15,  // 10: noted.v1.SearchNotesResponse.hits:type_name -> noted.v1.NoteHit
-	220, // 11: noted.v1.Event.start_time:type_name -> google.protobuf.Timestamp
-	220, // 12: noted.v1.Event.end_time:type_name -> google.protobuf.Timestamp
-	220, // 13: noted.v1.Event.create_time:type_name -> google.protobuf.Timestamp
-	220, // 14: noted.v1.Event.update_time:type_name -> google.protobuf.Timestamp
-	0,   // 15: noted.v1.Event.space:type_name -> noted.v1.Space
-	163, // 16: noted.v1.Event.alarm_schedule:type_name -> noted.v1.AlarmSchedule
-	17,  // 17: noted.v1.CreateEventRequest.event:type_name -> noted.v1.Event
-	17,  // 18: noted.v1.UpdateEventRequest.event:type_name -> noted.v1.Event
-	221, // 19: noted.v1.UpdateEventRequest.update_mask:type_name -> google.protobuf.FieldMask
-	220, // 20: noted.v1.ListEventsRequest.from:type_name -> google.protobuf.Timestamp
-	220, // 21: noted.v1.ListEventsRequest.to:type_name -> google.protobuf.Timestamp
-	0,   // 22: noted.v1.ListEventsRequest.space:type_name -> noted.v1.Space
-	17,  // 23: noted.v1.Occurrence.event:type_name -> noted.v1.Event
-	220, // 24: noted.v1.Occurrence.start_time:type_name -> google.protobuf.Timestamp
-	220, // 25: noted.v1.Occurrence.end_time:type_name -> google.protobuf.Timestamp
-	23,  // 26: noted.v1.ListEventsResponse.occurrences:type_name -> noted.v1.Occurrence
-	25,  // 27: noted.v1.ListEventsResponse.unscheduled:type_name -> noted.v1.Task
-	220, // 28: noted.v1.Task.due_time:type_name -> google.protobuf.Timestamp
-	1,   // 29: noted.v1.Task.priority:type_name -> noted.v1.Priority
-	220, // 30: noted.v1.Task.complete_time:type_name -> google.protobuf.Timestamp
-	220, // 31: noted.v1.Task.remind_time:type_name -> google.protobuf.Timestamp
-	220, // 32: noted.v1.Task.create_time:type_name -> google.protobuf.Timestamp
-	220, // 33: noted.v1.Task.update_time:type_name -> google.protobuf.Timestamp
-	0,   // 34: noted.v1.Task.space:type_name -> noted.v1.Space
-	220, // 35: noted.v1.Task.last_worked_time:type_name -> google.protobuf.Timestamp
-	220, // 36: noted.v1.TaskWork.time:type_name -> google.protobuf.Timestamp
-	25,  // 37: noted.v1.CreateTaskRequest.task:type_name -> noted.v1.Task
-	25,  // 38: noted.v1.UpdateTaskRequest.task:type_name -> noted.v1.Task
-	221, // 39: noted.v1.UpdateTaskRequest.update_mask:type_name -> google.protobuf.FieldMask
-	5,   // 40: noted.v1.ListTasksRequest.filter:type_name -> noted.v1.ListTasksRequest.Filter
-	220, // 41: noted.v1.ListTasksRequest.due_before:type_name -> google.protobuf.Timestamp
-	0,   // 42: noted.v1.ListTasksRequest.space:type_name -> noted.v1.Space
-	25,  // 43: noted.v1.ListTasksResponse.tasks:type_name -> noted.v1.Task
-	220, // 44: noted.v1.LogTaskWorkRequest.time:type_name -> google.protobuf.Timestamp
-	26,  // 45: noted.v1.ListTaskWorkResponse.entries:type_name -> noted.v1.TaskWork
-	6,   // 46: noted.v1.Reminder.kind:type_name -> noted.v1.Reminder.Kind
-	220, // 47: noted.v1.Reminder.due_time:type_name -> google.protobuf.Timestamp
-	220, // 48: noted.v1.Reminder.fire_time:type_name -> google.protobuf.Timestamp
-	0,   // 49: noted.v1.Reminder.space:type_name -> noted.v1.Space
-	0,   // 50: noted.v1.WatchRemindersRequest.space:type_name -> noted.v1.Space
-	220, // 51: noted.v1.ListRemindersRequest.since:type_name -> google.protobuf.Timestamp
-	0,   // 52: noted.v1.ListRemindersRequest.space:type_name -> noted.v1.Space
-	37,  // 53: noted.v1.ListRemindersResponse.reminders:type_name -> noted.v1.Reminder
-	0,   // 54: noted.v1.AskRequest.space:type_name -> noted.v1.Space
-	117, // 55: noted.v1.AskResponse.proposal:type_name -> noted.v1.Proposal
-	118, // 56: noted.v1.AskResponse.change:type_name -> noted.v1.Change
-	45,  // 57: noted.v1.AskResponse.references:type_name -> noted.v1.Reference
-	220, // 58: noted.v1.Reference.time:type_name -> google.protobuf.Timestamp
-	220, // 59: noted.v1.DailyBriefingRequest.day:type_name -> google.protobuf.Timestamp
-	0,   // 60: noted.v1.DailyBriefingRequest.space:type_name -> noted.v1.Space
-	0,   // 61: noted.v1.PlanFromTextRequest.space:type_name -> noted.v1.Space
-	220, // 62: noted.v1.Milestone.done_time:type_name -> google.protobuf.Timestamp
-	220, // 63: noted.v1.Milestone.due_time:type_name -> google.protobuf.Timestamp
-	220, // 64: noted.v1.GoalProgress.period_start:type_name -> google.protobuf.Timestamp
-	220, // 65: noted.v1.GoalProgress.period_end:type_name -> google.protobuf.Timestamp
-	65,  // 66: noted.v1.GoalProgress.days:type_name -> noted.v1.DayTotal
-	65,  // 67: noted.v1.GoalProgress.recent:type_name -> noted.v1.DayTotal
-	2,   // 68: noted.v1.Goal.period:type_name -> noted.v1.GoalPeriod
-	64,  // 69: noted.v1.Goal.milestones:type_name -> noted.v1.Milestone
-	220, // 70: noted.v1.Goal.create_time:type_name -> google.protobuf.Timestamp
-	220, // 71: noted.v1.Goal.update_time:type_name -> google.protobuf.Timestamp
-	66,  // 72: noted.v1.Goal.progress:type_name -> noted.v1.GoalProgress
-	0,   // 73: noted.v1.Goal.space:type_name -> noted.v1.Space
-	220, // 74: noted.v1.CheckIn.time:type_name -> google.protobuf.Timestamp
-	67,  // 75: noted.v1.CreateGoalRequest.goal:type_name -> noted.v1.Goal
-	67,  // 76: noted.v1.UpdateGoalRequest.goal:type_name -> noted.v1.Goal
-	221, // 77: noted.v1.UpdateGoalRequest.update_mask:type_name -> google.protobuf.FieldMask
-	0,   // 78: noted.v1.ListGoalsRequest.space:type_name -> noted.v1.Space
-	67,  // 79: noted.v1.ListGoalsResponse.goals:type_name -> noted.v1.Goal
-	220, // 80: noted.v1.RecordCheckInRequest.time:type_name -> google.protobuf.Timestamp
-	68,  // 81: noted.v1.RecordCheckInResponse.check_in:type_name -> noted.v1.CheckIn
-	67,  // 82: noted.v1.RecordCheckInResponse.goal:type_name -> noted.v1.Goal
-	220, // 83: noted.v1.ListCheckInsRequest.from:type_name -> google.protobuf.Timestamp
-	220, // 84: noted.v1.ListCheckInsRequest.to:type_name -> google.protobuf.Timestamp
-	68,  // 85: noted.v1.ListCheckInsResponse.check_ins:type_name -> noted.v1.CheckIn
-	0,   // 86: noted.v1.Objective.space:type_name -> noted.v1.Space
-	220, // 87: noted.v1.Objective.start_time:type_name -> google.protobuf.Timestamp
-	220, // 88: noted.v1.Objective.due_time:type_name -> google.protobuf.Timestamp
-	220, // 89: noted.v1.Objective.create_time:type_name -> google.protobuf.Timestamp
-	220, // 90: noted.v1.Objective.update_time:type_name -> google.protobuf.Timestamp
-	82,  // 91: noted.v1.Objective.progress:type_name -> noted.v1.ObjectiveProgress
-	67,  // 92: noted.v1.Objective.goals:type_name -> noted.v1.Goal
-	64,  // 93: noted.v1.Objective.milestones:type_name -> noted.v1.Milestone
-	220, // 94: noted.v1.ObjectiveProgress.last_reading_time:type_name -> google.protobuf.Timestamp
-	64,  // 95: noted.v1.ObjectiveProgress.next_milestone:type_name -> noted.v1.Milestone
-	220, // 96: noted.v1.Measurement.time:type_name -> google.protobuf.Timestamp
-	81,  // 97: noted.v1.CreateObjectiveRequest.objective:type_name -> noted.v1.Objective
-	81,  // 98: noted.v1.UpdateObjectiveRequest.objective:type_name -> noted.v1.Objective
-	221, // 99: noted.v1.UpdateObjectiveRequest.update_mask:type_name -> google.protobuf.FieldMask
-	0,   // 100: noted.v1.ListObjectivesRequest.space:type_name -> noted.v1.Space
-	81,  // 101: noted.v1.ListObjectivesResponse.objectives:type_name -> noted.v1.Objective
-	220, // 102: noted.v1.RecordMeasurementRequest.time:type_name -> google.protobuf.Timestamp
-	220, // 103: noted.v1.ListMeasurementsRequest.from:type_name -> google.protobuf.Timestamp
-	220, // 104: noted.v1.ListMeasurementsRequest.to:type_name -> google.protobuf.Timestamp
-	83,  // 105: noted.v1.ListMeasurementsResponse.measurements:type_name -> noted.v1.Measurement
-	220, // 106: noted.v1.ProjectProgress.next_time:type_name -> google.protobuf.Timestamp
-	220, // 107: noted.v1.Project.start_time:type_name -> google.protobuf.Timestamp
-	220, // 108: noted.v1.Project.due_time:type_name -> google.protobuf.Timestamp
-	220, // 109: noted.v1.Project.create_time:type_name -> google.protobuf.Timestamp
-	220, // 110: noted.v1.Project.update_time:type_name -> google.protobuf.Timestamp
-	95,  // 111: noted.v1.Project.progress:type_name -> noted.v1.ProjectProgress
-	0,   // 112: noted.v1.Project.space:type_name -> noted.v1.Space
-	96,  // 113: noted.v1.CreateProjectRequest.project:type_name -> noted.v1.Project
-	96,  // 114: noted.v1.ProjectDetail.project:type_name -> noted.v1.Project
-	25,  // 115: noted.v1.ProjectDetail.tasks:type_name -> noted.v1.Task
-	17,  // 116: noted.v1.ProjectDetail.events:type_name -> noted.v1.Event
-	7,   // 117: noted.v1.ProjectDetail.notes:type_name -> noted.v1.Note
-	67,  // 118: noted.v1.ProjectDetail.goals:type_name -> noted.v1.Goal
-	81,  // 119: noted.v1.ProjectDetail.objectives:type_name -> noted.v1.Objective
-	148, // 120: noted.v1.ProjectDetail.time_entries:type_name -> noted.v1.TimeEntry
-	96,  // 121: noted.v1.UpdateProjectRequest.project:type_name -> noted.v1.Project
-	221, // 122: noted.v1.UpdateProjectRequest.update_mask:type_name -> google.protobuf.FieldMask
-	0,   // 123: noted.v1.ListProjectsRequest.space:type_name -> noted.v1.Space
-	96,  // 124: noted.v1.ListProjectsResponse.projects:type_name -> noted.v1.Project
-	3,   // 125: noted.v1.GetFocusRequest.horizon:type_name -> noted.v1.Horizon
-	0,   // 126: noted.v1.GetFocusRequest.space:type_name -> noted.v1.Space
-	23,  // 127: noted.v1.FocusItem.event:type_name -> noted.v1.Occurrence
-	25,  // 128: noted.v1.FocusItem.task:type_name -> noted.v1.Task
-	220, // 129: noted.v1.FocusItem.sort_time:type_name -> google.protobuf.Timestamp
-	3,   // 130: noted.v1.GetFocusResponse.horizon:type_name -> noted.v1.Horizon
-	220, // 131: noted.v1.GetFocusResponse.from:type_name -> google.protobuf.Timestamp
-	220, // 132: noted.v1.GetFocusResponse.to:type_name -> google.protobuf.Timestamp
-	105, // 133: noted.v1.GetFocusResponse.items:type_name -> noted.v1.FocusItem
-	67,  // 134: noted.v1.GetFocusResponse.goals:type_name -> noted.v1.Goal
-	96,  // 135: noted.v1.GetFocusResponse.pinned_projects:type_name -> noted.v1.Project
-	0,   // 136: noted.v1.GetFocusResponse.space:type_name -> noted.v1.Space
-	148, // 137: noted.v1.GetFocusResponse.running_timer:type_name -> noted.v1.TimeEntry
-	201, // 138: noted.v1.GetFocusResponse.compass:type_name -> noted.v1.Compass
-	220, // 139: noted.v1.Preference.update_time:type_name -> google.protobuf.Timestamp
-	107, // 140: noted.v1.ListPreferencesResponse.preferences:type_name -> noted.v1.Preference
-	222, // 141: noted.v1.Operation.args:type_name -> google.protobuf.Struct
-	0,   // 142: noted.v1.Proposal.space:type_name -> noted.v1.Space
-	115, // 143: noted.v1.Proposal.operations:type_name -> noted.v1.Operation
-	116, // 144: noted.v1.Proposal.inputs:type_name -> noted.v1.ProposalInput
-	220, // 145: noted.v1.Proposal.create_time:type_name -> google.protobuf.Timestamp
-	220, // 146: noted.v1.Proposal.decide_time:type_name -> google.protobuf.Timestamp
-	220, // 147: noted.v1.Change.create_time:type_name -> google.protobuf.Timestamp
-	220, // 148: noted.v1.Change.undo_time:type_name -> google.protobuf.Timestamp
-	0,   // 149: noted.v1.ListProposalsRequest.space:type_name -> noted.v1.Space
-	117, // 150: noted.v1.ListProposalsResponse.proposals:type_name -> noted.v1.Proposal
-	217, // 151: noted.v1.AcceptProposalRequest.inputs:type_name -> noted.v1.AcceptProposalRequest.InputsEntry
-	121, // 152: noted.v1.AcceptProposalRequest.selection:type_name -> noted.v1.OperationSelection
-	117, // 153: noted.v1.AcceptProposalResponse.proposal:type_name -> noted.v1.Proposal
-	118, // 154: noted.v1.AcceptProposalResponse.change:type_name -> noted.v1.Change
-	220, // 155: noted.v1.ProposeScheduleRequest.from:type_name -> google.protobuf.Timestamp
-	220, // 156: noted.v1.GetWeeklyReviewRequest.week_of:type_name -> google.protobuf.Timestamp
-	0,   // 157: noted.v1.GetWeeklyReviewRequest.space:type_name -> noted.v1.Space
-	201, // 158: noted.v1.WeeklyReview.compass:type_name -> noted.v1.Compass
-	130, // 159: noted.v1.WeeklyReview.behavior:type_name -> noted.v1.BehaviorReview
-	220, // 160: noted.v1.WeeklyReview.from:type_name -> google.protobuf.Timestamp
-	220, // 161: noted.v1.WeeklyReview.to:type_name -> google.protobuf.Timestamp
-	67,  // 162: noted.v1.WeeklyReview.goals:type_name -> noted.v1.Goal
-	25,  // 163: noted.v1.WeeklyReview.carried_tasks:type_name -> noted.v1.Task
-	117, // 164: noted.v1.WeeklyReview.next_week:type_name -> noted.v1.Proposal
-	160, // 165: noted.v1.WeeklyReview.top_activities:type_name -> noted.v1.TimeSummaryRow
-	128, // 166: noted.v1.BehaviorReview.rows:type_name -> noted.v1.BehaviorRow
-	129, // 167: noted.v1.BehaviorReview.unlinked:type_name -> noted.v1.UnlinkedTime
-	118, // 168: noted.v1.ListChangesResponse.changes:type_name -> noted.v1.Change
-	220, // 169: noted.v1.Holding.last_price_time:type_name -> google.protobuf.Timestamp
-	220, // 170: noted.v1.Holding.create_time:type_name -> google.protobuf.Timestamp
-	220, // 171: noted.v1.Holding.update_time:type_name -> google.protobuf.Timestamp
-	135, // 172: noted.v1.Holding.position:type_name -> noted.v1.Position
-	136, // 173: noted.v1.Position.dca:type_name -> noted.v1.DcaStatus
-	220, // 174: noted.v1.DcaStatus.next_time:type_name -> google.protobuf.Timestamp
-	220, // 175: noted.v1.Trade.time:type_name -> google.protobuf.Timestamp
-	134, // 176: noted.v1.CreateHoldingRequest.holding:type_name -> noted.v1.Holding
-	134, // 177: noted.v1.UpdateHoldingRequest.holding:type_name -> noted.v1.Holding
-	221, // 178: noted.v1.UpdateHoldingRequest.update_mask:type_name -> google.protobuf.FieldMask
-	134, // 179: noted.v1.ListHoldingsResponse.holdings:type_name -> noted.v1.Holding
-	137, // 180: noted.v1.RecordTradeRequest.trade:type_name -> noted.v1.Trade
-	137, // 181: noted.v1.ListTradesResponse.trades:type_name -> noted.v1.Trade
-	220, // 182: noted.v1.TimeEntry.start_time:type_name -> google.protobuf.Timestamp
-	220, // 183: noted.v1.TimeEntry.end_time:type_name -> google.protobuf.Timestamp
-	0,   // 184: noted.v1.TimeEntry.space:type_name -> noted.v1.Space
-	220, // 185: noted.v1.TimeEntry.create_time:type_name -> google.protobuf.Timestamp
-	220, // 186: noted.v1.TimeEntry.update_time:type_name -> google.protobuf.Timestamp
-	148, // 187: noted.v1.CreateTimeEntryRequest.entry:type_name -> noted.v1.TimeEntry
-	148, // 188: noted.v1.UpdateTimeEntryRequest.entry:type_name -> noted.v1.TimeEntry
-	221, // 189: noted.v1.UpdateTimeEntryRequest.update_mask:type_name -> google.protobuf.FieldMask
-	220, // 190: noted.v1.ListTimeEntriesRequest.from:type_name -> google.protobuf.Timestamp
-	220, // 191: noted.v1.ListTimeEntriesRequest.to:type_name -> google.protobuf.Timestamp
-	0,   // 192: noted.v1.ListTimeEntriesRequest.space:type_name -> noted.v1.Space
-	148, // 193: noted.v1.ListTimeEntriesResponse.entries:type_name -> noted.v1.TimeEntry
-	0,   // 194: noted.v1.StartTimerRequest.space:type_name -> noted.v1.Space
-	220, // 195: noted.v1.StartTimerRequest.start_time:type_name -> google.protobuf.Timestamp
-	220, // 196: noted.v1.StopTimerRequest.end_time:type_name -> google.protobuf.Timestamp
-	148, // 197: noted.v1.GetRunningTimerResponse.entry:type_name -> noted.v1.TimeEntry
-	220, // 198: noted.v1.SummarizeTimeRequest.from:type_name -> google.protobuf.Timestamp
-	220, // 199: noted.v1.SummarizeTimeRequest.to:type_name -> google.protobuf.Timestamp
-	4,   // 200: noted.v1.SummarizeTimeRequest.group_by:type_name -> noted.v1.TimeGroupBy
-	0,   // 201: noted.v1.SummarizeTimeRequest.space:type_name -> noted.v1.Space
-	220, // 202: noted.v1.TimeSummary.from:type_name -> google.protobuf.Timestamp
-	220, // 203: noted.v1.TimeSummary.to:type_name -> google.protobuf.Timestamp
-	4,   // 204: noted.v1.TimeSummary.group_by:type_name -> noted.v1.TimeGroupBy
-	160, // 205: noted.v1.TimeSummary.rows:type_name -> noted.v1.TimeSummaryRow
-	220, // 206: noted.v1.AlarmSchedule.at:type_name -> google.protobuf.Timestamp
-	162, // 207: noted.v1.AlarmSchedule.recurrence:type_name -> noted.v1.AlarmRecurrence
-	163, // 208: noted.v1.Alarm.schedule:type_name -> noted.v1.AlarmSchedule
-	0,   // 209: noted.v1.Alarm.space:type_name -> noted.v1.Space
-	220, // 210: noted.v1.Alarm.create_time:type_name -> google.protobuf.Timestamp
-	220, // 211: noted.v1.Alarm.update_time:type_name -> google.protobuf.Timestamp
-	220, // 212: noted.v1.Alarm.next_fires:type_name -> google.protobuf.Timestamp
-	164, // 213: noted.v1.CreateAlarmRequest.alarm:type_name -> noted.v1.Alarm
-	164, // 214: noted.v1.UpdateAlarmRequest.alarm:type_name -> noted.v1.Alarm
-	221, // 215: noted.v1.UpdateAlarmRequest.update_mask:type_name -> google.protobuf.FieldMask
-	0,   // 216: noted.v1.ListAlarmsRequest.space:type_name -> noted.v1.Space
-	164, // 217: noted.v1.ListAlarmsResponse.alarms:type_name -> noted.v1.Alarm
-	220, // 218: noted.v1.ListFiresRequest.from:type_name -> google.protobuf.Timestamp
-	220, // 219: noted.v1.ListFiresRequest.to:type_name -> google.protobuf.Timestamp
-	0,   // 220: noted.v1.ListFiresRequest.space:type_name -> noted.v1.Space
-	220, // 221: noted.v1.Fire.fire_time:type_name -> google.protobuf.Timestamp
-	220, // 222: noted.v1.Fire.at_time:type_name -> google.protobuf.Timestamp
-	0,   // 223: noted.v1.Fire.space:type_name -> noted.v1.Space
-	174, // 224: noted.v1.ListFiresResponse.fires:type_name -> noted.v1.Fire
-	220, // 225: noted.v1.ListFiresResponse.from:type_name -> google.protobuf.Timestamp
-	220, // 226: noted.v1.ListFiresResponse.to:type_name -> google.protobuf.Timestamp
-	177, // 227: noted.v1.GetHolidaysResponse.days:type_name -> noted.v1.HolidayDay
-	220, // 228: noted.v1.TokenInfo.create_time:type_name -> google.protobuf.Timestamp
-	220, // 229: noted.v1.TokenInfo.last_used_time:type_name -> google.protobuf.Timestamp
-	191, // 230: noted.v1.CreateTokenResponse.info:type_name -> noted.v1.TokenInfo
-	191, // 231: noted.v1.ListTokensResponse.tokens:type_name -> noted.v1.TokenInfo
-	220, // 232: noted.v1.Pairing.create_time:type_name -> google.protobuf.Timestamp
-	220, // 233: noted.v1.Pairing.expire_time:type_name -> google.protobuf.Timestamp
-	0,   // 234: noted.v1.Compass.space:type_name -> noted.v1.Space
-	220, // 235: noted.v1.Compass.update_time:type_name -> google.protobuf.Timestamp
-	0,   // 236: noted.v1.GetCompassRequest.space:type_name -> noted.v1.Space
-	201, // 237: noted.v1.SetCompassRequest.compass:type_name -> noted.v1.Compass
-	221, // 238: noted.v1.SetCompassRequest.update_mask:type_name -> google.protobuf.FieldMask
-	0,   // 239: noted.v1.ListCompassRevisionsRequest.space:type_name -> noted.v1.Space
-	201, // 240: noted.v1.ListCompassRevisionsResponse.revisions:type_name -> noted.v1.Compass
-	218, // 241: noted.v1.Person.fields:type_name -> noted.v1.Person.FieldsEntry
-	220, // 242: noted.v1.Person.create_time:type_name -> google.protobuf.Timestamp
-	220, // 243: noted.v1.Person.update_time:type_name -> google.protobuf.Timestamp
-	219, // 244: noted.v1.UpsertPersonRequest.fields:type_name -> noted.v1.UpsertPersonRequest.FieldsEntry
-	206, // 245: noted.v1.ListPeopleResponse.people:type_name -> noted.v1.Person
-	213, // 246: noted.v1.ListPendingExtractionsResponse.notes:type_name -> noted.v1.PendingExtraction
-	8,   // 247: noted.v1.NoteService.CreateNote:input_type -> noted.v1.CreateNoteRequest
-	9,   // 248: noted.v1.NoteService.GetNote:input_type -> noted.v1.GetNoteRequest
-	10,  // 249: noted.v1.NoteService.UpdateNote:input_type -> noted.v1.UpdateNoteRequest
-	11,  // 250: noted.v1.NoteService.DeleteNote:input_type -> noted.v1.DeleteNoteRequest
-	12,  // 251: noted.v1.NoteService.ListNotes:input_type -> noted.v1.ListNotesRequest
-	14,  // 252: noted.v1.NoteService.SearchNotes:input_type -> noted.v1.SearchNotesRequest
-	18,  // 253: noted.v1.CalendarService.CreateEvent:input_type -> noted.v1.CreateEventRequest
-	19,  // 254: noted.v1.CalendarService.GetEvent:input_type -> noted.v1.GetEventRequest
-	20,  // 255: noted.v1.CalendarService.UpdateEvent:input_type -> noted.v1.UpdateEventRequest
-	21,  // 256: noted.v1.CalendarService.DeleteEvent:input_type -> noted.v1.DeleteEventRequest
-	22,  // 257: noted.v1.CalendarService.ListEvents:input_type -> noted.v1.ListEventsRequest
-	27,  // 258: noted.v1.CalendarService.CreateTask:input_type -> noted.v1.CreateTaskRequest
-	28,  // 259: noted.v1.CalendarService.GetTask:input_type -> noted.v1.GetTaskRequest
-	29,  // 260: noted.v1.CalendarService.UpdateTask:input_type -> noted.v1.UpdateTaskRequest
-	30,  // 261: noted.v1.CalendarService.DeleteTask:input_type -> noted.v1.DeleteTaskRequest
-	31,  // 262: noted.v1.CalendarService.ListTasks:input_type -> noted.v1.ListTasksRequest
-	33,  // 263: noted.v1.CalendarService.LogTaskWork:input_type -> noted.v1.LogTaskWorkRequest
-	34,  // 264: noted.v1.CalendarService.ListTaskWork:input_type -> noted.v1.ListTaskWorkRequest
-	36,  // 265: noted.v1.CalendarService.DeleteTaskWork:input_type -> noted.v1.DeleteTaskWorkRequest
-	38,  // 266: noted.v1.CalendarService.WatchReminders:input_type -> noted.v1.WatchRemindersRequest
-	39,  // 267: noted.v1.CalendarService.ListReminders:input_type -> noted.v1.ListRemindersRequest
-	41,  // 268: noted.v1.AIService.GetStatus:input_type -> noted.v1.GetStatusRequest
-	43,  // 269: noted.v1.AIService.Ask:input_type -> noted.v1.AskRequest
-	46,  // 270: noted.v1.AIService.SummarizeNote:input_type -> noted.v1.SummarizeNoteRequest
-	48,  // 271: noted.v1.AIService.SuggestTags:input_type -> noted.v1.SuggestTagsRequest
-	50,  // 272: noted.v1.AIService.DailyBriefing:input_type -> noted.v1.DailyBriefingRequest
-	62,  // 273: noted.v1.AIService.PlanFromText:input_type -> noted.v1.PlanFromTextRequest
-	63,  // 274: noted.v1.AIService.ExtractTasks:input_type -> noted.v1.ExtractTasksRequest
-	60,  // 275: noted.v1.AIService.GetAIAccess:input_type -> noted.v1.GetAIAccessRequest
-	61,  // 276: noted.v1.AIService.SetAIAccess:input_type -> noted.v1.SetAIAccessRequest
-	57,  // 277: noted.v1.AIService.GetAIFeatures:input_type -> noted.v1.GetAIFeaturesRequest
-	58,  // 278: noted.v1.AIService.SetAIFeatures:input_type -> noted.v1.SetAIFeaturesRequest
-	53,  // 279: noted.v1.AIService.GetModelSettings:input_type -> noted.v1.GetModelSettingsRequest
-	54,  // 280: noted.v1.AIService.SetModelSettings:input_type -> noted.v1.SetModelSettingsRequest
-	55,  // 281: noted.v1.AIService.ClearModelSettings:input_type -> noted.v1.ClearModelSettingsRequest
-	69,  // 282: noted.v1.GoalService.CreateGoal:input_type -> noted.v1.CreateGoalRequest
-	70,  // 283: noted.v1.GoalService.GetGoal:input_type -> noted.v1.GetGoalRequest
-	71,  // 284: noted.v1.GoalService.UpdateGoal:input_type -> noted.v1.UpdateGoalRequest
-	72,  // 285: noted.v1.GoalService.DeleteGoal:input_type -> noted.v1.DeleteGoalRequest
-	73,  // 286: noted.v1.GoalService.ListGoals:input_type -> noted.v1.ListGoalsRequest
-	75,  // 287: noted.v1.GoalService.RecordCheckIn:input_type -> noted.v1.RecordCheckInRequest
-	77,  // 288: noted.v1.GoalService.DeleteCheckIn:input_type -> noted.v1.DeleteCheckInRequest
-	78,  // 289: noted.v1.GoalService.ListCheckIns:input_type -> noted.v1.ListCheckInsRequest
-	80,  // 290: noted.v1.GoalService.SetMilestoneDone:input_type -> noted.v1.SetMilestoneDoneRequest
-	84,  // 291: noted.v1.ObjectiveService.CreateObjective:input_type -> noted.v1.CreateObjectiveRequest
-	85,  // 292: noted.v1.ObjectiveService.GetObjective:input_type -> noted.v1.GetObjectiveRequest
-	86,  // 293: noted.v1.ObjectiveService.UpdateObjective:input_type -> noted.v1.UpdateObjectiveRequest
-	87,  // 294: noted.v1.ObjectiveService.DeleteObjective:input_type -> noted.v1.DeleteObjectiveRequest
-	88,  // 295: noted.v1.ObjectiveService.ListObjectives:input_type -> noted.v1.ListObjectivesRequest
-	90,  // 296: noted.v1.ObjectiveService.RecordMeasurement:input_type -> noted.v1.RecordMeasurementRequest
-	91,  // 297: noted.v1.ObjectiveService.DeleteMeasurement:input_type -> noted.v1.DeleteMeasurementRequest
-	92,  // 298: noted.v1.ObjectiveService.ListMeasurements:input_type -> noted.v1.ListMeasurementsRequest
-	94,  // 299: noted.v1.ObjectiveService.SetObjectiveMilestoneDone:input_type -> noted.v1.SetObjectiveMilestoneDoneRequest
-	97,  // 300: noted.v1.ProjectService.CreateProject:input_type -> noted.v1.CreateProjectRequest
-	98,  // 301: noted.v1.ProjectService.GetProject:input_type -> noted.v1.GetProjectRequest
-	100, // 302: noted.v1.ProjectService.UpdateProject:input_type -> noted.v1.UpdateProjectRequest
-	101, // 303: noted.v1.ProjectService.DeleteProject:input_type -> noted.v1.DeleteProjectRequest
-	102, // 304: noted.v1.ProjectService.ListProjects:input_type -> noted.v1.ListProjectsRequest
-	104, // 305: noted.v1.FocusService.GetFocus:input_type -> noted.v1.GetFocusRequest
-	108, // 306: noted.v1.PreferenceService.GetPreference:input_type -> noted.v1.GetPreferenceRequest
-	109, // 307: noted.v1.PreferenceService.SetPreference:input_type -> noted.v1.SetPreferenceRequest
-	110, // 308: noted.v1.PreferenceService.DeletePreference:input_type -> noted.v1.DeletePreferenceRequest
-	111, // 309: noted.v1.PreferenceService.ListPreferences:input_type -> noted.v1.ListPreferencesRequest
-	113, // 310: noted.v1.ExportService.Export:input_type -> noted.v1.ExportRequest
-	119, // 311: noted.v1.SuggestionService.ListProposals:input_type -> noted.v1.ListProposalsRequest
-	122, // 312: noted.v1.SuggestionService.AcceptProposal:input_type -> noted.v1.AcceptProposalRequest
-	124, // 313: noted.v1.SuggestionService.DismissProposal:input_type -> noted.v1.DismissProposalRequest
-	125, // 314: noted.v1.SuggestionService.ProposeSchedule:input_type -> noted.v1.ProposeScheduleRequest
-	126, // 315: noted.v1.SuggestionService.GetWeeklyReview:input_type -> noted.v1.GetWeeklyReviewRequest
-	131, // 316: noted.v1.SuggestionService.ListChanges:input_type -> noted.v1.ListChangesRequest
-	133, // 317: noted.v1.SuggestionService.UndoChange:input_type -> noted.v1.UndoChangeRequest
-	138, // 318: noted.v1.HoldingService.CreateHolding:input_type -> noted.v1.CreateHoldingRequest
-	139, // 319: noted.v1.HoldingService.GetHolding:input_type -> noted.v1.GetHoldingRequest
-	140, // 320: noted.v1.HoldingService.UpdateHolding:input_type -> noted.v1.UpdateHoldingRequest
-	141, // 321: noted.v1.HoldingService.DeleteHolding:input_type -> noted.v1.DeleteHoldingRequest
-	142, // 322: noted.v1.HoldingService.ListHoldings:input_type -> noted.v1.ListHoldingsRequest
-	144, // 323: noted.v1.HoldingService.RecordTrade:input_type -> noted.v1.RecordTradeRequest
-	145, // 324: noted.v1.HoldingService.DeleteTrade:input_type -> noted.v1.DeleteTradeRequest
-	146, // 325: noted.v1.HoldingService.ListTrades:input_type -> noted.v1.ListTradesRequest
-	149, // 326: noted.v1.TimeService.CreateTimeEntry:input_type -> noted.v1.CreateTimeEntryRequest
-	150, // 327: noted.v1.TimeService.GetTimeEntry:input_type -> noted.v1.GetTimeEntryRequest
-	151, // 328: noted.v1.TimeService.UpdateTimeEntry:input_type -> noted.v1.UpdateTimeEntryRequest
-	152, // 329: noted.v1.TimeService.DeleteTimeEntry:input_type -> noted.v1.DeleteTimeEntryRequest
-	153, // 330: noted.v1.TimeService.ListTimeEntries:input_type -> noted.v1.ListTimeEntriesRequest
-	155, // 331: noted.v1.TimeService.StartTimer:input_type -> noted.v1.StartTimerRequest
-	156, // 332: noted.v1.TimeService.StopTimer:input_type -> noted.v1.StopTimerRequest
-	157, // 333: noted.v1.TimeService.GetRunningTimer:input_type -> noted.v1.GetRunningTimerRequest
-	159, // 334: noted.v1.TimeService.SummarizeTime:input_type -> noted.v1.SummarizeTimeRequest
-	165, // 335: noted.v1.AlarmService.CreateAlarm:input_type -> noted.v1.CreateAlarmRequest
-	166, // 336: noted.v1.AlarmService.GetAlarm:input_type -> noted.v1.GetAlarmRequest
-	167, // 337: noted.v1.AlarmService.UpdateAlarm:input_type -> noted.v1.UpdateAlarmRequest
-	168, // 338: noted.v1.AlarmService.DeleteAlarm:input_type -> noted.v1.DeleteAlarmRequest
-	169, // 339: noted.v1.AlarmService.ListAlarms:input_type -> noted.v1.ListAlarmsRequest
-	171, // 340: noted.v1.AlarmService.GetAlarmsVersion:input_type -> noted.v1.GetAlarmsVersionRequest
-	173, // 341: noted.v1.AlarmService.ListFires:input_type -> noted.v1.ListFiresRequest
-	176, // 342: noted.v1.HolidayService.GetHolidays:input_type -> noted.v1.GetHolidaysRequest
-	179, // 343: noted.v1.AccountService.SignInWithApple:input_type -> noted.v1.SignInWithAppleRequest
-	181, // 344: noted.v1.AccountService.LinkApple:input_type -> noted.v1.LinkAppleRequest
-	182, // 345: noted.v1.AccountService.UnlinkApple:input_type -> noted.v1.UnlinkAppleRequest
-	183, // 346: noted.v1.AccountService.GetAccount:input_type -> noted.v1.GetAccountRequest
-	187, // 347: noted.v1.AccountService.SignUp:input_type -> noted.v1.SignUpRequest
-	188, // 348: noted.v1.AccountService.SignIn:input_type -> noted.v1.SignInRequest
-	190, // 349: noted.v1.AccountService.SetEmailPassword:input_type -> noted.v1.SetEmailPasswordRequest
-	192, // 350: noted.v1.AccountService.CreateToken:input_type -> noted.v1.CreateTokenRequest
-	194, // 351: noted.v1.AccountService.ListTokens:input_type -> noted.v1.ListTokensRequest
-	196, // 352: noted.v1.AccountService.RevokeToken:input_type -> noted.v1.RevokeTokenRequest
-	185, // 353: noted.v1.AccountService.DeleteAccount:input_type -> noted.v1.DeleteAccountRequest
-	186, // 354: noted.v1.AccountService.VerifyPurchase:input_type -> noted.v1.VerifyPurchaseRequest
-	198, // 355: noted.v1.AccountService.GetPairing:input_type -> noted.v1.GetPairingRequest
-	199, // 356: noted.v1.AccountService.ApprovePairing:input_type -> noted.v1.ApprovePairingRequest
-	200, // 357: noted.v1.AccountService.DenyPairing:input_type -> noted.v1.DenyPairingRequest
-	202, // 358: noted.v1.CompassService.GetCompass:input_type -> noted.v1.GetCompassRequest
-	203, // 359: noted.v1.CompassService.SetCompass:input_type -> noted.v1.SetCompassRequest
-	204, // 360: noted.v1.CompassService.ListCompassRevisions:input_type -> noted.v1.ListCompassRevisionsRequest
-	207, // 361: noted.v1.PeopleService.UpsertPerson:input_type -> noted.v1.UpsertPersonRequest
-	208, // 362: noted.v1.PeopleService.GetPerson:input_type -> noted.v1.GetPersonRequest
-	209, // 363: noted.v1.PeopleService.ListPeople:input_type -> noted.v1.ListPeopleRequest
-	211, // 364: noted.v1.PeopleService.DeletePerson:input_type -> noted.v1.DeletePersonRequest
-	212, // 365: noted.v1.ExtractionService.ListPendingExtractions:input_type -> noted.v1.ListPendingExtractionsRequest
-	215, // 366: noted.v1.ExtractionService.SubmitExtraction:input_type -> noted.v1.SubmitExtractionRequest
-	7,   // 367: noted.v1.NoteService.CreateNote:output_type -> noted.v1.Note
-	7,   // 368: noted.v1.NoteService.GetNote:output_type -> noted.v1.Note
-	7,   // 369: noted.v1.NoteService.UpdateNote:output_type -> noted.v1.Note
-	223, // 370: noted.v1.NoteService.DeleteNote:output_type -> google.protobuf.Empty
-	13,  // 371: noted.v1.NoteService.ListNotes:output_type -> noted.v1.ListNotesResponse
-	16,  // 372: noted.v1.NoteService.SearchNotes:output_type -> noted.v1.SearchNotesResponse
-	17,  // 373: noted.v1.CalendarService.CreateEvent:output_type -> noted.v1.Event
-	17,  // 374: noted.v1.CalendarService.GetEvent:output_type -> noted.v1.Event
-	17,  // 375: noted.v1.CalendarService.UpdateEvent:output_type -> noted.v1.Event
-	223, // 376: noted.v1.CalendarService.DeleteEvent:output_type -> google.protobuf.Empty
-	24,  // 377: noted.v1.CalendarService.ListEvents:output_type -> noted.v1.ListEventsResponse
-	25,  // 378: noted.v1.CalendarService.CreateTask:output_type -> noted.v1.Task
-	25,  // 379: noted.v1.CalendarService.GetTask:output_type -> noted.v1.Task
-	25,  // 380: noted.v1.CalendarService.UpdateTask:output_type -> noted.v1.Task
-	223, // 381: noted.v1.CalendarService.DeleteTask:output_type -> google.protobuf.Empty
-	32,  // 382: noted.v1.CalendarService.ListTasks:output_type -> noted.v1.ListTasksResponse
-	25,  // 383: noted.v1.CalendarService.LogTaskWork:output_type -> noted.v1.Task
-	35,  // 384: noted.v1.CalendarService.ListTaskWork:output_type -> noted.v1.ListTaskWorkResponse
-	25,  // 385: noted.v1.CalendarService.DeleteTaskWork:output_type -> noted.v1.Task
-	37,  // 386: noted.v1.CalendarService.WatchReminders:output_type -> noted.v1.Reminder
-	40,  // 387: noted.v1.CalendarService.ListReminders:output_type -> noted.v1.ListRemindersResponse
-	42,  // 388: noted.v1.AIService.GetStatus:output_type -> noted.v1.GetStatusResponse
-	44,  // 389: noted.v1.AIService.Ask:output_type -> noted.v1.AskResponse
-	47,  // 390: noted.v1.AIService.SummarizeNote:output_type -> noted.v1.SummarizeNoteResponse
-	49,  // 391: noted.v1.AIService.SuggestTags:output_type -> noted.v1.SuggestTagsResponse
-	51,  // 392: noted.v1.AIService.DailyBriefing:output_type -> noted.v1.DailyBriefingResponse
-	117, // 393: noted.v1.AIService.PlanFromText:output_type -> noted.v1.Proposal
-	117, // 394: noted.v1.AIService.ExtractTasks:output_type -> noted.v1.Proposal
-	59,  // 395: noted.v1.AIService.GetAIAccess:output_type -> noted.v1.AIAccess
-	59,  // 396: noted.v1.AIService.SetAIAccess:output_type -> noted.v1.AIAccess
-	56,  // 397: noted.v1.AIService.GetAIFeatures:output_type -> noted.v1.AIFeatures
-	56,  // 398: noted.v1.AIService.SetAIFeatures:output_type -> noted.v1.AIFeatures
-	52,  // 399: noted.v1.AIService.GetModelSettings:output_type -> noted.v1.ModelSettings
-	52,  // 400: noted.v1.AIService.SetModelSettings:output_type -> noted.v1.ModelSettings
-	52,  // 401: noted.v1.AIService.ClearModelSettings:output_type -> noted.v1.ModelSettings
-	67,  // 402: noted.v1.GoalService.CreateGoal:output_type -> noted.v1.Goal
-	67,  // 403: noted.v1.GoalService.GetGoal:output_type -> noted.v1.Goal
-	67,  // 404: noted.v1.GoalService.UpdateGoal:output_type -> noted.v1.Goal
-	223, // 405: noted.v1.GoalService.DeleteGoal:output_type -> google.protobuf.Empty
-	74,  // 406: noted.v1.GoalService.ListGoals:output_type -> noted.v1.ListGoalsResponse
-	76,  // 407: noted.v1.GoalService.RecordCheckIn:output_type -> noted.v1.RecordCheckInResponse
-	67,  // 408: noted.v1.GoalService.DeleteCheckIn:output_type -> noted.v1.Goal
-	79,  // 409: noted.v1.GoalService.ListCheckIns:output_type -> noted.v1.ListCheckInsResponse
-	67,  // 410: noted.v1.GoalService.SetMilestoneDone:output_type -> noted.v1.Goal
-	81,  // 411: noted.v1.ObjectiveService.CreateObjective:output_type -> noted.v1.Objective
-	81,  // 412: noted.v1.ObjectiveService.GetObjective:output_type -> noted.v1.Objective
-	81,  // 413: noted.v1.ObjectiveService.UpdateObjective:output_type -> noted.v1.Objective
-	223, // 414: noted.v1.ObjectiveService.DeleteObjective:output_type -> google.protobuf.Empty
-	89,  // 415: noted.v1.ObjectiveService.ListObjectives:output_type -> noted.v1.ListObjectivesResponse
-	81,  // 416: noted.v1.ObjectiveService.RecordMeasurement:output_type -> noted.v1.Objective
-	223, // 417: noted.v1.ObjectiveService.DeleteMeasurement:output_type -> google.protobuf.Empty
-	93,  // 418: noted.v1.ObjectiveService.ListMeasurements:output_type -> noted.v1.ListMeasurementsResponse
-	81,  // 419: noted.v1.ObjectiveService.SetObjectiveMilestoneDone:output_type -> noted.v1.Objective
-	96,  // 420: noted.v1.ProjectService.CreateProject:output_type -> noted.v1.Project
-	99,  // 421: noted.v1.ProjectService.GetProject:output_type -> noted.v1.ProjectDetail
-	96,  // 422: noted.v1.ProjectService.UpdateProject:output_type -> noted.v1.Project
-	223, // 423: noted.v1.ProjectService.DeleteProject:output_type -> google.protobuf.Empty
-	103, // 424: noted.v1.ProjectService.ListProjects:output_type -> noted.v1.ListProjectsResponse
-	106, // 425: noted.v1.FocusService.GetFocus:output_type -> noted.v1.GetFocusResponse
-	107, // 426: noted.v1.PreferenceService.GetPreference:output_type -> noted.v1.Preference
-	107, // 427: noted.v1.PreferenceService.SetPreference:output_type -> noted.v1.Preference
-	223, // 428: noted.v1.PreferenceService.DeletePreference:output_type -> google.protobuf.Empty
-	112, // 429: noted.v1.PreferenceService.ListPreferences:output_type -> noted.v1.ListPreferencesResponse
-	114, // 430: noted.v1.ExportService.Export:output_type -> noted.v1.ExportChunk
-	120, // 431: noted.v1.SuggestionService.ListProposals:output_type -> noted.v1.ListProposalsResponse
-	123, // 432: noted.v1.SuggestionService.AcceptProposal:output_type -> noted.v1.AcceptProposalResponse
-	117, // 433: noted.v1.SuggestionService.DismissProposal:output_type -> noted.v1.Proposal
-	117, // 434: noted.v1.SuggestionService.ProposeSchedule:output_type -> noted.v1.Proposal
-	127, // 435: noted.v1.SuggestionService.GetWeeklyReview:output_type -> noted.v1.WeeklyReview
-	132, // 436: noted.v1.SuggestionService.ListChanges:output_type -> noted.v1.ListChangesResponse
-	118, // 437: noted.v1.SuggestionService.UndoChange:output_type -> noted.v1.Change
-	134, // 438: noted.v1.HoldingService.CreateHolding:output_type -> noted.v1.Holding
-	134, // 439: noted.v1.HoldingService.GetHolding:output_type -> noted.v1.Holding
-	134, // 440: noted.v1.HoldingService.UpdateHolding:output_type -> noted.v1.Holding
-	223, // 441: noted.v1.HoldingService.DeleteHolding:output_type -> google.protobuf.Empty
-	143, // 442: noted.v1.HoldingService.ListHoldings:output_type -> noted.v1.ListHoldingsResponse
-	134, // 443: noted.v1.HoldingService.RecordTrade:output_type -> noted.v1.Holding
-	223, // 444: noted.v1.HoldingService.DeleteTrade:output_type -> google.protobuf.Empty
-	147, // 445: noted.v1.HoldingService.ListTrades:output_type -> noted.v1.ListTradesResponse
-	148, // 446: noted.v1.TimeService.CreateTimeEntry:output_type -> noted.v1.TimeEntry
-	148, // 447: noted.v1.TimeService.GetTimeEntry:output_type -> noted.v1.TimeEntry
-	148, // 448: noted.v1.TimeService.UpdateTimeEntry:output_type -> noted.v1.TimeEntry
-	223, // 449: noted.v1.TimeService.DeleteTimeEntry:output_type -> google.protobuf.Empty
-	154, // 450: noted.v1.TimeService.ListTimeEntries:output_type -> noted.v1.ListTimeEntriesResponse
-	148, // 451: noted.v1.TimeService.StartTimer:output_type -> noted.v1.TimeEntry
-	148, // 452: noted.v1.TimeService.StopTimer:output_type -> noted.v1.TimeEntry
-	158, // 453: noted.v1.TimeService.GetRunningTimer:output_type -> noted.v1.GetRunningTimerResponse
-	161, // 454: noted.v1.TimeService.SummarizeTime:output_type -> noted.v1.TimeSummary
-	164, // 455: noted.v1.AlarmService.CreateAlarm:output_type -> noted.v1.Alarm
-	164, // 456: noted.v1.AlarmService.GetAlarm:output_type -> noted.v1.Alarm
-	164, // 457: noted.v1.AlarmService.UpdateAlarm:output_type -> noted.v1.Alarm
-	223, // 458: noted.v1.AlarmService.DeleteAlarm:output_type -> google.protobuf.Empty
-	170, // 459: noted.v1.AlarmService.ListAlarms:output_type -> noted.v1.ListAlarmsResponse
-	172, // 460: noted.v1.AlarmService.GetAlarmsVersion:output_type -> noted.v1.GetAlarmsVersionResponse
-	175, // 461: noted.v1.AlarmService.ListFires:output_type -> noted.v1.ListFiresResponse
-	178, // 462: noted.v1.HolidayService.GetHolidays:output_type -> noted.v1.GetHolidaysResponse
-	180, // 463: noted.v1.AccountService.SignInWithApple:output_type -> noted.v1.SignInWithAppleResponse
-	184, // 464: noted.v1.AccountService.LinkApple:output_type -> noted.v1.Account
-	184, // 465: noted.v1.AccountService.UnlinkApple:output_type -> noted.v1.Account
-	184, // 466: noted.v1.AccountService.GetAccount:output_type -> noted.v1.Account
-	189, // 467: noted.v1.AccountService.SignUp:output_type -> noted.v1.SignInResponse
-	189, // 468: noted.v1.AccountService.SignIn:output_type -> noted.v1.SignInResponse
-	184, // 469: noted.v1.AccountService.SetEmailPassword:output_type -> noted.v1.Account
-	193, // 470: noted.v1.AccountService.CreateToken:output_type -> noted.v1.CreateTokenResponse
-	195, // 471: noted.v1.AccountService.ListTokens:output_type -> noted.v1.ListTokensResponse
-	223, // 472: noted.v1.AccountService.RevokeToken:output_type -> google.protobuf.Empty
-	223, // 473: noted.v1.AccountService.DeleteAccount:output_type -> google.protobuf.Empty
-	184, // 474: noted.v1.AccountService.VerifyPurchase:output_type -> noted.v1.Account
-	197, // 475: noted.v1.AccountService.GetPairing:output_type -> noted.v1.Pairing
-	197, // 476: noted.v1.AccountService.ApprovePairing:output_type -> noted.v1.Pairing
-	223, // 477: noted.v1.AccountService.DenyPairing:output_type -> google.protobuf.Empty
-	201, // 478: noted.v1.CompassService.GetCompass:output_type -> noted.v1.Compass
-	201, // 479: noted.v1.CompassService.SetCompass:output_type -> noted.v1.Compass
-	205, // 480: noted.v1.CompassService.ListCompassRevisions:output_type -> noted.v1.ListCompassRevisionsResponse
-	206, // 481: noted.v1.PeopleService.UpsertPerson:output_type -> noted.v1.Person
-	206, // 482: noted.v1.PeopleService.GetPerson:output_type -> noted.v1.Person
-	210, // 483: noted.v1.PeopleService.ListPeople:output_type -> noted.v1.ListPeopleResponse
-	223, // 484: noted.v1.PeopleService.DeletePerson:output_type -> google.protobuf.Empty
-	214, // 485: noted.v1.ExtractionService.ListPendingExtractions:output_type -> noted.v1.ListPendingExtractionsResponse
-	216, // 486: noted.v1.ExtractionService.SubmitExtraction:output_type -> noted.v1.SubmitExtractionResponse
-	367, // [367:487] is the sub-list for method output_type
-	247, // [247:367] is the sub-list for method input_type
-	247, // [247:247] is the sub-list for extension type_name
-	247, // [247:247] is the sub-list for extension extendee
-	0,   // [0:247] is the sub-list for field type_name
+	7,   // 11: noted.v1.BatchCreateNotesRequest.notes:type_name -> noted.v1.Note
+	7,   // 12: noted.v1.BatchCreateNotesResponse.notes:type_name -> noted.v1.Note
+	237, // 13: noted.v1.Event.start_time:type_name -> google.protobuf.Timestamp
+	237, // 14: noted.v1.Event.end_time:type_name -> google.protobuf.Timestamp
+	237, // 15: noted.v1.Event.create_time:type_name -> google.protobuf.Timestamp
+	237, // 16: noted.v1.Event.update_time:type_name -> google.protobuf.Timestamp
+	0,   // 17: noted.v1.Event.space:type_name -> noted.v1.Space
+	178, // 18: noted.v1.Event.alarm_schedule:type_name -> noted.v1.AlarmSchedule
+	21,  // 19: noted.v1.CreateEventRequest.event:type_name -> noted.v1.Event
+	21,  // 20: noted.v1.UpdateEventRequest.event:type_name -> noted.v1.Event
+	238, // 21: noted.v1.UpdateEventRequest.update_mask:type_name -> google.protobuf.FieldMask
+	237, // 22: noted.v1.ListEventsRequest.from:type_name -> google.protobuf.Timestamp
+	237, // 23: noted.v1.ListEventsRequest.to:type_name -> google.protobuf.Timestamp
+	0,   // 24: noted.v1.ListEventsRequest.space:type_name -> noted.v1.Space
+	21,  // 25: noted.v1.Occurrence.event:type_name -> noted.v1.Event
+	237, // 26: noted.v1.Occurrence.start_time:type_name -> google.protobuf.Timestamp
+	237, // 27: noted.v1.Occurrence.end_time:type_name -> google.protobuf.Timestamp
+	27,  // 28: noted.v1.ListEventsResponse.occurrences:type_name -> noted.v1.Occurrence
+	29,  // 29: noted.v1.ListEventsResponse.unscheduled:type_name -> noted.v1.Task
+	237, // 30: noted.v1.Task.due_time:type_name -> google.protobuf.Timestamp
+	1,   // 31: noted.v1.Task.priority:type_name -> noted.v1.Priority
+	237, // 32: noted.v1.Task.complete_time:type_name -> google.protobuf.Timestamp
+	237, // 33: noted.v1.Task.remind_time:type_name -> google.protobuf.Timestamp
+	237, // 34: noted.v1.Task.create_time:type_name -> google.protobuf.Timestamp
+	237, // 35: noted.v1.Task.update_time:type_name -> google.protobuf.Timestamp
+	0,   // 36: noted.v1.Task.space:type_name -> noted.v1.Space
+	237, // 37: noted.v1.Task.last_worked_time:type_name -> google.protobuf.Timestamp
+	237, // 38: noted.v1.TaskWork.time:type_name -> google.protobuf.Timestamp
+	29,  // 39: noted.v1.CreateTaskRequest.task:type_name -> noted.v1.Task
+	29,  // 40: noted.v1.UpdateTaskRequest.task:type_name -> noted.v1.Task
+	238, // 41: noted.v1.UpdateTaskRequest.update_mask:type_name -> google.protobuf.FieldMask
+	5,   // 42: noted.v1.ListTasksRequest.filter:type_name -> noted.v1.ListTasksRequest.Filter
+	237, // 43: noted.v1.ListTasksRequest.due_before:type_name -> google.protobuf.Timestamp
+	0,   // 44: noted.v1.ListTasksRequest.space:type_name -> noted.v1.Space
+	29,  // 45: noted.v1.ListTasksResponse.tasks:type_name -> noted.v1.Task
+	237, // 46: noted.v1.LogTaskWorkRequest.time:type_name -> google.protobuf.Timestamp
+	30,  // 47: noted.v1.ListTaskWorkResponse.entries:type_name -> noted.v1.TaskWork
+	6,   // 48: noted.v1.Reminder.kind:type_name -> noted.v1.Reminder.Kind
+	237, // 49: noted.v1.Reminder.due_time:type_name -> google.protobuf.Timestamp
+	237, // 50: noted.v1.Reminder.fire_time:type_name -> google.protobuf.Timestamp
+	0,   // 51: noted.v1.Reminder.space:type_name -> noted.v1.Space
+	0,   // 52: noted.v1.WatchRemindersRequest.space:type_name -> noted.v1.Space
+	237, // 53: noted.v1.ListRemindersRequest.since:type_name -> google.protobuf.Timestamp
+	0,   // 54: noted.v1.ListRemindersRequest.space:type_name -> noted.v1.Space
+	41,  // 55: noted.v1.ListRemindersResponse.reminders:type_name -> noted.v1.Reminder
+	21,  // 56: noted.v1.BatchCreateEventsRequest.events:type_name -> noted.v1.Event
+	21,  // 57: noted.v1.BatchCreateEventsResponse.events:type_name -> noted.v1.Event
+	29,  // 58: noted.v1.BatchCreateTasksRequest.tasks:type_name -> noted.v1.Task
+	29,  // 59: noted.v1.BatchCreateTasksResponse.tasks:type_name -> noted.v1.Task
+	0,   // 60: noted.v1.AskRequest.space:type_name -> noted.v1.Space
+	131, // 61: noted.v1.AskResponse.proposal:type_name -> noted.v1.Proposal
+	132, // 62: noted.v1.AskResponse.change:type_name -> noted.v1.Change
+	55,  // 63: noted.v1.AskResponse.references:type_name -> noted.v1.Reference
+	237, // 64: noted.v1.Reference.time:type_name -> google.protobuf.Timestamp
+	237, // 65: noted.v1.DailyBriefingRequest.day:type_name -> google.protobuf.Timestamp
+	0,   // 66: noted.v1.DailyBriefingRequest.space:type_name -> noted.v1.Space
+	0,   // 67: noted.v1.PlanFromTextRequest.space:type_name -> noted.v1.Space
+	237, // 68: noted.v1.Milestone.done_time:type_name -> google.protobuf.Timestamp
+	237, // 69: noted.v1.Milestone.due_time:type_name -> google.protobuf.Timestamp
+	237, // 70: noted.v1.GoalProgress.period_start:type_name -> google.protobuf.Timestamp
+	237, // 71: noted.v1.GoalProgress.period_end:type_name -> google.protobuf.Timestamp
+	75,  // 72: noted.v1.GoalProgress.days:type_name -> noted.v1.DayTotal
+	75,  // 73: noted.v1.GoalProgress.recent:type_name -> noted.v1.DayTotal
+	2,   // 74: noted.v1.Goal.period:type_name -> noted.v1.GoalPeriod
+	74,  // 75: noted.v1.Goal.milestones:type_name -> noted.v1.Milestone
+	237, // 76: noted.v1.Goal.create_time:type_name -> google.protobuf.Timestamp
+	237, // 77: noted.v1.Goal.update_time:type_name -> google.protobuf.Timestamp
+	76,  // 78: noted.v1.Goal.progress:type_name -> noted.v1.GoalProgress
+	0,   // 79: noted.v1.Goal.space:type_name -> noted.v1.Space
+	237, // 80: noted.v1.CheckIn.time:type_name -> google.protobuf.Timestamp
+	77,  // 81: noted.v1.CreateGoalRequest.goal:type_name -> noted.v1.Goal
+	77,  // 82: noted.v1.UpdateGoalRequest.goal:type_name -> noted.v1.Goal
+	238, // 83: noted.v1.UpdateGoalRequest.update_mask:type_name -> google.protobuf.FieldMask
+	0,   // 84: noted.v1.ListGoalsRequest.space:type_name -> noted.v1.Space
+	77,  // 85: noted.v1.ListGoalsResponse.goals:type_name -> noted.v1.Goal
+	237, // 86: noted.v1.RecordCheckInRequest.time:type_name -> google.protobuf.Timestamp
+	78,  // 87: noted.v1.RecordCheckInResponse.check_in:type_name -> noted.v1.CheckIn
+	77,  // 88: noted.v1.RecordCheckInResponse.goal:type_name -> noted.v1.Goal
+	237, // 89: noted.v1.ListCheckInsRequest.from:type_name -> google.protobuf.Timestamp
+	237, // 90: noted.v1.ListCheckInsRequest.to:type_name -> google.protobuf.Timestamp
+	78,  // 91: noted.v1.ListCheckInsResponse.check_ins:type_name -> noted.v1.CheckIn
+	0,   // 92: noted.v1.Objective.space:type_name -> noted.v1.Space
+	237, // 93: noted.v1.Objective.start_time:type_name -> google.protobuf.Timestamp
+	237, // 94: noted.v1.Objective.due_time:type_name -> google.protobuf.Timestamp
+	237, // 95: noted.v1.Objective.create_time:type_name -> google.protobuf.Timestamp
+	237, // 96: noted.v1.Objective.update_time:type_name -> google.protobuf.Timestamp
+	93,  // 97: noted.v1.Objective.progress:type_name -> noted.v1.ObjectiveProgress
+	77,  // 98: noted.v1.Objective.goals:type_name -> noted.v1.Goal
+	74,  // 99: noted.v1.Objective.milestones:type_name -> noted.v1.Milestone
+	237, // 100: noted.v1.ObjectiveProgress.last_reading_time:type_name -> google.protobuf.Timestamp
+	74,  // 101: noted.v1.ObjectiveProgress.next_milestone:type_name -> noted.v1.Milestone
+	237, // 102: noted.v1.Measurement.time:type_name -> google.protobuf.Timestamp
+	92,  // 103: noted.v1.CreateObjectiveRequest.objective:type_name -> noted.v1.Objective
+	92,  // 104: noted.v1.UpdateObjectiveRequest.objective:type_name -> noted.v1.Objective
+	238, // 105: noted.v1.UpdateObjectiveRequest.update_mask:type_name -> google.protobuf.FieldMask
+	0,   // 106: noted.v1.ListObjectivesRequest.space:type_name -> noted.v1.Space
+	92,  // 107: noted.v1.ListObjectivesResponse.objectives:type_name -> noted.v1.Objective
+	237, // 108: noted.v1.RecordMeasurementRequest.time:type_name -> google.protobuf.Timestamp
+	237, // 109: noted.v1.ListMeasurementsRequest.from:type_name -> google.protobuf.Timestamp
+	237, // 110: noted.v1.ListMeasurementsRequest.to:type_name -> google.protobuf.Timestamp
+	94,  // 111: noted.v1.ListMeasurementsResponse.measurements:type_name -> noted.v1.Measurement
+	237, // 112: noted.v1.ProjectProgress.next_time:type_name -> google.protobuf.Timestamp
+	237, // 113: noted.v1.Project.start_time:type_name -> google.protobuf.Timestamp
+	237, // 114: noted.v1.Project.due_time:type_name -> google.protobuf.Timestamp
+	237, // 115: noted.v1.Project.create_time:type_name -> google.protobuf.Timestamp
+	237, // 116: noted.v1.Project.update_time:type_name -> google.protobuf.Timestamp
+	108, // 117: noted.v1.Project.progress:type_name -> noted.v1.ProjectProgress
+	0,   // 118: noted.v1.Project.space:type_name -> noted.v1.Space
+	109, // 119: noted.v1.CreateProjectRequest.project:type_name -> noted.v1.Project
+	109, // 120: noted.v1.ProjectDetail.project:type_name -> noted.v1.Project
+	29,  // 121: noted.v1.ProjectDetail.tasks:type_name -> noted.v1.Task
+	21,  // 122: noted.v1.ProjectDetail.events:type_name -> noted.v1.Event
+	7,   // 123: noted.v1.ProjectDetail.notes:type_name -> noted.v1.Note
+	77,  // 124: noted.v1.ProjectDetail.goals:type_name -> noted.v1.Goal
+	92,  // 125: noted.v1.ProjectDetail.objectives:type_name -> noted.v1.Objective
+	162, // 126: noted.v1.ProjectDetail.time_entries:type_name -> noted.v1.TimeEntry
+	109, // 127: noted.v1.UpdateProjectRequest.project:type_name -> noted.v1.Project
+	238, // 128: noted.v1.UpdateProjectRequest.update_mask:type_name -> google.protobuf.FieldMask
+	0,   // 129: noted.v1.ListProjectsRequest.space:type_name -> noted.v1.Space
+	109, // 130: noted.v1.ListProjectsResponse.projects:type_name -> noted.v1.Project
+	3,   // 131: noted.v1.GetFocusRequest.horizon:type_name -> noted.v1.Horizon
+	0,   // 132: noted.v1.GetFocusRequest.space:type_name -> noted.v1.Space
+	27,  // 133: noted.v1.FocusItem.event:type_name -> noted.v1.Occurrence
+	29,  // 134: noted.v1.FocusItem.task:type_name -> noted.v1.Task
+	237, // 135: noted.v1.FocusItem.sort_time:type_name -> google.protobuf.Timestamp
+	3,   // 136: noted.v1.GetFocusResponse.horizon:type_name -> noted.v1.Horizon
+	237, // 137: noted.v1.GetFocusResponse.from:type_name -> google.protobuf.Timestamp
+	237, // 138: noted.v1.GetFocusResponse.to:type_name -> google.protobuf.Timestamp
+	119, // 139: noted.v1.GetFocusResponse.items:type_name -> noted.v1.FocusItem
+	77,  // 140: noted.v1.GetFocusResponse.goals:type_name -> noted.v1.Goal
+	109, // 141: noted.v1.GetFocusResponse.pinned_projects:type_name -> noted.v1.Project
+	0,   // 142: noted.v1.GetFocusResponse.space:type_name -> noted.v1.Space
+	162, // 143: noted.v1.GetFocusResponse.running_timer:type_name -> noted.v1.TimeEntry
+	217, // 144: noted.v1.GetFocusResponse.compass:type_name -> noted.v1.Compass
+	237, // 145: noted.v1.Preference.update_time:type_name -> google.protobuf.Timestamp
+	121, // 146: noted.v1.ListPreferencesResponse.preferences:type_name -> noted.v1.Preference
+	239, // 147: noted.v1.Operation.args:type_name -> google.protobuf.Struct
+	0,   // 148: noted.v1.Proposal.space:type_name -> noted.v1.Space
+	129, // 149: noted.v1.Proposal.operations:type_name -> noted.v1.Operation
+	130, // 150: noted.v1.Proposal.inputs:type_name -> noted.v1.ProposalInput
+	237, // 151: noted.v1.Proposal.create_time:type_name -> google.protobuf.Timestamp
+	237, // 152: noted.v1.Proposal.decide_time:type_name -> google.protobuf.Timestamp
+	237, // 153: noted.v1.Change.create_time:type_name -> google.protobuf.Timestamp
+	237, // 154: noted.v1.Change.undo_time:type_name -> google.protobuf.Timestamp
+	0,   // 155: noted.v1.ListProposalsRequest.space:type_name -> noted.v1.Space
+	131, // 156: noted.v1.ListProposalsResponse.proposals:type_name -> noted.v1.Proposal
+	234, // 157: noted.v1.AcceptProposalRequest.inputs:type_name -> noted.v1.AcceptProposalRequest.InputsEntry
+	135, // 158: noted.v1.AcceptProposalRequest.selection:type_name -> noted.v1.OperationSelection
+	131, // 159: noted.v1.AcceptProposalResponse.proposal:type_name -> noted.v1.Proposal
+	132, // 160: noted.v1.AcceptProposalResponse.change:type_name -> noted.v1.Change
+	237, // 161: noted.v1.ProposeScheduleRequest.from:type_name -> google.protobuf.Timestamp
+	237, // 162: noted.v1.GetWeeklyReviewRequest.week_of:type_name -> google.protobuf.Timestamp
+	0,   // 163: noted.v1.GetWeeklyReviewRequest.space:type_name -> noted.v1.Space
+	217, // 164: noted.v1.WeeklyReview.compass:type_name -> noted.v1.Compass
+	144, // 165: noted.v1.WeeklyReview.behavior:type_name -> noted.v1.BehaviorReview
+	237, // 166: noted.v1.WeeklyReview.from:type_name -> google.protobuf.Timestamp
+	237, // 167: noted.v1.WeeklyReview.to:type_name -> google.protobuf.Timestamp
+	77,  // 168: noted.v1.WeeklyReview.goals:type_name -> noted.v1.Goal
+	29,  // 169: noted.v1.WeeklyReview.carried_tasks:type_name -> noted.v1.Task
+	131, // 170: noted.v1.WeeklyReview.next_week:type_name -> noted.v1.Proposal
+	174, // 171: noted.v1.WeeklyReview.top_activities:type_name -> noted.v1.TimeSummaryRow
+	142, // 172: noted.v1.BehaviorReview.rows:type_name -> noted.v1.BehaviorRow
+	143, // 173: noted.v1.BehaviorReview.unlinked:type_name -> noted.v1.UnlinkedTime
+	132, // 174: noted.v1.ListChangesResponse.changes:type_name -> noted.v1.Change
+	237, // 175: noted.v1.Holding.last_price_time:type_name -> google.protobuf.Timestamp
+	237, // 176: noted.v1.Holding.create_time:type_name -> google.protobuf.Timestamp
+	237, // 177: noted.v1.Holding.update_time:type_name -> google.protobuf.Timestamp
+	149, // 178: noted.v1.Holding.position:type_name -> noted.v1.Position
+	150, // 179: noted.v1.Position.dca:type_name -> noted.v1.DcaStatus
+	237, // 180: noted.v1.DcaStatus.next_time:type_name -> google.protobuf.Timestamp
+	237, // 181: noted.v1.Trade.time:type_name -> google.protobuf.Timestamp
+	148, // 182: noted.v1.CreateHoldingRequest.holding:type_name -> noted.v1.Holding
+	148, // 183: noted.v1.UpdateHoldingRequest.holding:type_name -> noted.v1.Holding
+	238, // 184: noted.v1.UpdateHoldingRequest.update_mask:type_name -> google.protobuf.FieldMask
+	148, // 185: noted.v1.ListHoldingsResponse.holdings:type_name -> noted.v1.Holding
+	151, // 186: noted.v1.RecordTradeRequest.trade:type_name -> noted.v1.Trade
+	151, // 187: noted.v1.ListTradesResponse.trades:type_name -> noted.v1.Trade
+	237, // 188: noted.v1.TimeEntry.start_time:type_name -> google.protobuf.Timestamp
+	237, // 189: noted.v1.TimeEntry.end_time:type_name -> google.protobuf.Timestamp
+	0,   // 190: noted.v1.TimeEntry.space:type_name -> noted.v1.Space
+	237, // 191: noted.v1.TimeEntry.create_time:type_name -> google.protobuf.Timestamp
+	237, // 192: noted.v1.TimeEntry.update_time:type_name -> google.protobuf.Timestamp
+	162, // 193: noted.v1.CreateTimeEntryRequest.entry:type_name -> noted.v1.TimeEntry
+	162, // 194: noted.v1.UpdateTimeEntryRequest.entry:type_name -> noted.v1.TimeEntry
+	238, // 195: noted.v1.UpdateTimeEntryRequest.update_mask:type_name -> google.protobuf.FieldMask
+	237, // 196: noted.v1.ListTimeEntriesRequest.from:type_name -> google.protobuf.Timestamp
+	237, // 197: noted.v1.ListTimeEntriesRequest.to:type_name -> google.protobuf.Timestamp
+	0,   // 198: noted.v1.ListTimeEntriesRequest.space:type_name -> noted.v1.Space
+	162, // 199: noted.v1.ListTimeEntriesResponse.entries:type_name -> noted.v1.TimeEntry
+	0,   // 200: noted.v1.StartTimerRequest.space:type_name -> noted.v1.Space
+	237, // 201: noted.v1.StartTimerRequest.start_time:type_name -> google.protobuf.Timestamp
+	237, // 202: noted.v1.StopTimerRequest.end_time:type_name -> google.protobuf.Timestamp
+	162, // 203: noted.v1.GetRunningTimerResponse.entry:type_name -> noted.v1.TimeEntry
+	237, // 204: noted.v1.SummarizeTimeRequest.from:type_name -> google.protobuf.Timestamp
+	237, // 205: noted.v1.SummarizeTimeRequest.to:type_name -> google.protobuf.Timestamp
+	4,   // 206: noted.v1.SummarizeTimeRequest.group_by:type_name -> noted.v1.TimeGroupBy
+	0,   // 207: noted.v1.SummarizeTimeRequest.space:type_name -> noted.v1.Space
+	237, // 208: noted.v1.TimeSummary.from:type_name -> google.protobuf.Timestamp
+	237, // 209: noted.v1.TimeSummary.to:type_name -> google.protobuf.Timestamp
+	4,   // 210: noted.v1.TimeSummary.group_by:type_name -> noted.v1.TimeGroupBy
+	174, // 211: noted.v1.TimeSummary.rows:type_name -> noted.v1.TimeSummaryRow
+	237, // 212: noted.v1.AlarmSchedule.at:type_name -> google.protobuf.Timestamp
+	177, // 213: noted.v1.AlarmSchedule.recurrence:type_name -> noted.v1.AlarmRecurrence
+	178, // 214: noted.v1.Alarm.schedule:type_name -> noted.v1.AlarmSchedule
+	0,   // 215: noted.v1.Alarm.space:type_name -> noted.v1.Space
+	237, // 216: noted.v1.Alarm.create_time:type_name -> google.protobuf.Timestamp
+	237, // 217: noted.v1.Alarm.update_time:type_name -> google.protobuf.Timestamp
+	237, // 218: noted.v1.Alarm.next_fires:type_name -> google.protobuf.Timestamp
+	179, // 219: noted.v1.CreateAlarmRequest.alarm:type_name -> noted.v1.Alarm
+	179, // 220: noted.v1.UpdateAlarmRequest.alarm:type_name -> noted.v1.Alarm
+	238, // 221: noted.v1.UpdateAlarmRequest.update_mask:type_name -> google.protobuf.FieldMask
+	0,   // 222: noted.v1.ListAlarmsRequest.space:type_name -> noted.v1.Space
+	179, // 223: noted.v1.ListAlarmsResponse.alarms:type_name -> noted.v1.Alarm
+	237, // 224: noted.v1.ListFiresRequest.from:type_name -> google.protobuf.Timestamp
+	237, // 225: noted.v1.ListFiresRequest.to:type_name -> google.protobuf.Timestamp
+	0,   // 226: noted.v1.ListFiresRequest.space:type_name -> noted.v1.Space
+	237, // 227: noted.v1.Fire.fire_time:type_name -> google.protobuf.Timestamp
+	237, // 228: noted.v1.Fire.at_time:type_name -> google.protobuf.Timestamp
+	0,   // 229: noted.v1.Fire.space:type_name -> noted.v1.Space
+	190, // 230: noted.v1.ListFiresResponse.fires:type_name -> noted.v1.Fire
+	237, // 231: noted.v1.ListFiresResponse.from:type_name -> google.protobuf.Timestamp
+	237, // 232: noted.v1.ListFiresResponse.to:type_name -> google.protobuf.Timestamp
+	193, // 233: noted.v1.GetHolidaysResponse.days:type_name -> noted.v1.HolidayDay
+	237, // 234: noted.v1.TokenInfo.create_time:type_name -> google.protobuf.Timestamp
+	237, // 235: noted.v1.TokenInfo.last_used_time:type_name -> google.protobuf.Timestamp
+	207, // 236: noted.v1.CreateTokenResponse.info:type_name -> noted.v1.TokenInfo
+	207, // 237: noted.v1.ListTokensResponse.tokens:type_name -> noted.v1.TokenInfo
+	237, // 238: noted.v1.Pairing.create_time:type_name -> google.protobuf.Timestamp
+	237, // 239: noted.v1.Pairing.expire_time:type_name -> google.protobuf.Timestamp
+	0,   // 240: noted.v1.Compass.space:type_name -> noted.v1.Space
+	237, // 241: noted.v1.Compass.update_time:type_name -> google.protobuf.Timestamp
+	0,   // 242: noted.v1.GetCompassRequest.space:type_name -> noted.v1.Space
+	217, // 243: noted.v1.SetCompassRequest.compass:type_name -> noted.v1.Compass
+	238, // 244: noted.v1.SetCompassRequest.update_mask:type_name -> google.protobuf.FieldMask
+	0,   // 245: noted.v1.ListCompassRevisionsRequest.space:type_name -> noted.v1.Space
+	217, // 246: noted.v1.ListCompassRevisionsResponse.revisions:type_name -> noted.v1.Compass
+	235, // 247: noted.v1.Person.fields:type_name -> noted.v1.Person.FieldsEntry
+	237, // 248: noted.v1.Person.create_time:type_name -> google.protobuf.Timestamp
+	237, // 249: noted.v1.Person.update_time:type_name -> google.protobuf.Timestamp
+	236, // 250: noted.v1.UpsertPersonRequest.fields:type_name -> noted.v1.UpsertPersonRequest.FieldsEntry
+	222, // 251: noted.v1.ListPeopleResponse.people:type_name -> noted.v1.Person
+	230, // 252: noted.v1.ListPendingExtractionsResponse.notes:type_name -> noted.v1.PendingExtraction
+	8,   // 253: noted.v1.NoteService.CreateNote:input_type -> noted.v1.CreateNoteRequest
+	9,   // 254: noted.v1.NoteService.GetNote:input_type -> noted.v1.GetNoteRequest
+	10,  // 255: noted.v1.NoteService.UpdateNote:input_type -> noted.v1.UpdateNoteRequest
+	11,  // 256: noted.v1.NoteService.DeleteNote:input_type -> noted.v1.DeleteNoteRequest
+	18,  // 257: noted.v1.NoteService.BatchCreateNotes:input_type -> noted.v1.BatchCreateNotesRequest
+	20,  // 258: noted.v1.NoteService.BatchDeleteNotes:input_type -> noted.v1.BatchDeleteNotesRequest
+	12,  // 259: noted.v1.NoteService.ListNotes:input_type -> noted.v1.ListNotesRequest
+	14,  // 260: noted.v1.NoteService.SearchNotes:input_type -> noted.v1.SearchNotesRequest
+	22,  // 261: noted.v1.CalendarService.CreateEvent:input_type -> noted.v1.CreateEventRequest
+	23,  // 262: noted.v1.CalendarService.GetEvent:input_type -> noted.v1.GetEventRequest
+	24,  // 263: noted.v1.CalendarService.UpdateEvent:input_type -> noted.v1.UpdateEventRequest
+	25,  // 264: noted.v1.CalendarService.DeleteEvent:input_type -> noted.v1.DeleteEventRequest
+	45,  // 265: noted.v1.CalendarService.BatchCreateEvents:input_type -> noted.v1.BatchCreateEventsRequest
+	47,  // 266: noted.v1.CalendarService.BatchDeleteEvents:input_type -> noted.v1.BatchDeleteEventsRequest
+	26,  // 267: noted.v1.CalendarService.ListEvents:input_type -> noted.v1.ListEventsRequest
+	31,  // 268: noted.v1.CalendarService.CreateTask:input_type -> noted.v1.CreateTaskRequest
+	32,  // 269: noted.v1.CalendarService.GetTask:input_type -> noted.v1.GetTaskRequest
+	33,  // 270: noted.v1.CalendarService.UpdateTask:input_type -> noted.v1.UpdateTaskRequest
+	34,  // 271: noted.v1.CalendarService.DeleteTask:input_type -> noted.v1.DeleteTaskRequest
+	48,  // 272: noted.v1.CalendarService.BatchCreateTasks:input_type -> noted.v1.BatchCreateTasksRequest
+	50,  // 273: noted.v1.CalendarService.BatchDeleteTasks:input_type -> noted.v1.BatchDeleteTasksRequest
+	35,  // 274: noted.v1.CalendarService.ListTasks:input_type -> noted.v1.ListTasksRequest
+	37,  // 275: noted.v1.CalendarService.LogTaskWork:input_type -> noted.v1.LogTaskWorkRequest
+	38,  // 276: noted.v1.CalendarService.ListTaskWork:input_type -> noted.v1.ListTaskWorkRequest
+	40,  // 277: noted.v1.CalendarService.DeleteTaskWork:input_type -> noted.v1.DeleteTaskWorkRequest
+	42,  // 278: noted.v1.CalendarService.WatchReminders:input_type -> noted.v1.WatchRemindersRequest
+	43,  // 279: noted.v1.CalendarService.ListReminders:input_type -> noted.v1.ListRemindersRequest
+	51,  // 280: noted.v1.AIService.GetStatus:input_type -> noted.v1.GetStatusRequest
+	53,  // 281: noted.v1.AIService.Ask:input_type -> noted.v1.AskRequest
+	56,  // 282: noted.v1.AIService.SummarizeNote:input_type -> noted.v1.SummarizeNoteRequest
+	58,  // 283: noted.v1.AIService.SuggestTags:input_type -> noted.v1.SuggestTagsRequest
+	60,  // 284: noted.v1.AIService.DailyBriefing:input_type -> noted.v1.DailyBriefingRequest
+	72,  // 285: noted.v1.AIService.PlanFromText:input_type -> noted.v1.PlanFromTextRequest
+	73,  // 286: noted.v1.AIService.ExtractTasks:input_type -> noted.v1.ExtractTasksRequest
+	70,  // 287: noted.v1.AIService.GetAIAccess:input_type -> noted.v1.GetAIAccessRequest
+	71,  // 288: noted.v1.AIService.SetAIAccess:input_type -> noted.v1.SetAIAccessRequest
+	67,  // 289: noted.v1.AIService.GetAIFeatures:input_type -> noted.v1.GetAIFeaturesRequest
+	68,  // 290: noted.v1.AIService.SetAIFeatures:input_type -> noted.v1.SetAIFeaturesRequest
+	63,  // 291: noted.v1.AIService.GetModelSettings:input_type -> noted.v1.GetModelSettingsRequest
+	64,  // 292: noted.v1.AIService.SetModelSettings:input_type -> noted.v1.SetModelSettingsRequest
+	65,  // 293: noted.v1.AIService.ClearModelSettings:input_type -> noted.v1.ClearModelSettingsRequest
+	79,  // 294: noted.v1.GoalService.CreateGoal:input_type -> noted.v1.CreateGoalRequest
+	80,  // 295: noted.v1.GoalService.GetGoal:input_type -> noted.v1.GetGoalRequest
+	81,  // 296: noted.v1.GoalService.UpdateGoal:input_type -> noted.v1.UpdateGoalRequest
+	82,  // 297: noted.v1.GoalService.DeleteGoal:input_type -> noted.v1.DeleteGoalRequest
+	91,  // 298: noted.v1.GoalService.BatchDeleteGoals:input_type -> noted.v1.BatchDeleteGoalsRequest
+	83,  // 299: noted.v1.GoalService.ListGoals:input_type -> noted.v1.ListGoalsRequest
+	85,  // 300: noted.v1.GoalService.RecordCheckIn:input_type -> noted.v1.RecordCheckInRequest
+	87,  // 301: noted.v1.GoalService.DeleteCheckIn:input_type -> noted.v1.DeleteCheckInRequest
+	88,  // 302: noted.v1.GoalService.ListCheckIns:input_type -> noted.v1.ListCheckInsRequest
+	90,  // 303: noted.v1.GoalService.SetMilestoneDone:input_type -> noted.v1.SetMilestoneDoneRequest
+	95,  // 304: noted.v1.ObjectiveService.CreateObjective:input_type -> noted.v1.CreateObjectiveRequest
+	96,  // 305: noted.v1.ObjectiveService.GetObjective:input_type -> noted.v1.GetObjectiveRequest
+	97,  // 306: noted.v1.ObjectiveService.UpdateObjective:input_type -> noted.v1.UpdateObjectiveRequest
+	98,  // 307: noted.v1.ObjectiveService.DeleteObjective:input_type -> noted.v1.DeleteObjectiveRequest
+	106, // 308: noted.v1.ObjectiveService.BatchDeleteObjectives:input_type -> noted.v1.BatchDeleteObjectivesRequest
+	99,  // 309: noted.v1.ObjectiveService.ListObjectives:input_type -> noted.v1.ListObjectivesRequest
+	101, // 310: noted.v1.ObjectiveService.RecordMeasurement:input_type -> noted.v1.RecordMeasurementRequest
+	102, // 311: noted.v1.ObjectiveService.DeleteMeasurement:input_type -> noted.v1.DeleteMeasurementRequest
+	107, // 312: noted.v1.ObjectiveService.BatchDeleteMeasurements:input_type -> noted.v1.BatchDeleteMeasurementsRequest
+	103, // 313: noted.v1.ObjectiveService.ListMeasurements:input_type -> noted.v1.ListMeasurementsRequest
+	105, // 314: noted.v1.ObjectiveService.SetObjectiveMilestoneDone:input_type -> noted.v1.SetObjectiveMilestoneDoneRequest
+	110, // 315: noted.v1.ProjectService.CreateProject:input_type -> noted.v1.CreateProjectRequest
+	111, // 316: noted.v1.ProjectService.GetProject:input_type -> noted.v1.GetProjectRequest
+	113, // 317: noted.v1.ProjectService.UpdateProject:input_type -> noted.v1.UpdateProjectRequest
+	114, // 318: noted.v1.ProjectService.DeleteProject:input_type -> noted.v1.DeleteProjectRequest
+	117, // 319: noted.v1.ProjectService.BatchDeleteProjects:input_type -> noted.v1.BatchDeleteProjectsRequest
+	115, // 320: noted.v1.ProjectService.ListProjects:input_type -> noted.v1.ListProjectsRequest
+	118, // 321: noted.v1.FocusService.GetFocus:input_type -> noted.v1.GetFocusRequest
+	122, // 322: noted.v1.PreferenceService.GetPreference:input_type -> noted.v1.GetPreferenceRequest
+	123, // 323: noted.v1.PreferenceService.SetPreference:input_type -> noted.v1.SetPreferenceRequest
+	124, // 324: noted.v1.PreferenceService.DeletePreference:input_type -> noted.v1.DeletePreferenceRequest
+	125, // 325: noted.v1.PreferenceService.ListPreferences:input_type -> noted.v1.ListPreferencesRequest
+	127, // 326: noted.v1.ExportService.Export:input_type -> noted.v1.ExportRequest
+	133, // 327: noted.v1.SuggestionService.ListProposals:input_type -> noted.v1.ListProposalsRequest
+	136, // 328: noted.v1.SuggestionService.AcceptProposal:input_type -> noted.v1.AcceptProposalRequest
+	138, // 329: noted.v1.SuggestionService.DismissProposal:input_type -> noted.v1.DismissProposalRequest
+	139, // 330: noted.v1.SuggestionService.ProposeSchedule:input_type -> noted.v1.ProposeScheduleRequest
+	140, // 331: noted.v1.SuggestionService.GetWeeklyReview:input_type -> noted.v1.GetWeeklyReviewRequest
+	145, // 332: noted.v1.SuggestionService.ListChanges:input_type -> noted.v1.ListChangesRequest
+	147, // 333: noted.v1.SuggestionService.UndoChange:input_type -> noted.v1.UndoChangeRequest
+	152, // 334: noted.v1.HoldingService.CreateHolding:input_type -> noted.v1.CreateHoldingRequest
+	153, // 335: noted.v1.HoldingService.GetHolding:input_type -> noted.v1.GetHoldingRequest
+	154, // 336: noted.v1.HoldingService.UpdateHolding:input_type -> noted.v1.UpdateHoldingRequest
+	155, // 337: noted.v1.HoldingService.DeleteHolding:input_type -> noted.v1.DeleteHoldingRequest
+	156, // 338: noted.v1.HoldingService.ListHoldings:input_type -> noted.v1.ListHoldingsRequest
+	158, // 339: noted.v1.HoldingService.RecordTrade:input_type -> noted.v1.RecordTradeRequest
+	159, // 340: noted.v1.HoldingService.DeleteTrade:input_type -> noted.v1.DeleteTradeRequest
+	160, // 341: noted.v1.HoldingService.ListTrades:input_type -> noted.v1.ListTradesRequest
+	163, // 342: noted.v1.TimeService.CreateTimeEntry:input_type -> noted.v1.CreateTimeEntryRequest
+	164, // 343: noted.v1.TimeService.GetTimeEntry:input_type -> noted.v1.GetTimeEntryRequest
+	165, // 344: noted.v1.TimeService.UpdateTimeEntry:input_type -> noted.v1.UpdateTimeEntryRequest
+	166, // 345: noted.v1.TimeService.DeleteTimeEntry:input_type -> noted.v1.DeleteTimeEntryRequest
+	176, // 346: noted.v1.TimeService.BatchDeleteTimeEntries:input_type -> noted.v1.BatchDeleteTimeEntriesRequest
+	167, // 347: noted.v1.TimeService.ListTimeEntries:input_type -> noted.v1.ListTimeEntriesRequest
+	169, // 348: noted.v1.TimeService.StartTimer:input_type -> noted.v1.StartTimerRequest
+	170, // 349: noted.v1.TimeService.StopTimer:input_type -> noted.v1.StopTimerRequest
+	171, // 350: noted.v1.TimeService.GetRunningTimer:input_type -> noted.v1.GetRunningTimerRequest
+	173, // 351: noted.v1.TimeService.SummarizeTime:input_type -> noted.v1.SummarizeTimeRequest
+	180, // 352: noted.v1.AlarmService.CreateAlarm:input_type -> noted.v1.CreateAlarmRequest
+	181, // 353: noted.v1.AlarmService.GetAlarm:input_type -> noted.v1.GetAlarmRequest
+	182, // 354: noted.v1.AlarmService.UpdateAlarm:input_type -> noted.v1.UpdateAlarmRequest
+	183, // 355: noted.v1.AlarmService.DeleteAlarm:input_type -> noted.v1.DeleteAlarmRequest
+	188, // 356: noted.v1.AlarmService.BatchDeleteAlarms:input_type -> noted.v1.BatchDeleteAlarmsRequest
+	184, // 357: noted.v1.AlarmService.ListAlarms:input_type -> noted.v1.ListAlarmsRequest
+	186, // 358: noted.v1.AlarmService.GetAlarmsVersion:input_type -> noted.v1.GetAlarmsVersionRequest
+	189, // 359: noted.v1.AlarmService.ListFires:input_type -> noted.v1.ListFiresRequest
+	192, // 360: noted.v1.HolidayService.GetHolidays:input_type -> noted.v1.GetHolidaysRequest
+	195, // 361: noted.v1.AccountService.SignInWithApple:input_type -> noted.v1.SignInWithAppleRequest
+	197, // 362: noted.v1.AccountService.LinkApple:input_type -> noted.v1.LinkAppleRequest
+	198, // 363: noted.v1.AccountService.UnlinkApple:input_type -> noted.v1.UnlinkAppleRequest
+	199, // 364: noted.v1.AccountService.GetAccount:input_type -> noted.v1.GetAccountRequest
+	203, // 365: noted.v1.AccountService.SignUp:input_type -> noted.v1.SignUpRequest
+	204, // 366: noted.v1.AccountService.SignIn:input_type -> noted.v1.SignInRequest
+	206, // 367: noted.v1.AccountService.SetEmailPassword:input_type -> noted.v1.SetEmailPasswordRequest
+	208, // 368: noted.v1.AccountService.CreateToken:input_type -> noted.v1.CreateTokenRequest
+	210, // 369: noted.v1.AccountService.ListTokens:input_type -> noted.v1.ListTokensRequest
+	212, // 370: noted.v1.AccountService.RevokeToken:input_type -> noted.v1.RevokeTokenRequest
+	201, // 371: noted.v1.AccountService.DeleteAccount:input_type -> noted.v1.DeleteAccountRequest
+	202, // 372: noted.v1.AccountService.VerifyPurchase:input_type -> noted.v1.VerifyPurchaseRequest
+	214, // 373: noted.v1.AccountService.GetPairing:input_type -> noted.v1.GetPairingRequest
+	215, // 374: noted.v1.AccountService.ApprovePairing:input_type -> noted.v1.ApprovePairingRequest
+	216, // 375: noted.v1.AccountService.DenyPairing:input_type -> noted.v1.DenyPairingRequest
+	218, // 376: noted.v1.CompassService.GetCompass:input_type -> noted.v1.GetCompassRequest
+	219, // 377: noted.v1.CompassService.SetCompass:input_type -> noted.v1.SetCompassRequest
+	220, // 378: noted.v1.CompassService.ListCompassRevisions:input_type -> noted.v1.ListCompassRevisionsRequest
+	223, // 379: noted.v1.PeopleService.UpsertPerson:input_type -> noted.v1.UpsertPersonRequest
+	224, // 380: noted.v1.PeopleService.GetPerson:input_type -> noted.v1.GetPersonRequest
+	225, // 381: noted.v1.PeopleService.ListPeople:input_type -> noted.v1.ListPeopleRequest
+	227, // 382: noted.v1.PeopleService.DeletePerson:input_type -> noted.v1.DeletePersonRequest
+	228, // 383: noted.v1.PeopleService.BatchDeletePeople:input_type -> noted.v1.BatchDeletePeopleRequest
+	229, // 384: noted.v1.ExtractionService.ListPendingExtractions:input_type -> noted.v1.ListPendingExtractionsRequest
+	232, // 385: noted.v1.ExtractionService.SubmitExtraction:input_type -> noted.v1.SubmitExtractionRequest
+	7,   // 386: noted.v1.NoteService.CreateNote:output_type -> noted.v1.Note
+	7,   // 387: noted.v1.NoteService.GetNote:output_type -> noted.v1.Note
+	7,   // 388: noted.v1.NoteService.UpdateNote:output_type -> noted.v1.Note
+	240, // 389: noted.v1.NoteService.DeleteNote:output_type -> google.protobuf.Empty
+	19,  // 390: noted.v1.NoteService.BatchCreateNotes:output_type -> noted.v1.BatchCreateNotesResponse
+	17,  // 391: noted.v1.NoteService.BatchDeleteNotes:output_type -> noted.v1.BatchDeleteResponse
+	13,  // 392: noted.v1.NoteService.ListNotes:output_type -> noted.v1.ListNotesResponse
+	16,  // 393: noted.v1.NoteService.SearchNotes:output_type -> noted.v1.SearchNotesResponse
+	21,  // 394: noted.v1.CalendarService.CreateEvent:output_type -> noted.v1.Event
+	21,  // 395: noted.v1.CalendarService.GetEvent:output_type -> noted.v1.Event
+	21,  // 396: noted.v1.CalendarService.UpdateEvent:output_type -> noted.v1.Event
+	240, // 397: noted.v1.CalendarService.DeleteEvent:output_type -> google.protobuf.Empty
+	46,  // 398: noted.v1.CalendarService.BatchCreateEvents:output_type -> noted.v1.BatchCreateEventsResponse
+	17,  // 399: noted.v1.CalendarService.BatchDeleteEvents:output_type -> noted.v1.BatchDeleteResponse
+	28,  // 400: noted.v1.CalendarService.ListEvents:output_type -> noted.v1.ListEventsResponse
+	29,  // 401: noted.v1.CalendarService.CreateTask:output_type -> noted.v1.Task
+	29,  // 402: noted.v1.CalendarService.GetTask:output_type -> noted.v1.Task
+	29,  // 403: noted.v1.CalendarService.UpdateTask:output_type -> noted.v1.Task
+	240, // 404: noted.v1.CalendarService.DeleteTask:output_type -> google.protobuf.Empty
+	49,  // 405: noted.v1.CalendarService.BatchCreateTasks:output_type -> noted.v1.BatchCreateTasksResponse
+	17,  // 406: noted.v1.CalendarService.BatchDeleteTasks:output_type -> noted.v1.BatchDeleteResponse
+	36,  // 407: noted.v1.CalendarService.ListTasks:output_type -> noted.v1.ListTasksResponse
+	29,  // 408: noted.v1.CalendarService.LogTaskWork:output_type -> noted.v1.Task
+	39,  // 409: noted.v1.CalendarService.ListTaskWork:output_type -> noted.v1.ListTaskWorkResponse
+	29,  // 410: noted.v1.CalendarService.DeleteTaskWork:output_type -> noted.v1.Task
+	41,  // 411: noted.v1.CalendarService.WatchReminders:output_type -> noted.v1.Reminder
+	44,  // 412: noted.v1.CalendarService.ListReminders:output_type -> noted.v1.ListRemindersResponse
+	52,  // 413: noted.v1.AIService.GetStatus:output_type -> noted.v1.GetStatusResponse
+	54,  // 414: noted.v1.AIService.Ask:output_type -> noted.v1.AskResponse
+	57,  // 415: noted.v1.AIService.SummarizeNote:output_type -> noted.v1.SummarizeNoteResponse
+	59,  // 416: noted.v1.AIService.SuggestTags:output_type -> noted.v1.SuggestTagsResponse
+	61,  // 417: noted.v1.AIService.DailyBriefing:output_type -> noted.v1.DailyBriefingResponse
+	131, // 418: noted.v1.AIService.PlanFromText:output_type -> noted.v1.Proposal
+	131, // 419: noted.v1.AIService.ExtractTasks:output_type -> noted.v1.Proposal
+	69,  // 420: noted.v1.AIService.GetAIAccess:output_type -> noted.v1.AIAccess
+	69,  // 421: noted.v1.AIService.SetAIAccess:output_type -> noted.v1.AIAccess
+	66,  // 422: noted.v1.AIService.GetAIFeatures:output_type -> noted.v1.AIFeatures
+	66,  // 423: noted.v1.AIService.SetAIFeatures:output_type -> noted.v1.AIFeatures
+	62,  // 424: noted.v1.AIService.GetModelSettings:output_type -> noted.v1.ModelSettings
+	62,  // 425: noted.v1.AIService.SetModelSettings:output_type -> noted.v1.ModelSettings
+	62,  // 426: noted.v1.AIService.ClearModelSettings:output_type -> noted.v1.ModelSettings
+	77,  // 427: noted.v1.GoalService.CreateGoal:output_type -> noted.v1.Goal
+	77,  // 428: noted.v1.GoalService.GetGoal:output_type -> noted.v1.Goal
+	77,  // 429: noted.v1.GoalService.UpdateGoal:output_type -> noted.v1.Goal
+	240, // 430: noted.v1.GoalService.DeleteGoal:output_type -> google.protobuf.Empty
+	17,  // 431: noted.v1.GoalService.BatchDeleteGoals:output_type -> noted.v1.BatchDeleteResponse
+	84,  // 432: noted.v1.GoalService.ListGoals:output_type -> noted.v1.ListGoalsResponse
+	86,  // 433: noted.v1.GoalService.RecordCheckIn:output_type -> noted.v1.RecordCheckInResponse
+	77,  // 434: noted.v1.GoalService.DeleteCheckIn:output_type -> noted.v1.Goal
+	89,  // 435: noted.v1.GoalService.ListCheckIns:output_type -> noted.v1.ListCheckInsResponse
+	77,  // 436: noted.v1.GoalService.SetMilestoneDone:output_type -> noted.v1.Goal
+	92,  // 437: noted.v1.ObjectiveService.CreateObjective:output_type -> noted.v1.Objective
+	92,  // 438: noted.v1.ObjectiveService.GetObjective:output_type -> noted.v1.Objective
+	92,  // 439: noted.v1.ObjectiveService.UpdateObjective:output_type -> noted.v1.Objective
+	240, // 440: noted.v1.ObjectiveService.DeleteObjective:output_type -> google.protobuf.Empty
+	17,  // 441: noted.v1.ObjectiveService.BatchDeleteObjectives:output_type -> noted.v1.BatchDeleteResponse
+	100, // 442: noted.v1.ObjectiveService.ListObjectives:output_type -> noted.v1.ListObjectivesResponse
+	92,  // 443: noted.v1.ObjectiveService.RecordMeasurement:output_type -> noted.v1.Objective
+	240, // 444: noted.v1.ObjectiveService.DeleteMeasurement:output_type -> google.protobuf.Empty
+	17,  // 445: noted.v1.ObjectiveService.BatchDeleteMeasurements:output_type -> noted.v1.BatchDeleteResponse
+	104, // 446: noted.v1.ObjectiveService.ListMeasurements:output_type -> noted.v1.ListMeasurementsResponse
+	92,  // 447: noted.v1.ObjectiveService.SetObjectiveMilestoneDone:output_type -> noted.v1.Objective
+	109, // 448: noted.v1.ProjectService.CreateProject:output_type -> noted.v1.Project
+	112, // 449: noted.v1.ProjectService.GetProject:output_type -> noted.v1.ProjectDetail
+	109, // 450: noted.v1.ProjectService.UpdateProject:output_type -> noted.v1.Project
+	240, // 451: noted.v1.ProjectService.DeleteProject:output_type -> google.protobuf.Empty
+	17,  // 452: noted.v1.ProjectService.BatchDeleteProjects:output_type -> noted.v1.BatchDeleteResponse
+	116, // 453: noted.v1.ProjectService.ListProjects:output_type -> noted.v1.ListProjectsResponse
+	120, // 454: noted.v1.FocusService.GetFocus:output_type -> noted.v1.GetFocusResponse
+	121, // 455: noted.v1.PreferenceService.GetPreference:output_type -> noted.v1.Preference
+	121, // 456: noted.v1.PreferenceService.SetPreference:output_type -> noted.v1.Preference
+	240, // 457: noted.v1.PreferenceService.DeletePreference:output_type -> google.protobuf.Empty
+	126, // 458: noted.v1.PreferenceService.ListPreferences:output_type -> noted.v1.ListPreferencesResponse
+	128, // 459: noted.v1.ExportService.Export:output_type -> noted.v1.ExportChunk
+	134, // 460: noted.v1.SuggestionService.ListProposals:output_type -> noted.v1.ListProposalsResponse
+	137, // 461: noted.v1.SuggestionService.AcceptProposal:output_type -> noted.v1.AcceptProposalResponse
+	131, // 462: noted.v1.SuggestionService.DismissProposal:output_type -> noted.v1.Proposal
+	131, // 463: noted.v1.SuggestionService.ProposeSchedule:output_type -> noted.v1.Proposal
+	141, // 464: noted.v1.SuggestionService.GetWeeklyReview:output_type -> noted.v1.WeeklyReview
+	146, // 465: noted.v1.SuggestionService.ListChanges:output_type -> noted.v1.ListChangesResponse
+	132, // 466: noted.v1.SuggestionService.UndoChange:output_type -> noted.v1.Change
+	148, // 467: noted.v1.HoldingService.CreateHolding:output_type -> noted.v1.Holding
+	148, // 468: noted.v1.HoldingService.GetHolding:output_type -> noted.v1.Holding
+	148, // 469: noted.v1.HoldingService.UpdateHolding:output_type -> noted.v1.Holding
+	240, // 470: noted.v1.HoldingService.DeleteHolding:output_type -> google.protobuf.Empty
+	157, // 471: noted.v1.HoldingService.ListHoldings:output_type -> noted.v1.ListHoldingsResponse
+	148, // 472: noted.v1.HoldingService.RecordTrade:output_type -> noted.v1.Holding
+	240, // 473: noted.v1.HoldingService.DeleteTrade:output_type -> google.protobuf.Empty
+	161, // 474: noted.v1.HoldingService.ListTrades:output_type -> noted.v1.ListTradesResponse
+	162, // 475: noted.v1.TimeService.CreateTimeEntry:output_type -> noted.v1.TimeEntry
+	162, // 476: noted.v1.TimeService.GetTimeEntry:output_type -> noted.v1.TimeEntry
+	162, // 477: noted.v1.TimeService.UpdateTimeEntry:output_type -> noted.v1.TimeEntry
+	240, // 478: noted.v1.TimeService.DeleteTimeEntry:output_type -> google.protobuf.Empty
+	17,  // 479: noted.v1.TimeService.BatchDeleteTimeEntries:output_type -> noted.v1.BatchDeleteResponse
+	168, // 480: noted.v1.TimeService.ListTimeEntries:output_type -> noted.v1.ListTimeEntriesResponse
+	162, // 481: noted.v1.TimeService.StartTimer:output_type -> noted.v1.TimeEntry
+	162, // 482: noted.v1.TimeService.StopTimer:output_type -> noted.v1.TimeEntry
+	172, // 483: noted.v1.TimeService.GetRunningTimer:output_type -> noted.v1.GetRunningTimerResponse
+	175, // 484: noted.v1.TimeService.SummarizeTime:output_type -> noted.v1.TimeSummary
+	179, // 485: noted.v1.AlarmService.CreateAlarm:output_type -> noted.v1.Alarm
+	179, // 486: noted.v1.AlarmService.GetAlarm:output_type -> noted.v1.Alarm
+	179, // 487: noted.v1.AlarmService.UpdateAlarm:output_type -> noted.v1.Alarm
+	240, // 488: noted.v1.AlarmService.DeleteAlarm:output_type -> google.protobuf.Empty
+	17,  // 489: noted.v1.AlarmService.BatchDeleteAlarms:output_type -> noted.v1.BatchDeleteResponse
+	185, // 490: noted.v1.AlarmService.ListAlarms:output_type -> noted.v1.ListAlarmsResponse
+	187, // 491: noted.v1.AlarmService.GetAlarmsVersion:output_type -> noted.v1.GetAlarmsVersionResponse
+	191, // 492: noted.v1.AlarmService.ListFires:output_type -> noted.v1.ListFiresResponse
+	194, // 493: noted.v1.HolidayService.GetHolidays:output_type -> noted.v1.GetHolidaysResponse
+	196, // 494: noted.v1.AccountService.SignInWithApple:output_type -> noted.v1.SignInWithAppleResponse
+	200, // 495: noted.v1.AccountService.LinkApple:output_type -> noted.v1.Account
+	200, // 496: noted.v1.AccountService.UnlinkApple:output_type -> noted.v1.Account
+	200, // 497: noted.v1.AccountService.GetAccount:output_type -> noted.v1.Account
+	205, // 498: noted.v1.AccountService.SignUp:output_type -> noted.v1.SignInResponse
+	205, // 499: noted.v1.AccountService.SignIn:output_type -> noted.v1.SignInResponse
+	200, // 500: noted.v1.AccountService.SetEmailPassword:output_type -> noted.v1.Account
+	209, // 501: noted.v1.AccountService.CreateToken:output_type -> noted.v1.CreateTokenResponse
+	211, // 502: noted.v1.AccountService.ListTokens:output_type -> noted.v1.ListTokensResponse
+	240, // 503: noted.v1.AccountService.RevokeToken:output_type -> google.protobuf.Empty
+	240, // 504: noted.v1.AccountService.DeleteAccount:output_type -> google.protobuf.Empty
+	200, // 505: noted.v1.AccountService.VerifyPurchase:output_type -> noted.v1.Account
+	213, // 506: noted.v1.AccountService.GetPairing:output_type -> noted.v1.Pairing
+	213, // 507: noted.v1.AccountService.ApprovePairing:output_type -> noted.v1.Pairing
+	240, // 508: noted.v1.AccountService.DenyPairing:output_type -> google.protobuf.Empty
+	217, // 509: noted.v1.CompassService.GetCompass:output_type -> noted.v1.Compass
+	217, // 510: noted.v1.CompassService.SetCompass:output_type -> noted.v1.Compass
+	221, // 511: noted.v1.CompassService.ListCompassRevisions:output_type -> noted.v1.ListCompassRevisionsResponse
+	222, // 512: noted.v1.PeopleService.UpsertPerson:output_type -> noted.v1.Person
+	222, // 513: noted.v1.PeopleService.GetPerson:output_type -> noted.v1.Person
+	226, // 514: noted.v1.PeopleService.ListPeople:output_type -> noted.v1.ListPeopleResponse
+	240, // 515: noted.v1.PeopleService.DeletePerson:output_type -> google.protobuf.Empty
+	17,  // 516: noted.v1.PeopleService.BatchDeletePeople:output_type -> noted.v1.BatchDeleteResponse
+	231, // 517: noted.v1.ExtractionService.ListPendingExtractions:output_type -> noted.v1.ListPendingExtractionsResponse
+	233, // 518: noted.v1.ExtractionService.SubmitExtraction:output_type -> noted.v1.SubmitExtractionResponse
+	386, // [386:519] is the sub-list for method output_type
+	253, // [253:386] is the sub-list for method input_type
+	253, // [253:253] is the sub-list for extension type_name
+	253, // [253:253] is the sub-list for extension extendee
+	0,   // [0:253] is the sub-list for field type_name
 }
 
 func init() { file_noted_v1_noted_proto_init() }
@@ -16049,25 +16910,25 @@ func file_noted_v1_noted_proto_init() {
 	if File_noted_v1_noted_proto != nil {
 		return
 	}
-	file_noted_v1_noted_proto_msgTypes[10].OneofWrappers = []any{}
-	file_noted_v1_noted_proto_msgTypes[26].OneofWrappers = []any{}
-	file_noted_v1_noted_proto_msgTypes[75].OneofWrappers = []any{}
-	file_noted_v1_noted_proto_msgTypes[88].OneofWrappers = []any{}
-	file_noted_v1_noted_proto_msgTypes[98].OneofWrappers = []any{
+	file_noted_v1_noted_proto_msgTypes[14].OneofWrappers = []any{}
+	file_noted_v1_noted_proto_msgTypes[30].OneofWrappers = []any{}
+	file_noted_v1_noted_proto_msgTypes[86].OneofWrappers = []any{}
+	file_noted_v1_noted_proto_msgTypes[101].OneofWrappers = []any{}
+	file_noted_v1_noted_proto_msgTypes[112].OneofWrappers = []any{
 		(*FocusItem_Event)(nil),
 		(*FocusItem_Task)(nil),
 	}
-	file_noted_v1_noted_proto_msgTypes[102].OneofWrappers = []any{}
-	file_noted_v1_noted_proto_msgTypes[127].OneofWrappers = []any{}
-	file_noted_v1_noted_proto_msgTypes[157].OneofWrappers = []any{}
-	file_noted_v1_noted_proto_msgTypes[162].OneofWrappers = []any{}
+	file_noted_v1_noted_proto_msgTypes[116].OneofWrappers = []any{}
+	file_noted_v1_noted_proto_msgTypes[141].OneofWrappers = []any{}
+	file_noted_v1_noted_proto_msgTypes[172].OneofWrappers = []any{}
+	file_noted_v1_noted_proto_msgTypes[177].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_noted_v1_noted_proto_rawDesc), len(file_noted_v1_noted_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   213,
+			NumMessages:   230,
 			NumExtensions: 0,
 			NumServices:   18,
 		},

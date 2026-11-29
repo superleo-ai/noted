@@ -20,12 +20,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	NoteService_CreateNote_FullMethodName  = "/noted.v1.NoteService/CreateNote"
-	NoteService_GetNote_FullMethodName     = "/noted.v1.NoteService/GetNote"
-	NoteService_UpdateNote_FullMethodName  = "/noted.v1.NoteService/UpdateNote"
-	NoteService_DeleteNote_FullMethodName  = "/noted.v1.NoteService/DeleteNote"
-	NoteService_ListNotes_FullMethodName   = "/noted.v1.NoteService/ListNotes"
-	NoteService_SearchNotes_FullMethodName = "/noted.v1.NoteService/SearchNotes"
+	NoteService_CreateNote_FullMethodName       = "/noted.v1.NoteService/CreateNote"
+	NoteService_GetNote_FullMethodName          = "/noted.v1.NoteService/GetNote"
+	NoteService_UpdateNote_FullMethodName       = "/noted.v1.NoteService/UpdateNote"
+	NoteService_DeleteNote_FullMethodName       = "/noted.v1.NoteService/DeleteNote"
+	NoteService_BatchCreateNotes_FullMethodName = "/noted.v1.NoteService/BatchCreateNotes"
+	NoteService_BatchDeleteNotes_FullMethodName = "/noted.v1.NoteService/BatchDeleteNotes"
+	NoteService_ListNotes_FullMethodName        = "/noted.v1.NoteService/ListNotes"
+	NoteService_SearchNotes_FullMethodName      = "/noted.v1.NoteService/SearchNotes"
 )
 
 // NoteServiceClient is the client API for NoteService service.
@@ -36,6 +38,8 @@ type NoteServiceClient interface {
 	GetNote(ctx context.Context, in *GetNoteRequest, opts ...grpc.CallOption) (*Note, error)
 	UpdateNote(ctx context.Context, in *UpdateNoteRequest, opts ...grpc.CallOption) (*Note, error)
 	DeleteNote(ctx context.Context, in *DeleteNoteRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BatchCreateNotes(ctx context.Context, in *BatchCreateNotesRequest, opts ...grpc.CallOption) (*BatchCreateNotesResponse, error)
+	BatchDeleteNotes(ctx context.Context, in *BatchDeleteNotesRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error)
 	ListNotes(ctx context.Context, in *ListNotesRequest, opts ...grpc.CallOption) (*ListNotesResponse, error)
 	SearchNotes(ctx context.Context, in *SearchNotesRequest, opts ...grpc.CallOption) (*SearchNotesResponse, error)
 }
@@ -88,6 +92,26 @@ func (c *noteServiceClient) DeleteNote(ctx context.Context, in *DeleteNoteReques
 	return out, nil
 }
 
+func (c *noteServiceClient) BatchCreateNotes(ctx context.Context, in *BatchCreateNotesRequest, opts ...grpc.CallOption) (*BatchCreateNotesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchCreateNotesResponse)
+	err := c.cc.Invoke(ctx, NoteService_BatchCreateNotes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *noteServiceClient) BatchDeleteNotes(ctx context.Context, in *BatchDeleteNotesRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDeleteResponse)
+	err := c.cc.Invoke(ctx, NoteService_BatchDeleteNotes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *noteServiceClient) ListNotes(ctx context.Context, in *ListNotesRequest, opts ...grpc.CallOption) (*ListNotesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListNotesResponse)
@@ -116,6 +140,8 @@ type NoteServiceServer interface {
 	GetNote(context.Context, *GetNoteRequest) (*Note, error)
 	UpdateNote(context.Context, *UpdateNoteRequest) (*Note, error)
 	DeleteNote(context.Context, *DeleteNoteRequest) (*emptypb.Empty, error)
+	BatchCreateNotes(context.Context, *BatchCreateNotesRequest) (*BatchCreateNotesResponse, error)
+	BatchDeleteNotes(context.Context, *BatchDeleteNotesRequest) (*BatchDeleteResponse, error)
 	ListNotes(context.Context, *ListNotesRequest) (*ListNotesResponse, error)
 	SearchNotes(context.Context, *SearchNotesRequest) (*SearchNotesResponse, error)
 	mustEmbedUnimplementedNoteServiceServer()
@@ -139,6 +165,12 @@ func (UnimplementedNoteServiceServer) UpdateNote(context.Context, *UpdateNoteReq
 }
 func (UnimplementedNoteServiceServer) DeleteNote(context.Context, *DeleteNoteRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteNote not implemented")
+}
+func (UnimplementedNoteServiceServer) BatchCreateNotes(context.Context, *BatchCreateNotesRequest) (*BatchCreateNotesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchCreateNotes not implemented")
+}
+func (UnimplementedNoteServiceServer) BatchDeleteNotes(context.Context, *BatchDeleteNotesRequest) (*BatchDeleteResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchDeleteNotes not implemented")
 }
 func (UnimplementedNoteServiceServer) ListNotes(context.Context, *ListNotesRequest) (*ListNotesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListNotes not implemented")
@@ -239,6 +271,42 @@ func _NoteService_DeleteNote_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _NoteService_BatchCreateNotes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchCreateNotesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NoteServiceServer).BatchCreateNotes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NoteService_BatchCreateNotes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NoteServiceServer).BatchCreateNotes(ctx, req.(*BatchCreateNotesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NoteService_BatchDeleteNotes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDeleteNotesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NoteServiceServer).BatchDeleteNotes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NoteService_BatchDeleteNotes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NoteServiceServer).BatchDeleteNotes(ctx, req.(*BatchDeleteNotesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _NoteService_ListNotes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListNotesRequest)
 	if err := dec(in); err != nil {
@@ -299,6 +367,14 @@ var NoteService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _NoteService_DeleteNote_Handler,
 		},
 		{
+			MethodName: "BatchCreateNotes",
+			Handler:    _NoteService_BatchCreateNotes_Handler,
+		},
+		{
+			MethodName: "BatchDeleteNotes",
+			Handler:    _NoteService_BatchDeleteNotes_Handler,
+		},
+		{
 			MethodName: "ListNotes",
 			Handler:    _NoteService_ListNotes_Handler,
 		},
@@ -312,21 +388,25 @@ var NoteService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	CalendarService_CreateEvent_FullMethodName    = "/noted.v1.CalendarService/CreateEvent"
-	CalendarService_GetEvent_FullMethodName       = "/noted.v1.CalendarService/GetEvent"
-	CalendarService_UpdateEvent_FullMethodName    = "/noted.v1.CalendarService/UpdateEvent"
-	CalendarService_DeleteEvent_FullMethodName    = "/noted.v1.CalendarService/DeleteEvent"
-	CalendarService_ListEvents_FullMethodName     = "/noted.v1.CalendarService/ListEvents"
-	CalendarService_CreateTask_FullMethodName     = "/noted.v1.CalendarService/CreateTask"
-	CalendarService_GetTask_FullMethodName        = "/noted.v1.CalendarService/GetTask"
-	CalendarService_UpdateTask_FullMethodName     = "/noted.v1.CalendarService/UpdateTask"
-	CalendarService_DeleteTask_FullMethodName     = "/noted.v1.CalendarService/DeleteTask"
-	CalendarService_ListTasks_FullMethodName      = "/noted.v1.CalendarService/ListTasks"
-	CalendarService_LogTaskWork_FullMethodName    = "/noted.v1.CalendarService/LogTaskWork"
-	CalendarService_ListTaskWork_FullMethodName   = "/noted.v1.CalendarService/ListTaskWork"
-	CalendarService_DeleteTaskWork_FullMethodName = "/noted.v1.CalendarService/DeleteTaskWork"
-	CalendarService_WatchReminders_FullMethodName = "/noted.v1.CalendarService/WatchReminders"
-	CalendarService_ListReminders_FullMethodName  = "/noted.v1.CalendarService/ListReminders"
+	CalendarService_CreateEvent_FullMethodName       = "/noted.v1.CalendarService/CreateEvent"
+	CalendarService_GetEvent_FullMethodName          = "/noted.v1.CalendarService/GetEvent"
+	CalendarService_UpdateEvent_FullMethodName       = "/noted.v1.CalendarService/UpdateEvent"
+	CalendarService_DeleteEvent_FullMethodName       = "/noted.v1.CalendarService/DeleteEvent"
+	CalendarService_BatchCreateEvents_FullMethodName = "/noted.v1.CalendarService/BatchCreateEvents"
+	CalendarService_BatchDeleteEvents_FullMethodName = "/noted.v1.CalendarService/BatchDeleteEvents"
+	CalendarService_ListEvents_FullMethodName        = "/noted.v1.CalendarService/ListEvents"
+	CalendarService_CreateTask_FullMethodName        = "/noted.v1.CalendarService/CreateTask"
+	CalendarService_GetTask_FullMethodName           = "/noted.v1.CalendarService/GetTask"
+	CalendarService_UpdateTask_FullMethodName        = "/noted.v1.CalendarService/UpdateTask"
+	CalendarService_DeleteTask_FullMethodName        = "/noted.v1.CalendarService/DeleteTask"
+	CalendarService_BatchCreateTasks_FullMethodName  = "/noted.v1.CalendarService/BatchCreateTasks"
+	CalendarService_BatchDeleteTasks_FullMethodName  = "/noted.v1.CalendarService/BatchDeleteTasks"
+	CalendarService_ListTasks_FullMethodName         = "/noted.v1.CalendarService/ListTasks"
+	CalendarService_LogTaskWork_FullMethodName       = "/noted.v1.CalendarService/LogTaskWork"
+	CalendarService_ListTaskWork_FullMethodName      = "/noted.v1.CalendarService/ListTaskWork"
+	CalendarService_DeleteTaskWork_FullMethodName    = "/noted.v1.CalendarService/DeleteTaskWork"
+	CalendarService_WatchReminders_FullMethodName    = "/noted.v1.CalendarService/WatchReminders"
+	CalendarService_ListReminders_FullMethodName     = "/noted.v1.CalendarService/ListReminders"
 )
 
 // CalendarServiceClient is the client API for CalendarService service.
@@ -337,11 +417,15 @@ type CalendarServiceClient interface {
 	GetEvent(ctx context.Context, in *GetEventRequest, opts ...grpc.CallOption) (*Event, error)
 	UpdateEvent(ctx context.Context, in *UpdateEventRequest, opts ...grpc.CallOption) (*Event, error)
 	DeleteEvent(ctx context.Context, in *DeleteEventRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BatchCreateEvents(ctx context.Context, in *BatchCreateEventsRequest, opts ...grpc.CallOption) (*BatchCreateEventsResponse, error)
+	BatchDeleteEvents(ctx context.Context, in *BatchDeleteEventsRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error)
 	ListEvents(ctx context.Context, in *ListEventsRequest, opts ...grpc.CallOption) (*ListEventsResponse, error)
 	CreateTask(ctx context.Context, in *CreateTaskRequest, opts ...grpc.CallOption) (*Task, error)
 	GetTask(ctx context.Context, in *GetTaskRequest, opts ...grpc.CallOption) (*Task, error)
 	UpdateTask(ctx context.Context, in *UpdateTaskRequest, opts ...grpc.CallOption) (*Task, error)
 	DeleteTask(ctx context.Context, in *DeleteTaskRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BatchCreateTasks(ctx context.Context, in *BatchCreateTasksRequest, opts ...grpc.CallOption) (*BatchCreateTasksResponse, error)
+	BatchDeleteTasks(ctx context.Context, in *BatchDeleteTasksRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error)
 	ListTasks(ctx context.Context, in *ListTasksRequest, opts ...grpc.CallOption) (*ListTasksResponse, error)
 	// Logs a sitting on a task and returns the task with its new totals.
 	LogTaskWork(ctx context.Context, in *LogTaskWorkRequest, opts ...grpc.CallOption) (*Task, error)
@@ -403,6 +487,26 @@ func (c *calendarServiceClient) DeleteEvent(ctx context.Context, in *DeleteEvent
 	return out, nil
 }
 
+func (c *calendarServiceClient) BatchCreateEvents(ctx context.Context, in *BatchCreateEventsRequest, opts ...grpc.CallOption) (*BatchCreateEventsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchCreateEventsResponse)
+	err := c.cc.Invoke(ctx, CalendarService_BatchCreateEvents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calendarServiceClient) BatchDeleteEvents(ctx context.Context, in *BatchDeleteEventsRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDeleteResponse)
+	err := c.cc.Invoke(ctx, CalendarService_BatchDeleteEvents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *calendarServiceClient) ListEvents(ctx context.Context, in *ListEventsRequest, opts ...grpc.CallOption) (*ListEventsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListEventsResponse)
@@ -447,6 +551,26 @@ func (c *calendarServiceClient) DeleteTask(ctx context.Context, in *DeleteTaskRe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, CalendarService_DeleteTask_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calendarServiceClient) BatchCreateTasks(ctx context.Context, in *BatchCreateTasksRequest, opts ...grpc.CallOption) (*BatchCreateTasksResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchCreateTasksResponse)
+	err := c.cc.Invoke(ctx, CalendarService_BatchCreateTasks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calendarServiceClient) BatchDeleteTasks(ctx context.Context, in *BatchDeleteTasksRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDeleteResponse)
+	err := c.cc.Invoke(ctx, CalendarService_BatchDeleteTasks_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -530,11 +654,15 @@ type CalendarServiceServer interface {
 	GetEvent(context.Context, *GetEventRequest) (*Event, error)
 	UpdateEvent(context.Context, *UpdateEventRequest) (*Event, error)
 	DeleteEvent(context.Context, *DeleteEventRequest) (*emptypb.Empty, error)
+	BatchCreateEvents(context.Context, *BatchCreateEventsRequest) (*BatchCreateEventsResponse, error)
+	BatchDeleteEvents(context.Context, *BatchDeleteEventsRequest) (*BatchDeleteResponse, error)
 	ListEvents(context.Context, *ListEventsRequest) (*ListEventsResponse, error)
 	CreateTask(context.Context, *CreateTaskRequest) (*Task, error)
 	GetTask(context.Context, *GetTaskRequest) (*Task, error)
 	UpdateTask(context.Context, *UpdateTaskRequest) (*Task, error)
 	DeleteTask(context.Context, *DeleteTaskRequest) (*emptypb.Empty, error)
+	BatchCreateTasks(context.Context, *BatchCreateTasksRequest) (*BatchCreateTasksResponse, error)
+	BatchDeleteTasks(context.Context, *BatchDeleteTasksRequest) (*BatchDeleteResponse, error)
 	ListTasks(context.Context, *ListTasksRequest) (*ListTasksResponse, error)
 	// Logs a sitting on a task and returns the task with its new totals.
 	LogTaskWork(context.Context, *LogTaskWorkRequest) (*Task, error)
@@ -568,6 +696,12 @@ func (UnimplementedCalendarServiceServer) UpdateEvent(context.Context, *UpdateEv
 func (UnimplementedCalendarServiceServer) DeleteEvent(context.Context, *DeleteEventRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteEvent not implemented")
 }
+func (UnimplementedCalendarServiceServer) BatchCreateEvents(context.Context, *BatchCreateEventsRequest) (*BatchCreateEventsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchCreateEvents not implemented")
+}
+func (UnimplementedCalendarServiceServer) BatchDeleteEvents(context.Context, *BatchDeleteEventsRequest) (*BatchDeleteResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchDeleteEvents not implemented")
+}
 func (UnimplementedCalendarServiceServer) ListEvents(context.Context, *ListEventsRequest) (*ListEventsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListEvents not implemented")
 }
@@ -582,6 +716,12 @@ func (UnimplementedCalendarServiceServer) UpdateTask(context.Context, *UpdateTas
 }
 func (UnimplementedCalendarServiceServer) DeleteTask(context.Context, *DeleteTaskRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteTask not implemented")
+}
+func (UnimplementedCalendarServiceServer) BatchCreateTasks(context.Context, *BatchCreateTasksRequest) (*BatchCreateTasksResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchCreateTasks not implemented")
+}
+func (UnimplementedCalendarServiceServer) BatchDeleteTasks(context.Context, *BatchDeleteTasksRequest) (*BatchDeleteResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchDeleteTasks not implemented")
 }
 func (UnimplementedCalendarServiceServer) ListTasks(context.Context, *ListTasksRequest) (*ListTasksResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListTasks not implemented")
@@ -694,6 +834,42 @@ func _CalendarService_DeleteEvent_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CalendarService_BatchCreateEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchCreateEventsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalendarServiceServer).BatchCreateEvents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalendarService_BatchCreateEvents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalendarServiceServer).BatchCreateEvents(ctx, req.(*BatchCreateEventsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalendarService_BatchDeleteEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDeleteEventsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalendarServiceServer).BatchDeleteEvents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalendarService_BatchDeleteEvents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalendarServiceServer).BatchDeleteEvents(ctx, req.(*BatchDeleteEventsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _CalendarService_ListEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListEventsRequest)
 	if err := dec(in); err != nil {
@@ -780,6 +956,42 @@ func _CalendarService_DeleteTask_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(CalendarServiceServer).DeleteTask(ctx, req.(*DeleteTaskRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalendarService_BatchCreateTasks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchCreateTasksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalendarServiceServer).BatchCreateTasks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalendarService_BatchCreateTasks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalendarServiceServer).BatchCreateTasks(ctx, req.(*BatchCreateTasksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalendarService_BatchDeleteTasks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDeleteTasksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalendarServiceServer).BatchDeleteTasks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalendarService_BatchDeleteTasks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalendarServiceServer).BatchDeleteTasks(ctx, req.(*BatchDeleteTasksRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -909,6 +1121,14 @@ var CalendarService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _CalendarService_DeleteEvent_Handler,
 		},
 		{
+			MethodName: "BatchCreateEvents",
+			Handler:    _CalendarService_BatchCreateEvents_Handler,
+		},
+		{
+			MethodName: "BatchDeleteEvents",
+			Handler:    _CalendarService_BatchDeleteEvents_Handler,
+		},
+		{
 			MethodName: "ListEvents",
 			Handler:    _CalendarService_ListEvents_Handler,
 		},
@@ -927,6 +1147,14 @@ var CalendarService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteTask",
 			Handler:    _CalendarService_DeleteTask_Handler,
+		},
+		{
+			MethodName: "BatchCreateTasks",
+			Handler:    _CalendarService_BatchCreateTasks_Handler,
+		},
+		{
+			MethodName: "BatchDeleteTasks",
+			Handler:    _CalendarService_BatchDeleteTasks_Handler,
 		},
 		{
 			MethodName: "ListTasks",
@@ -1600,6 +1828,7 @@ const (
 	GoalService_GetGoal_FullMethodName          = "/noted.v1.GoalService/GetGoal"
 	GoalService_UpdateGoal_FullMethodName       = "/noted.v1.GoalService/UpdateGoal"
 	GoalService_DeleteGoal_FullMethodName       = "/noted.v1.GoalService/DeleteGoal"
+	GoalService_BatchDeleteGoals_FullMethodName = "/noted.v1.GoalService/BatchDeleteGoals"
 	GoalService_ListGoals_FullMethodName        = "/noted.v1.GoalService/ListGoals"
 	GoalService_RecordCheckIn_FullMethodName    = "/noted.v1.GoalService/RecordCheckIn"
 	GoalService_DeleteCheckIn_FullMethodName    = "/noted.v1.GoalService/DeleteCheckIn"
@@ -1615,6 +1844,7 @@ type GoalServiceClient interface {
 	GetGoal(ctx context.Context, in *GetGoalRequest, opts ...grpc.CallOption) (*Goal, error)
 	UpdateGoal(ctx context.Context, in *UpdateGoalRequest, opts ...grpc.CallOption) (*Goal, error)
 	DeleteGoal(ctx context.Context, in *DeleteGoalRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BatchDeleteGoals(ctx context.Context, in *BatchDeleteGoalsRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error)
 	ListGoals(ctx context.Context, in *ListGoalsRequest, opts ...grpc.CallOption) (*ListGoalsResponse, error)
 	RecordCheckIn(ctx context.Context, in *RecordCheckInRequest, opts ...grpc.CallOption) (*RecordCheckInResponse, error)
 	// Undo a check-in; returns the goal with fresh progress. FAILED_PRECONDITION
@@ -1666,6 +1896,16 @@ func (c *goalServiceClient) DeleteGoal(ctx context.Context, in *DeleteGoalReques
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, GoalService_DeleteGoal_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *goalServiceClient) BatchDeleteGoals(ctx context.Context, in *BatchDeleteGoalsRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDeleteResponse)
+	err := c.cc.Invoke(ctx, GoalService_BatchDeleteGoals_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1730,6 +1970,7 @@ type GoalServiceServer interface {
 	GetGoal(context.Context, *GetGoalRequest) (*Goal, error)
 	UpdateGoal(context.Context, *UpdateGoalRequest) (*Goal, error)
 	DeleteGoal(context.Context, *DeleteGoalRequest) (*emptypb.Empty, error)
+	BatchDeleteGoals(context.Context, *BatchDeleteGoalsRequest) (*BatchDeleteResponse, error)
 	ListGoals(context.Context, *ListGoalsRequest) (*ListGoalsResponse, error)
 	RecordCheckIn(context.Context, *RecordCheckInRequest) (*RecordCheckInResponse, error)
 	// Undo a check-in; returns the goal with fresh progress. FAILED_PRECONDITION
@@ -1758,6 +1999,9 @@ func (UnimplementedGoalServiceServer) UpdateGoal(context.Context, *UpdateGoalReq
 }
 func (UnimplementedGoalServiceServer) DeleteGoal(context.Context, *DeleteGoalRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteGoal not implemented")
+}
+func (UnimplementedGoalServiceServer) BatchDeleteGoals(context.Context, *BatchDeleteGoalsRequest) (*BatchDeleteResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchDeleteGoals not implemented")
 }
 func (UnimplementedGoalServiceServer) ListGoals(context.Context, *ListGoalsRequest) (*ListGoalsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListGoals not implemented")
@@ -1863,6 +2107,24 @@ func _GoalService_DeleteGoal_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(GoalServiceServer).DeleteGoal(ctx, req.(*DeleteGoalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GoalService_BatchDeleteGoals_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDeleteGoalsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GoalServiceServer).BatchDeleteGoals(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GoalService_BatchDeleteGoals_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GoalServiceServer).BatchDeleteGoals(ctx, req.(*BatchDeleteGoalsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1981,6 +2243,10 @@ var GoalService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _GoalService_DeleteGoal_Handler,
 		},
 		{
+			MethodName: "BatchDeleteGoals",
+			Handler:    _GoalService_BatchDeleteGoals_Handler,
+		},
+		{
 			MethodName: "ListGoals",
 			Handler:    _GoalService_ListGoals_Handler,
 		},
@@ -2010,9 +2276,11 @@ const (
 	ObjectiveService_GetObjective_FullMethodName              = "/noted.v1.ObjectiveService/GetObjective"
 	ObjectiveService_UpdateObjective_FullMethodName           = "/noted.v1.ObjectiveService/UpdateObjective"
 	ObjectiveService_DeleteObjective_FullMethodName           = "/noted.v1.ObjectiveService/DeleteObjective"
+	ObjectiveService_BatchDeleteObjectives_FullMethodName     = "/noted.v1.ObjectiveService/BatchDeleteObjectives"
 	ObjectiveService_ListObjectives_FullMethodName            = "/noted.v1.ObjectiveService/ListObjectives"
 	ObjectiveService_RecordMeasurement_FullMethodName         = "/noted.v1.ObjectiveService/RecordMeasurement"
 	ObjectiveService_DeleteMeasurement_FullMethodName         = "/noted.v1.ObjectiveService/DeleteMeasurement"
+	ObjectiveService_BatchDeleteMeasurements_FullMethodName   = "/noted.v1.ObjectiveService/BatchDeleteMeasurements"
 	ObjectiveService_ListMeasurements_FullMethodName          = "/noted.v1.ObjectiveService/ListMeasurements"
 	ObjectiveService_SetObjectiveMilestoneDone_FullMethodName = "/noted.v1.ObjectiveService/SetObjectiveMilestoneDone"
 )
@@ -2025,10 +2293,12 @@ type ObjectiveServiceClient interface {
 	GetObjective(ctx context.Context, in *GetObjectiveRequest, opts ...grpc.CallOption) (*Objective, error)
 	UpdateObjective(ctx context.Context, in *UpdateObjectiveRequest, opts ...grpc.CallOption) (*Objective, error)
 	DeleteObjective(ctx context.Context, in *DeleteObjectiveRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BatchDeleteObjectives(ctx context.Context, in *BatchDeleteObjectivesRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error)
 	ListObjectives(ctx context.Context, in *ListObjectivesRequest, opts ...grpc.CallOption) (*ListObjectivesResponse, error)
 	// Records a reading of the objective's metric and returns the objective with its new progress.
 	RecordMeasurement(ctx context.Context, in *RecordMeasurementRequest, opts ...grpc.CallOption) (*Objective, error)
 	DeleteMeasurement(ctx context.Context, in *DeleteMeasurementRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BatchDeleteMeasurements(ctx context.Context, in *BatchDeleteMeasurementsRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error)
 	ListMeasurements(ctx context.Context, in *ListMeasurementsRequest, opts ...grpc.CallOption) (*ListMeasurementsResponse, error)
 	// Ticks (or unticks) one of the objective's milestones and returns the
 	// objective with its new progress.
@@ -2083,6 +2353,16 @@ func (c *objectiveServiceClient) DeleteObjective(ctx context.Context, in *Delete
 	return out, nil
 }
 
+func (c *objectiveServiceClient) BatchDeleteObjectives(ctx context.Context, in *BatchDeleteObjectivesRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDeleteResponse)
+	err := c.cc.Invoke(ctx, ObjectiveService_BatchDeleteObjectives_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *objectiveServiceClient) ListObjectives(ctx context.Context, in *ListObjectivesRequest, opts ...grpc.CallOption) (*ListObjectivesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListObjectivesResponse)
@@ -2107,6 +2387,16 @@ func (c *objectiveServiceClient) DeleteMeasurement(ctx context.Context, in *Dele
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, ObjectiveService_DeleteMeasurement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *objectiveServiceClient) BatchDeleteMeasurements(ctx context.Context, in *BatchDeleteMeasurementsRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDeleteResponse)
+	err := c.cc.Invoke(ctx, ObjectiveService_BatchDeleteMeasurements_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -2141,10 +2431,12 @@ type ObjectiveServiceServer interface {
 	GetObjective(context.Context, *GetObjectiveRequest) (*Objective, error)
 	UpdateObjective(context.Context, *UpdateObjectiveRequest) (*Objective, error)
 	DeleteObjective(context.Context, *DeleteObjectiveRequest) (*emptypb.Empty, error)
+	BatchDeleteObjectives(context.Context, *BatchDeleteObjectivesRequest) (*BatchDeleteResponse, error)
 	ListObjectives(context.Context, *ListObjectivesRequest) (*ListObjectivesResponse, error)
 	// Records a reading of the objective's metric and returns the objective with its new progress.
 	RecordMeasurement(context.Context, *RecordMeasurementRequest) (*Objective, error)
 	DeleteMeasurement(context.Context, *DeleteMeasurementRequest) (*emptypb.Empty, error)
+	BatchDeleteMeasurements(context.Context, *BatchDeleteMeasurementsRequest) (*BatchDeleteResponse, error)
 	ListMeasurements(context.Context, *ListMeasurementsRequest) (*ListMeasurementsResponse, error)
 	// Ticks (or unticks) one of the objective's milestones and returns the
 	// objective with its new progress.
@@ -2171,6 +2463,9 @@ func (UnimplementedObjectiveServiceServer) UpdateObjective(context.Context, *Upd
 func (UnimplementedObjectiveServiceServer) DeleteObjective(context.Context, *DeleteObjectiveRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteObjective not implemented")
 }
+func (UnimplementedObjectiveServiceServer) BatchDeleteObjectives(context.Context, *BatchDeleteObjectivesRequest) (*BatchDeleteResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchDeleteObjectives not implemented")
+}
 func (UnimplementedObjectiveServiceServer) ListObjectives(context.Context, *ListObjectivesRequest) (*ListObjectivesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListObjectives not implemented")
 }
@@ -2179,6 +2474,9 @@ func (UnimplementedObjectiveServiceServer) RecordMeasurement(context.Context, *R
 }
 func (UnimplementedObjectiveServiceServer) DeleteMeasurement(context.Context, *DeleteMeasurementRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteMeasurement not implemented")
+}
+func (UnimplementedObjectiveServiceServer) BatchDeleteMeasurements(context.Context, *BatchDeleteMeasurementsRequest) (*BatchDeleteResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchDeleteMeasurements not implemented")
 }
 func (UnimplementedObjectiveServiceServer) ListMeasurements(context.Context, *ListMeasurementsRequest) (*ListMeasurementsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListMeasurements not implemented")
@@ -2279,6 +2577,24 @@ func _ObjectiveService_DeleteObjective_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ObjectiveService_BatchDeleteObjectives_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDeleteObjectivesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ObjectiveServiceServer).BatchDeleteObjectives(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ObjectiveService_BatchDeleteObjectives_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ObjectiveServiceServer).BatchDeleteObjectives(ctx, req.(*BatchDeleteObjectivesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ObjectiveService_ListObjectives_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListObjectivesRequest)
 	if err := dec(in); err != nil {
@@ -2329,6 +2645,24 @@ func _ObjectiveService_DeleteMeasurement_Handler(srv interface{}, ctx context.Co
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ObjectiveServiceServer).DeleteMeasurement(ctx, req.(*DeleteMeasurementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ObjectiveService_BatchDeleteMeasurements_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDeleteMeasurementsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ObjectiveServiceServer).BatchDeleteMeasurements(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ObjectiveService_BatchDeleteMeasurements_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ObjectiveServiceServer).BatchDeleteMeasurements(ctx, req.(*BatchDeleteMeasurementsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2393,6 +2727,10 @@ var ObjectiveService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ObjectiveService_DeleteObjective_Handler,
 		},
 		{
+			MethodName: "BatchDeleteObjectives",
+			Handler:    _ObjectiveService_BatchDeleteObjectives_Handler,
+		},
+		{
 			MethodName: "ListObjectives",
 			Handler:    _ObjectiveService_ListObjectives_Handler,
 		},
@@ -2403,6 +2741,10 @@ var ObjectiveService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteMeasurement",
 			Handler:    _ObjectiveService_DeleteMeasurement_Handler,
+		},
+		{
+			MethodName: "BatchDeleteMeasurements",
+			Handler:    _ObjectiveService_BatchDeleteMeasurements_Handler,
 		},
 		{
 			MethodName: "ListMeasurements",
@@ -2418,11 +2760,12 @@ var ObjectiveService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	ProjectService_CreateProject_FullMethodName = "/noted.v1.ProjectService/CreateProject"
-	ProjectService_GetProject_FullMethodName    = "/noted.v1.ProjectService/GetProject"
-	ProjectService_UpdateProject_FullMethodName = "/noted.v1.ProjectService/UpdateProject"
-	ProjectService_DeleteProject_FullMethodName = "/noted.v1.ProjectService/DeleteProject"
-	ProjectService_ListProjects_FullMethodName  = "/noted.v1.ProjectService/ListProjects"
+	ProjectService_CreateProject_FullMethodName       = "/noted.v1.ProjectService/CreateProject"
+	ProjectService_GetProject_FullMethodName          = "/noted.v1.ProjectService/GetProject"
+	ProjectService_UpdateProject_FullMethodName       = "/noted.v1.ProjectService/UpdateProject"
+	ProjectService_DeleteProject_FullMethodName       = "/noted.v1.ProjectService/DeleteProject"
+	ProjectService_BatchDeleteProjects_FullMethodName = "/noted.v1.ProjectService/BatchDeleteProjects"
+	ProjectService_ListProjects_FullMethodName        = "/noted.v1.ProjectService/ListProjects"
 )
 
 // ProjectServiceClient is the client API for ProjectService service.
@@ -2433,6 +2776,7 @@ type ProjectServiceClient interface {
 	GetProject(ctx context.Context, in *GetProjectRequest, opts ...grpc.CallOption) (*ProjectDetail, error)
 	UpdateProject(ctx context.Context, in *UpdateProjectRequest, opts ...grpc.CallOption) (*Project, error)
 	DeleteProject(ctx context.Context, in *DeleteProjectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BatchDeleteProjects(ctx context.Context, in *BatchDeleteProjectsRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error)
 	ListProjects(ctx context.Context, in *ListProjectsRequest, opts ...grpc.CallOption) (*ListProjectsResponse, error)
 }
 
@@ -2484,6 +2828,16 @@ func (c *projectServiceClient) DeleteProject(ctx context.Context, in *DeleteProj
 	return out, nil
 }
 
+func (c *projectServiceClient) BatchDeleteProjects(ctx context.Context, in *BatchDeleteProjectsRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDeleteResponse)
+	err := c.cc.Invoke(ctx, ProjectService_BatchDeleteProjects_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *projectServiceClient) ListProjects(ctx context.Context, in *ListProjectsRequest, opts ...grpc.CallOption) (*ListProjectsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListProjectsResponse)
@@ -2502,6 +2856,7 @@ type ProjectServiceServer interface {
 	GetProject(context.Context, *GetProjectRequest) (*ProjectDetail, error)
 	UpdateProject(context.Context, *UpdateProjectRequest) (*Project, error)
 	DeleteProject(context.Context, *DeleteProjectRequest) (*emptypb.Empty, error)
+	BatchDeleteProjects(context.Context, *BatchDeleteProjectsRequest) (*BatchDeleteResponse, error)
 	ListProjects(context.Context, *ListProjectsRequest) (*ListProjectsResponse, error)
 	mustEmbedUnimplementedProjectServiceServer()
 }
@@ -2524,6 +2879,9 @@ func (UnimplementedProjectServiceServer) UpdateProject(context.Context, *UpdateP
 }
 func (UnimplementedProjectServiceServer) DeleteProject(context.Context, *DeleteProjectRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteProject not implemented")
+}
+func (UnimplementedProjectServiceServer) BatchDeleteProjects(context.Context, *BatchDeleteProjectsRequest) (*BatchDeleteResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchDeleteProjects not implemented")
 }
 func (UnimplementedProjectServiceServer) ListProjects(context.Context, *ListProjectsRequest) (*ListProjectsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListProjects not implemented")
@@ -2621,6 +2979,24 @@ func _ProjectService_DeleteProject_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProjectService_BatchDeleteProjects_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDeleteProjectsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProjectServiceServer).BatchDeleteProjects(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProjectService_BatchDeleteProjects_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProjectServiceServer).BatchDeleteProjects(ctx, req.(*BatchDeleteProjectsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ProjectService_ListProjects_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListProjectsRequest)
 	if err := dec(in); err != nil {
@@ -2661,6 +3037,10 @@ var ProjectService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteProject",
 			Handler:    _ProjectService_DeleteProject_Handler,
+		},
+		{
+			MethodName: "BatchDeleteProjects",
+			Handler:    _ProjectService_BatchDeleteProjects_Handler,
 		},
 		{
 			MethodName: "ListProjects",
@@ -3803,15 +4183,16 @@ var HoldingService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	TimeService_CreateTimeEntry_FullMethodName = "/noted.v1.TimeService/CreateTimeEntry"
-	TimeService_GetTimeEntry_FullMethodName    = "/noted.v1.TimeService/GetTimeEntry"
-	TimeService_UpdateTimeEntry_FullMethodName = "/noted.v1.TimeService/UpdateTimeEntry"
-	TimeService_DeleteTimeEntry_FullMethodName = "/noted.v1.TimeService/DeleteTimeEntry"
-	TimeService_ListTimeEntries_FullMethodName = "/noted.v1.TimeService/ListTimeEntries"
-	TimeService_StartTimer_FullMethodName      = "/noted.v1.TimeService/StartTimer"
-	TimeService_StopTimer_FullMethodName       = "/noted.v1.TimeService/StopTimer"
-	TimeService_GetRunningTimer_FullMethodName = "/noted.v1.TimeService/GetRunningTimer"
-	TimeService_SummarizeTime_FullMethodName   = "/noted.v1.TimeService/SummarizeTime"
+	TimeService_CreateTimeEntry_FullMethodName        = "/noted.v1.TimeService/CreateTimeEntry"
+	TimeService_GetTimeEntry_FullMethodName           = "/noted.v1.TimeService/GetTimeEntry"
+	TimeService_UpdateTimeEntry_FullMethodName        = "/noted.v1.TimeService/UpdateTimeEntry"
+	TimeService_DeleteTimeEntry_FullMethodName        = "/noted.v1.TimeService/DeleteTimeEntry"
+	TimeService_BatchDeleteTimeEntries_FullMethodName = "/noted.v1.TimeService/BatchDeleteTimeEntries"
+	TimeService_ListTimeEntries_FullMethodName        = "/noted.v1.TimeService/ListTimeEntries"
+	TimeService_StartTimer_FullMethodName             = "/noted.v1.TimeService/StartTimer"
+	TimeService_StopTimer_FullMethodName              = "/noted.v1.TimeService/StopTimer"
+	TimeService_GetRunningTimer_FullMethodName        = "/noted.v1.TimeService/GetRunningTimer"
+	TimeService_SummarizeTime_FullMethodName          = "/noted.v1.TimeService/SummarizeTime"
 )
 
 // TimeServiceClient is the client API for TimeService service.
@@ -3822,6 +4203,7 @@ type TimeServiceClient interface {
 	GetTimeEntry(ctx context.Context, in *GetTimeEntryRequest, opts ...grpc.CallOption) (*TimeEntry, error)
 	UpdateTimeEntry(ctx context.Context, in *UpdateTimeEntryRequest, opts ...grpc.CallOption) (*TimeEntry, error)
 	DeleteTimeEntry(ctx context.Context, in *DeleteTimeEntryRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BatchDeleteTimeEntries(ctx context.Context, in *BatchDeleteTimeEntriesRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error)
 	ListTimeEntries(ctx context.Context, in *ListTimeEntriesRequest, opts ...grpc.CallOption) (*ListTimeEntriesResponse, error)
 	// Starts a timer: a running entry from now. FAILED_PRECONDITION, naming the
 	// running one, if the user already has a timer running.
@@ -3875,6 +4257,16 @@ func (c *timeServiceClient) DeleteTimeEntry(ctx context.Context, in *DeleteTimeE
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, TimeService_DeleteTimeEntry_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *timeServiceClient) BatchDeleteTimeEntries(ctx context.Context, in *BatchDeleteTimeEntriesRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDeleteResponse)
+	err := c.cc.Invoke(ctx, TimeService_BatchDeleteTimeEntries_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -3939,6 +4331,7 @@ type TimeServiceServer interface {
 	GetTimeEntry(context.Context, *GetTimeEntryRequest) (*TimeEntry, error)
 	UpdateTimeEntry(context.Context, *UpdateTimeEntryRequest) (*TimeEntry, error)
 	DeleteTimeEntry(context.Context, *DeleteTimeEntryRequest) (*emptypb.Empty, error)
+	BatchDeleteTimeEntries(context.Context, *BatchDeleteTimeEntriesRequest) (*BatchDeleteResponse, error)
 	ListTimeEntries(context.Context, *ListTimeEntriesRequest) (*ListTimeEntriesResponse, error)
 	// Starts a timer: a running entry from now. FAILED_PRECONDITION, naming the
 	// running one, if the user already has a timer running.
@@ -3969,6 +4362,9 @@ func (UnimplementedTimeServiceServer) UpdateTimeEntry(context.Context, *UpdateTi
 }
 func (UnimplementedTimeServiceServer) DeleteTimeEntry(context.Context, *DeleteTimeEntryRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteTimeEntry not implemented")
+}
+func (UnimplementedTimeServiceServer) BatchDeleteTimeEntries(context.Context, *BatchDeleteTimeEntriesRequest) (*BatchDeleteResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchDeleteTimeEntries not implemented")
 }
 func (UnimplementedTimeServiceServer) ListTimeEntries(context.Context, *ListTimeEntriesRequest) (*ListTimeEntriesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListTimeEntries not implemented")
@@ -4074,6 +4470,24 @@ func _TimeService_DeleteTimeEntry_Handler(srv interface{}, ctx context.Context, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(TimeServiceServer).DeleteTimeEntry(ctx, req.(*DeleteTimeEntryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TimeService_BatchDeleteTimeEntries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDeleteTimeEntriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TimeServiceServer).BatchDeleteTimeEntries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TimeService_BatchDeleteTimeEntries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TimeServiceServer).BatchDeleteTimeEntries(ctx, req.(*BatchDeleteTimeEntriesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -4192,6 +4606,10 @@ var TimeService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _TimeService_DeleteTimeEntry_Handler,
 		},
 		{
+			MethodName: "BatchDeleteTimeEntries",
+			Handler:    _TimeService_BatchDeleteTimeEntries_Handler,
+		},
+		{
 			MethodName: "ListTimeEntries",
 			Handler:    _TimeService_ListTimeEntries_Handler,
 		},
@@ -4217,13 +4635,14 @@ var TimeService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	AlarmService_CreateAlarm_FullMethodName      = "/noted.v1.AlarmService/CreateAlarm"
-	AlarmService_GetAlarm_FullMethodName         = "/noted.v1.AlarmService/GetAlarm"
-	AlarmService_UpdateAlarm_FullMethodName      = "/noted.v1.AlarmService/UpdateAlarm"
-	AlarmService_DeleteAlarm_FullMethodName      = "/noted.v1.AlarmService/DeleteAlarm"
-	AlarmService_ListAlarms_FullMethodName       = "/noted.v1.AlarmService/ListAlarms"
-	AlarmService_GetAlarmsVersion_FullMethodName = "/noted.v1.AlarmService/GetAlarmsVersion"
-	AlarmService_ListFires_FullMethodName        = "/noted.v1.AlarmService/ListFires"
+	AlarmService_CreateAlarm_FullMethodName       = "/noted.v1.AlarmService/CreateAlarm"
+	AlarmService_GetAlarm_FullMethodName          = "/noted.v1.AlarmService/GetAlarm"
+	AlarmService_UpdateAlarm_FullMethodName       = "/noted.v1.AlarmService/UpdateAlarm"
+	AlarmService_DeleteAlarm_FullMethodName       = "/noted.v1.AlarmService/DeleteAlarm"
+	AlarmService_BatchDeleteAlarms_FullMethodName = "/noted.v1.AlarmService/BatchDeleteAlarms"
+	AlarmService_ListAlarms_FullMethodName        = "/noted.v1.AlarmService/ListAlarms"
+	AlarmService_GetAlarmsVersion_FullMethodName  = "/noted.v1.AlarmService/GetAlarmsVersion"
+	AlarmService_ListFires_FullMethodName         = "/noted.v1.AlarmService/ListFires"
 )
 
 // AlarmServiceClient is the client API for AlarmService service.
@@ -4234,6 +4653,7 @@ type AlarmServiceClient interface {
 	GetAlarm(ctx context.Context, in *GetAlarmRequest, opts ...grpc.CallOption) (*Alarm, error)
 	UpdateAlarm(ctx context.Context, in *UpdateAlarmRequest, opts ...grpc.CallOption) (*Alarm, error)
 	DeleteAlarm(ctx context.Context, in *DeleteAlarmRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BatchDeleteAlarms(ctx context.Context, in *BatchDeleteAlarmsRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error)
 	ListAlarms(ctx context.Context, in *ListAlarmsRequest, opts ...grpc.CallOption) (*ListAlarmsResponse, error)
 	// Cheap: lets a client skip ListAlarms when nothing changed.
 	GetAlarmsVersion(ctx context.Context, in *GetAlarmsVersionRequest, opts ...grpc.CallOption) (*GetAlarmsVersionResponse, error)
@@ -4291,6 +4711,16 @@ func (c *alarmServiceClient) DeleteAlarm(ctx context.Context, in *DeleteAlarmReq
 	return out, nil
 }
 
+func (c *alarmServiceClient) BatchDeleteAlarms(ctx context.Context, in *BatchDeleteAlarmsRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDeleteResponse)
+	err := c.cc.Invoke(ctx, AlarmService_BatchDeleteAlarms_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *alarmServiceClient) ListAlarms(ctx context.Context, in *ListAlarmsRequest, opts ...grpc.CallOption) (*ListAlarmsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListAlarmsResponse)
@@ -4329,6 +4759,7 @@ type AlarmServiceServer interface {
 	GetAlarm(context.Context, *GetAlarmRequest) (*Alarm, error)
 	UpdateAlarm(context.Context, *UpdateAlarmRequest) (*Alarm, error)
 	DeleteAlarm(context.Context, *DeleteAlarmRequest) (*emptypb.Empty, error)
+	BatchDeleteAlarms(context.Context, *BatchDeleteAlarmsRequest) (*BatchDeleteResponse, error)
 	ListAlarms(context.Context, *ListAlarmsRequest) (*ListAlarmsResponse, error)
 	// Cheap: lets a client skip ListAlarms when nothing changed.
 	GetAlarmsVersion(context.Context, *GetAlarmsVersionRequest) (*GetAlarmsVersionResponse, error)
@@ -4357,6 +4788,9 @@ func (UnimplementedAlarmServiceServer) UpdateAlarm(context.Context, *UpdateAlarm
 }
 func (UnimplementedAlarmServiceServer) DeleteAlarm(context.Context, *DeleteAlarmRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteAlarm not implemented")
+}
+func (UnimplementedAlarmServiceServer) BatchDeleteAlarms(context.Context, *BatchDeleteAlarmsRequest) (*BatchDeleteResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchDeleteAlarms not implemented")
 }
 func (UnimplementedAlarmServiceServer) ListAlarms(context.Context, *ListAlarmsRequest) (*ListAlarmsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListAlarms not implemented")
@@ -4460,6 +4894,24 @@ func _AlarmService_DeleteAlarm_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AlarmService_BatchDeleteAlarms_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDeleteAlarmsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AlarmServiceServer).BatchDeleteAlarms(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AlarmService_BatchDeleteAlarms_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AlarmServiceServer).BatchDeleteAlarms(ctx, req.(*BatchDeleteAlarmsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AlarmService_ListAlarms_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListAlarmsRequest)
 	if err := dec(in); err != nil {
@@ -4536,6 +4988,10 @@ var AlarmService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteAlarm",
 			Handler:    _AlarmService_DeleteAlarm_Handler,
+		},
+		{
+			MethodName: "BatchDeleteAlarms",
+			Handler:    _AlarmService_BatchDeleteAlarms_Handler,
 		},
 		{
 			MethodName: "ListAlarms",
@@ -5527,10 +5983,11 @@ var CompassService_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	PeopleService_UpsertPerson_FullMethodName = "/noted.v1.PeopleService/UpsertPerson"
-	PeopleService_GetPerson_FullMethodName    = "/noted.v1.PeopleService/GetPerson"
-	PeopleService_ListPeople_FullMethodName   = "/noted.v1.PeopleService/ListPeople"
-	PeopleService_DeletePerson_FullMethodName = "/noted.v1.PeopleService/DeletePerson"
+	PeopleService_UpsertPerson_FullMethodName      = "/noted.v1.PeopleService/UpsertPerson"
+	PeopleService_GetPerson_FullMethodName         = "/noted.v1.PeopleService/GetPerson"
+	PeopleService_ListPeople_FullMethodName        = "/noted.v1.PeopleService/ListPeople"
+	PeopleService_DeletePerson_FullMethodName      = "/noted.v1.PeopleService/DeletePerson"
+	PeopleService_BatchDeletePeople_FullMethodName = "/noted.v1.PeopleService/BatchDeletePeople"
 )
 
 // PeopleServiceClient is the client API for PeopleService service.
@@ -5542,6 +5999,7 @@ type PeopleServiceClient interface {
 	GetPerson(ctx context.Context, in *GetPersonRequest, opts ...grpc.CallOption) (*Person, error)
 	ListPeople(ctx context.Context, in *ListPeopleRequest, opts ...grpc.CallOption) (*ListPeopleResponse, error)
 	DeletePerson(ctx context.Context, in *DeletePersonRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BatchDeletePeople(ctx context.Context, in *BatchDeletePeopleRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error)
 }
 
 type peopleServiceClient struct {
@@ -5592,6 +6050,16 @@ func (c *peopleServiceClient) DeletePerson(ctx context.Context, in *DeletePerson
 	return out, nil
 }
 
+func (c *peopleServiceClient) BatchDeletePeople(ctx context.Context, in *BatchDeletePeopleRequest, opts ...grpc.CallOption) (*BatchDeleteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDeleteResponse)
+	err := c.cc.Invoke(ctx, PeopleService_BatchDeletePeople_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PeopleServiceServer is the server API for PeopleService service.
 // All implementations must embed UnimplementedPeopleServiceServer
 // for forward compatibility.
@@ -5601,6 +6069,7 @@ type PeopleServiceServer interface {
 	GetPerson(context.Context, *GetPersonRequest) (*Person, error)
 	ListPeople(context.Context, *ListPeopleRequest) (*ListPeopleResponse, error)
 	DeletePerson(context.Context, *DeletePersonRequest) (*emptypb.Empty, error)
+	BatchDeletePeople(context.Context, *BatchDeletePeopleRequest) (*BatchDeleteResponse, error)
 	mustEmbedUnimplementedPeopleServiceServer()
 }
 
@@ -5622,6 +6091,9 @@ func (UnimplementedPeopleServiceServer) ListPeople(context.Context, *ListPeopleR
 }
 func (UnimplementedPeopleServiceServer) DeletePerson(context.Context, *DeletePersonRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeletePerson not implemented")
+}
+func (UnimplementedPeopleServiceServer) BatchDeletePeople(context.Context, *BatchDeletePeopleRequest) (*BatchDeleteResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchDeletePeople not implemented")
 }
 func (UnimplementedPeopleServiceServer) mustEmbedUnimplementedPeopleServiceServer() {}
 func (UnimplementedPeopleServiceServer) testEmbeddedByValue()                       {}
@@ -5716,6 +6188,24 @@ func _PeopleService_DeletePerson_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PeopleService_BatchDeletePeople_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDeletePeopleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PeopleServiceServer).BatchDeletePeople(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PeopleService_BatchDeletePeople_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PeopleServiceServer).BatchDeletePeople(ctx, req.(*BatchDeletePeopleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PeopleService_ServiceDesc is the grpc.ServiceDesc for PeopleService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -5738,6 +6228,10 @@ var PeopleService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeletePerson",
 			Handler:    _PeopleService_DeletePerson_Handler,
+		},
+		{
+			MethodName: "BatchDeletePeople",
+			Handler:    _PeopleService_BatchDeletePeople_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
