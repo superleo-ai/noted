@@ -7,6 +7,7 @@ import (
 
 	pb "github.com/liliang-cn/noted/gen/noted/v1"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"google.golang.org/grpc/status"
 )
 
 type upsertPersonIn struct {
@@ -86,7 +87,7 @@ func (t *tools) registerPeople(s *mcp.Server) {
 			return reply(r, &listOut[*personOut]{Items: items(r.People, t.person)})
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "delete_person", Description: "Permanently delete a person and everything saved about them, by id or name." +
-		" Pass ids or names (an array, at most 200, not both and not with id or name) to delete many in one call; the result lists each with ok or an error (an unknown one is reported, not skipped). A batch is not atomic: the ones that succeeded stay deleted.", Annotations: deleting},
+		" Pass ids or names (an array, at most 200, not both and not with id or name) to delete many in one call; A batch is atomic: all or nothing in one transaction. If any is unknown (or listed twice) the call fails with an error naming it and nothing is deleted; on success the result lists every one.", Annotations: deleting},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in deletePersonIn) (*mcp.CallToolResult, *deletedOut, error) {
 			del := func(ctx context.Context, id, name string) (*pb.Person, error) {
 				p, err := t.people.GetPerson(ctx, &pb.GetPersonRequest{Id: id, Name: name})
@@ -109,33 +110,29 @@ func (t *tools) registerPeople(s *mcp.Server) {
 			if in.ID != "" || in.Name != "" || (in.IDs != nil && in.Names != nil) {
 				return nil, nil, fmt.Errorf("give one of id, name, ids or names")
 			}
-			refs, byName := in.IDs, false
+			ids, field := in.IDs, "ids"
 			if in.Names != nil {
-				refs, byName = in.Names, true
-			}
-			field := "ids"
-			if byName {
+				// Names are looked up first, so a name nobody has fails the batch before anything is deleted.
 				field = "names"
+				if err := checkBatchSize(field, len(in.Names)); err != nil {
+					return nil, nil, err
+				}
+				ids = make([]string, len(in.Names))
+				for i, n := range in.Names {
+					p, err := t.people.GetPerson(ctx, &pb.GetPersonRequest{Name: n})
+					if err != nil {
+						return nil, nil, atomicErr(fmt.Errorf("names[%d] %q: %s", i, n, status.Convert(err).Message()))
+					}
+					ids[i] = p.Id
+				}
 			}
-			if err := checkBatchSize(field, len(refs)); err != nil {
+			if err := checkBatchSize(field, len(ids)); err != nil {
 				return nil, nil, err
 			}
-			b := runBatch(ctx, len(refs), func(i int) (string, string, error) {
-				if strings.TrimSpace(refs[i]) == "" {
-					return "", "", fmt.Errorf("empty %s", strings.TrimSuffix(field, "s"))
-				}
-				var p *pb.Person
-				var err error
-				if byName {
-					p, err = del(ctx, "", refs[i])
-				} else {
-					p, err = del(ctx, refs[i], "")
-				}
-				if err != nil {
-					return refs[i], "", err
-				}
-				return p.Id, "", nil
-			})
-			return sayWith(&deletedOut{Kind: "person", Results: b.Results, Succeeded: b.Succeeded, Failed: b.Failed}, "%s", b.text("deleted people:"))
+			if _, err := t.people.BatchDeletePeople(ctx, &pb.BatchDeletePeopleRequest{Ids: ids}); err != nil {
+				return nil, nil, atomicErr(err)
+			}
+			b := batchDone("", ids)
+			return sayWith(&deletedOut{Kind: "person", Results: b.Results, Succeeded: b.Succeeded}, "%s", b.text("deleted people:"))
 		})
 }

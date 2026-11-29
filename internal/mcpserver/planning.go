@@ -200,6 +200,9 @@ func (t *tools) registerPlanning(s *mcp.Server) {
 			return deleteMany(ctx, in.deleteIn, "project", "project", func(ctx context.Context, id string) error {
 				_, err := t.projs.DeleteProject(ctx, &pb.DeleteProjectRequest{Id: id, DeleteItems: in.DeleteItems})
 				return err
+			}, func(ctx context.Context, ids []string) error {
+				_, err := t.projs.BatchDeleteProjects(ctx, &pb.BatchDeleteProjectsRequest{Ids: ids, DeleteItems: in.DeleteItems})
+				return err
 			})
 		})
 

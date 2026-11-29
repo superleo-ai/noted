@@ -364,6 +364,9 @@ func (t *tools) registerAlarms(s *mcp.Server) {
 			return deleteMany(ctx, in, "alarm", "alarm", func(ctx context.Context, id string) error {
 				_, err := t.alarms.DeleteAlarm(ctx, &pb.DeleteAlarmRequest{Id: id})
 				return err
+			}, func(ctx context.Context, ids []string) error {
+				_, err := t.alarms.BatchDeleteAlarms(ctx, &pb.BatchDeleteAlarmsRequest{Ids: ids})
+				return err
 			})
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "get_holidays", Description: "The statutory holiday calendar alarms follow (法定节假日 and 调休补班): the days off and the weekend days worked instead, for a year. Only CN (mainland China) has data.", Annotations: readOnly},

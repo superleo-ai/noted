@@ -198,6 +198,9 @@ func (t *tools) registerTime(s *mcp.Server) {
 			return deleteMany(ctx, in, "time", "time entry", func(ctx context.Context, id string) error {
 				_, err := t.time.DeleteTimeEntry(ctx, &pb.DeleteTimeEntryRequest{Id: id})
 				return err
+			}, func(ctx context.Context, ids []string) error {
+				_, err := t.time.BatchDeleteTimeEntries(ctx, &pb.BatchDeleteTimeEntriesRequest{Ids: ids})
+				return err
 			})
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "time_summary", Description: "How much time went where (花了多少时间): finished entries that started in [from, to), totalled by activity, project, goal or day, most minutes first (days in order). A row without a key is the entries with no project or goal.", Annotations: readOnly},

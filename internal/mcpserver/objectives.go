@@ -227,6 +227,9 @@ func (t *tools) registerObjectives(s *mcp.Server) {
 			return deleteMany(ctx, in, "objective", "objective", func(ctx context.Context, id string) error {
 				_, err := t.objs.DeleteObjective(ctx, &pb.DeleteObjectiveRequest{Id: id})
 				return err
+			}, func(ctx context.Context, ids []string) error {
+				_, err := t.objs.BatchDeleteObjectives(ctx, &pb.BatchDeleteObjectivesRequest{Ids: ids})
+				return err
 			})
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "set_objective_milestone_done", Description: "Tick (or untick) one of an objective's milestones (ids from get_objective). Returns the objective with its new progress.", Annotations: editing},
@@ -261,6 +264,9 @@ func (t *tools) registerObjectives(s *mcp.Server) {
 		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteIn) (*mcp.CallToolResult, *deletedOut, error) {
 			return deleteMany(ctx, in, "reading", "reading", func(ctx context.Context, id string) error {
 				_, err := t.objs.DeleteMeasurement(ctx, &pb.DeleteMeasurementRequest{Id: id})
+				return err
+			}, func(ctx context.Context, ids []string) error {
+				_, err := t.objs.BatchDeleteMeasurements(ctx, &pb.BatchDeleteMeasurementsRequest{Ids: ids})
 				return err
 			})
 		})
@@ -324,6 +330,9 @@ func (t *tools) registerObjectives(s *mcp.Server) {
 		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteIn) (*mcp.CallToolResult, *deletedOut, error) {
 			return deleteMany(ctx, in, "goal", "goal", func(ctx context.Context, id string) error {
 				_, err := t.goals.DeleteGoal(ctx, &pb.DeleteGoalRequest{Id: id})
+				return err
+			}, func(ctx context.Context, ids []string) error {
+				_, err := t.goals.BatchDeleteGoals(ctx, &pb.BatchDeleteGoalsRequest{Ids: ids})
 				return err
 			})
 		})

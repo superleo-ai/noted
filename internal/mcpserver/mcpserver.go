@@ -282,19 +282,28 @@ func (t *tools) register(s *mcp.Server) {
 				if in.Title != "" {
 					return nil, nil, errSharedTitle
 				}
-				b, err := createMany(ctx, &in.createNoteIn, in.Items, func(ctx context.Context, n *createNoteIn) (string, string, error) {
-					r, err := t.createNote(ctx, n)
-					if err != nil {
-						return "", "", err
-					}
-					return r.Id, link("note", r.Id), nil
-				})
+				b, err := createMany(ctx, "note", &in.createNoteIn, in.Items, t.notePB,
+					func(ctx context.Context, ps []*pb.Note) ([]string, error) {
+						r, err := t.notes.BatchCreateNotes(ctx, &pb.BatchCreateNotesRequest{Notes: ps})
+						if err != nil {
+							return nil, err
+						}
+						ids := make([]string, len(r.Notes))
+						for i, x := range r.Notes {
+							ids[i] = x.Id
+						}
+						return ids, nil
+					})
 				if err != nil {
 					return nil, nil, err
 				}
-				return sayWith[any](b, "%s", b.text("created notes:"))
+				return sayWith[any](b, "%s", b.text("created :"))
 			}
-			r, err := t.createNote(ctx, &in.createNoteIn)
+			p, err := t.notePB(&in.createNoteIn)
+			if err != nil {
+				return nil, nil, err
+			}
+			r, err := t.notes.CreateNote(ctx, &pb.CreateNoteRequest{Note: p})
 			if err != nil {
 				return nil, nil, err
 			}
@@ -341,6 +350,9 @@ func (t *tools) register(s *mcp.Server) {
 		func(ctx context.Context, _ *mcp.CallToolRequest, in deleteIn) (*mcp.CallToolResult, *deletedOut, error) {
 			return deleteMany(ctx, in, "note", "note", func(ctx context.Context, id string) error {
 				_, err := t.notes.DeleteNote(ctx, &pb.DeleteNoteRequest{Id: id})
+				return err
+			}, func(ctx context.Context, ids []string) error {
+				_, err := t.notes.BatchDeleteNotes(ctx, &pb.BatchDeleteNotesRequest{Ids: ids})
 				return err
 			})
 		})
@@ -397,19 +409,28 @@ func (t *tools) register(s *mcp.Server) {
 				if in.Title != "" {
 					return nil, nil, errSharedTitle
 				}
-				b, err := createMany(ctx, &in.createEventIn, in.Items, func(ctx context.Context, e *createEventIn) (string, string, error) {
-					r, err := t.createEvent(ctx, e)
-					if err != nil {
-						return "", "", err
-					}
-					return r.Id, link("event", r.Id), nil
-				})
+				b, err := createMany(ctx, "event", &in.createEventIn, in.Items, t.eventPB,
+					func(ctx context.Context, ps []*pb.Event) ([]string, error) {
+						r, err := t.cal.BatchCreateEvents(ctx, &pb.BatchCreateEventsRequest{Events: ps})
+						if err != nil {
+							return nil, err
+						}
+						ids := make([]string, len(r.Events))
+						for i, x := range r.Events {
+							ids[i] = x.Id
+						}
+						return ids, nil
+					})
 				if err != nil {
 					return nil, nil, err
 				}
-				return sayWith[any](b, "%s", b.text("created schedule items:"))
+				return sayWith[any](b, "%s", b.text("created :"))
 			}
-			r, err := t.createEvent(ctx, &in.createEventIn)
+			p, err := t.eventPB(&in.createEventIn)
+			if err != nil {
+				return nil, nil, err
+			}
+			r, err := t.cal.CreateEvent(ctx, &pb.CreateEventRequest{Event: p})
 			if err != nil {
 				return nil, nil, err
 			}
@@ -486,6 +507,9 @@ func (t *tools) register(s *mcp.Server) {
 			return deleteMany(ctx, in, "event", "event", func(ctx context.Context, id string) error {
 				_, err := t.cal.DeleteEvent(ctx, &pb.DeleteEventRequest{Id: id})
 				return err
+			}, func(ctx context.Context, ids []string) error {
+				_, err := t.cal.BatchDeleteEvents(ctx, &pb.BatchDeleteEventsRequest{Ids: ids})
+				return err
 			})
 		})
 
@@ -517,19 +541,28 @@ func (t *tools) register(s *mcp.Server) {
 				if in.Title != "" {
 					return nil, nil, errSharedTitle
 				}
-				b, err := createMany(ctx, &in.createTaskIn, in.Items, func(ctx context.Context, k *createTaskIn) (string, string, error) {
-					r, err := t.createTask(ctx, k)
-					if err != nil {
-						return "", "", err
-					}
-					return r.Id, link("task", r.Id), nil
-				})
+				b, err := createMany(ctx, "task", &in.createTaskIn, in.Items, t.taskPB,
+					func(ctx context.Context, ps []*pb.Task) ([]string, error) {
+						r, err := t.cal.BatchCreateTasks(ctx, &pb.BatchCreateTasksRequest{Tasks: ps})
+						if err != nil {
+							return nil, err
+						}
+						ids := make([]string, len(r.Tasks))
+						for i, x := range r.Tasks {
+							ids[i] = x.Id
+						}
+						return ids, nil
+					})
 				if err != nil {
 					return nil, nil, err
 				}
-				return sayWith[any](b, "%s", b.text("created to-dos:"))
+				return sayWith[any](b, "%s", b.text("created :"))
 			}
-			r, err := t.createTask(ctx, &in.createTaskIn)
+			p, err := t.taskPB(&in.createTaskIn)
+			if err != nil {
+				return nil, nil, err
+			}
+			r, err := t.cal.CreateTask(ctx, &pb.CreateTaskRequest{Task: p})
 			if err != nil {
 				return nil, nil, err
 			}
@@ -549,6 +582,9 @@ func (t *tools) register(s *mcp.Server) {
 			return deleteMany(ctx, in, "task", "task", func(ctx context.Context, id string) error {
 				_, err := t.cal.DeleteTask(ctx, &pb.DeleteTaskRequest{Id: id})
 				return err
+			}, func(ctx context.Context, ids []string) error {
+				_, err := t.cal.BatchDeleteTasks(ctx, &pb.BatchDeleteTasksRequest{Ids: ids})
+				return err
 			})
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "list_reminders", Description: "Reminders that fired recently (default: last 24 hours).", Annotations: readOnly},
@@ -561,17 +597,18 @@ func (t *tools) register(s *mcp.Server) {
 		})
 }
 
-// createNote, createEvent and createTask make one item: what the tools do for
-// the single form and, once per item, for a batch.
-func (t *tools) createNote(ctx context.Context, in *createNoteIn) (*pb.Note, error) {
+// notePB, eventPB and taskPB turn the input of one item into its message,
+// checking what can be checked here; the server checks the rest. They serve
+// the single form and each item of a batch.
+func (t *tools) notePB(in *createNoteIn) (*pb.Note, error) {
 	sp, err := spaceOf(in.Space)
 	if err != nil {
 		return nil, err
 	}
-	return t.notes.CreateNote(ctx, &pb.CreateNoteRequest{Note: &pb.Note{Title: in.Title, Content: in.Content, Tags: in.Tags, Pinned: in.Pinned, Space: sp, ProjectId: in.ProjectID}})
+	return &pb.Note{Title: in.Title, Content: in.Content, Tags: in.Tags, Pinned: in.Pinned, Space: sp, ProjectId: in.ProjectID}, nil
 }
 
-func (t *tools) createEvent(ctx context.Context, in *createEventIn) (*pb.Event, error) {
+func (t *tools) eventPB(in *createEventIn) (*pb.Event, error) {
 	if strings.TrimSpace(in.Title) == "" {
 		return nil, errNoTitle
 	}
@@ -604,10 +641,10 @@ func (t *tools) createEvent(ctx context.Context, in *createEventIn) (*pb.Event, 
 			return nil, err
 		}
 	}
-	return t.cal.CreateEvent(ctx, &pb.CreateEventRequest{Event: ev})
+	return ev, nil
 }
 
-func (t *tools) createTask(ctx context.Context, in *createTaskIn) (*pb.Task, error) {
+func (t *tools) taskPB(in *createTaskIn) (*pb.Task, error) {
 	if strings.TrimSpace(in.Title) == "" {
 		return nil, errNoTitle
 	}
@@ -623,9 +660,8 @@ func (t *tools) createTask(ctx context.Context, in *createTaskIn) (*pb.Task, err
 	if err != nil {
 		return nil, err
 	}
-	return t.cal.CreateTask(ctx, &pb.CreateTaskRequest{Task: &pb.Task{
-		Title: in.Title, Notes: in.Notes, DueTime: due, RemindTime: rem, Priority: pb.Priority(in.Priority), Tags: in.Tags,
-		Space: sp, ProjectId: in.ProjectID, Rrule: in.RRule, Notify: in.Notify}})
+	return &pb.Task{Title: in.Title, Notes: in.Notes, DueTime: due, RemindTime: rem, Priority: pb.Priority(in.Priority), Tags: in.Tags,
+		Space: sp, ProjectId: in.ProjectID, Rrule: in.RRule, Notify: in.Notify}, nil
 }
 
 // registerAI adds the tools that need the server's LLM.

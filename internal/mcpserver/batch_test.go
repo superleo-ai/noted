@@ -17,9 +17,9 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
-// storeConn is a tiny in-memory noted: it creates items with sequential ids,
-// deletes known ids and answers NotFound for the others, and records every
-// request so a test can see what reached gRPC.
+// storeConn is a tiny in-memory noted that speaks the Batch* RPCs the way the
+// server does: all or nothing, an error that names the item, no repeated id.
+// It records every request so a test can see what reached gRPC.
 type storeConn struct {
 	mu          sync.Mutex
 	known       map[string]bool
@@ -27,13 +27,14 @@ type storeConn struct {
 	tasks       []*pb.Task
 	events      []*pb.Event
 	notes       []*pb.Note
-	deletes     []string
-	failOn      string // a task title that CreateTask rejects
+	calls       []string // method of each call, in order
+	failOn      string   // a title the batch create RPCs reject
 	deleteItems []bool
+	people      map[string]string // name -> id
 }
 
 func newStore(ids ...string) *storeConn {
-	c := &storeConn{known: map[string]bool{}}
+	c := &storeConn{known: map[string]bool{}, people: map[string]string{}}
 	for _, id := range ids {
 		c.known[id] = true
 	}
@@ -47,27 +48,39 @@ func (c *storeConn) newID(prefix string) string {
 	return id
 }
 
-func (c *storeConn) del(id string) error {
-	c.deletes = append(c.deletes, id)
-	if !c.known[id] {
-		return status.Error(codes.NotFound, "not found")
+func (c *storeConn) batchDelete(ids []string) (*pb.BatchDeleteResponse, error) {
+	if len(ids) == 0 || len(ids) > 200 {
+		return nil, status.Error(codes.InvalidArgument, "bad size")
 	}
-	delete(c.known, id)
-	return nil
+	seen := map[string]bool{}
+	for i, id := range ids {
+		if seen[id] {
+			return nil, status.Errorf(codes.InvalidArgument, "ids[%d] %q: listed twice", i, id)
+		}
+		seen[id] = true
+		if !c.known[id] {
+			return nil, status.Errorf(codes.NotFound, "ids[%d] %q: not found", i, id)
+		}
+	}
+	for _, id := range ids {
+		delete(c.known, id)
+	}
+	return &pb.BatchDeleteResponse{DeletedIds: ids}, nil
 }
 
 func (c *storeConn) Invoke(_ context.Context, method string, req, reply any, _ ...grpc.CallOption) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if method != pb.AIService_GetStatus_FullMethodName {
+		c.calls = append(c.calls, method)
+	}
 	var out proto.Message
+	var err error
 	switch method {
 	case pb.AIService_GetStatus_FullMethodName:
 		out = &pb.GetStatusResponse{Chat: true}
 	case pb.CalendarService_CreateTask_FullMethodName:
 		tk := proto.Clone(req.(*pb.CreateTaskRequest).Task).(*pb.Task)
-		if tk.Title == c.failOn {
-			return status.Error(codes.InvalidArgument, "bad title")
-		}
 		tk.Id = c.newID("t")
 		c.tasks = append(c.tasks, tk)
 		out = tk
@@ -81,32 +94,81 @@ func (c *storeConn) Invoke(_ context.Context, method string, req, reply any, _ .
 		n.Id = c.newID("n")
 		c.notes = append(c.notes, n)
 		out = n
+	case pb.CalendarService_BatchCreateTasks_FullMethodName:
+		r := &pb.BatchCreateTasksResponse{}
+		for i, tk := range req.(*pb.BatchCreateTasksRequest).Tasks {
+			if tk.Title == c.failOn {
+				return status.Errorf(codes.InvalidArgument, "items[%d]: bad title", i)
+			}
+		}
+		for _, tk := range req.(*pb.BatchCreateTasksRequest).Tasks {
+			tk = proto.Clone(tk).(*pb.Task)
+			tk.Id = c.newID("t")
+			c.tasks = append(c.tasks, tk)
+			r.Tasks = append(r.Tasks, tk)
+		}
+		out = r
+	case pb.CalendarService_BatchCreateEvents_FullMethodName:
+		r := &pb.BatchCreateEventsResponse{}
+		for _, ev := range req.(*pb.BatchCreateEventsRequest).Events {
+			ev = proto.Clone(ev).(*pb.Event)
+			ev.Id = c.newID("e")
+			c.events = append(c.events, ev)
+			r.Events = append(r.Events, ev)
+		}
+		out = r
+	case pb.NoteService_BatchCreateNotes_FullMethodName:
+		r := &pb.BatchCreateNotesResponse{}
+		for _, n := range req.(*pb.BatchCreateNotesRequest).Notes {
+			n = proto.Clone(n).(*pb.Note)
+			n.Id = c.newID("n")
+			c.notes = append(c.notes, n)
+			r.Notes = append(r.Notes, n)
+		}
+		out = r
 	case pb.CalendarService_DeleteTask_FullMethodName:
-		if err := c.del(req.(*pb.DeleteTaskRequest).Id); err != nil {
-			return err
-		}
-		out = &emptypb.Empty{}
+		out, err = c.single(req.(*pb.DeleteTaskRequest).Id)
 	case pb.CalendarService_DeleteEvent_FullMethodName:
-		if err := c.del(req.(*pb.DeleteEventRequest).Id); err != nil {
-			return err
-		}
-		out = &emptypb.Empty{}
+		out, err = c.single(req.(*pb.DeleteEventRequest).Id)
 	case pb.NoteService_DeleteNote_FullMethodName:
-		if err := c.del(req.(*pb.DeleteNoteRequest).Id); err != nil {
-			return err
-		}
-		out = &emptypb.Empty{}
+		out, err = c.single(req.(*pb.DeleteNoteRequest).Id)
 	case pb.ProjectService_DeleteProject_FullMethodName:
-		c.deleteItems = append(c.deleteItems, req.(*pb.DeleteProjectRequest).DeleteItems)
-		if err := c.del(req.(*pb.DeleteProjectRequest).Id); err != nil {
-			return err
+		out, err = c.single(req.(*pb.DeleteProjectRequest).Id)
+	case pb.CalendarService_BatchDeleteTasks_FullMethodName:
+		out, err = c.batchDelete(req.(*pb.BatchDeleteTasksRequest).Ids)
+	case pb.CalendarService_BatchDeleteEvents_FullMethodName:
+		out, err = c.batchDelete(req.(*pb.BatchDeleteEventsRequest).Ids)
+	case pb.NoteService_BatchDeleteNotes_FullMethodName:
+		out, err = c.batchDelete(req.(*pb.BatchDeleteNotesRequest).Ids)
+	case pb.ProjectService_BatchDeleteProjects_FullMethodName:
+		r := req.(*pb.BatchDeleteProjectsRequest)
+		c.deleteItems = append(c.deleteItems, r.DeleteItems)
+		out, err = c.batchDelete(r.Ids)
+	case pb.PeopleService_GetPerson_FullMethodName:
+		name := req.(*pb.GetPersonRequest).Name
+		id, ok := c.people[name]
+		if !ok {
+			return status.Error(codes.NotFound, "not found")
 		}
-		out = &emptypb.Empty{}
+		out = &pb.Person{Id: id, Name: name}
+	case pb.PeopleService_BatchDeletePeople_FullMethodName:
+		out, err = c.batchDelete(req.(*pb.BatchDeletePeopleRequest).Ids)
 	default:
 		return fmt.Errorf("unexpected call %s", method)
 	}
+	if err != nil {
+		return err
+	}
 	proto.Merge(reply.(proto.Message), out)
 	return nil
+}
+
+func (c *storeConn) single(id string) (proto.Message, error) {
+	if !c.known[id] {
+		return nil, status.Error(codes.NotFound, "not found")
+	}
+	delete(c.known, id)
+	return &emptypb.Empty{}, nil
 }
 
 func (*storeConn) NewStream(context.Context, *grpc.StreamDesc, string, ...grpc.CallOption) (grpc.ClientStream, error) {
@@ -171,71 +233,77 @@ func ids(n int, prefix string) []any {
 	return out
 }
 
-func TestBatchDelete(t *testing.T) {
-	tools := []struct{ tool, prefix string }{
-		{"delete_task", "x"}, {"delete_event", "x"}, {"delete_note", "x"}, {"delete_project", "x"},
+// batchCalls counts the calls that were Batch RPCs.
+func batchCalls(c *storeConn) int {
+	n := 0
+	for _, m := range c.calls {
+		if strings.Contains(m, "/Batch") {
+			n++
+		}
 	}
-	for _, tc := range tools {
-		t.Run(tc.tool, func(t *testing.T) {
-			t.Run("happy path", func(t *testing.T) {
+	return n
+}
+
+func TestBatchDelete(t *testing.T) {
+	tools := []string{"delete_task", "delete_event", "delete_note", "delete_project"}
+	for _, tool := range tools {
+		t.Run(tool, func(t *testing.T) {
+			t.Run("happy path is one atomic call", func(t *testing.T) {
 				c := newStore("a", "b", "c")
-				res, r := call(t, batchSession(t, c), tc.tool, map[string]any{"ids": []any{"a", "b", "c"}})
+				res, r := call(t, batchSession(t, c), tool, map[string]any{"ids": []any{"a", "b", "c"}})
 				if res.IsError || r.Succeeded != 3 || r.Failed != 0 || len(r.Results) != 3 {
 					t.Fatalf("%+v %s", r, errText0(res))
 				}
 				for i, x := range r.Results {
-					if !x.OK || x.Index != i || x.Error != "" {
+					if !x.OK || x.Index != i {
 						t.Fatalf("result %d: %+v", i, x)
 					}
 				}
-				if len(c.known) != 0 {
-					t.Fatalf("left %v", c.known)
+				if len(c.known) != 0 || batchCalls(c) != 1 || len(c.calls) != 1 {
+					t.Fatalf("left %v, calls %v", c.known, c.calls)
 				}
 			})
-			t.Run("unknown ids are reported and the rest still go", func(t *testing.T) {
+			t.Run("an unknown id fails the lot and names it", func(t *testing.T) {
 				c := newStore("a", "c")
-				res, r := call(t, batchSession(t, c), tc.tool, map[string]any{"ids": []any{"a", "nope", "c", "a"}})
-				if res.IsError || r.Succeeded != 2 || r.Failed != 2 {
-					t.Fatalf("%+v %s", r, errText0(res))
+				res, _ := call(t, batchSession(t, c), tool, map[string]any{"ids": []any{"a", "nope", "c"}})
+				txt := errText0(res)
+				if !res.IsError || !strings.Contains(txt, `ids[1] "nope"`) || !strings.Contains(txt, "not found") || !strings.Contains(txt, "atomic") {
+					t.Fatalf("%v %s", res.IsError, txt)
 				}
-				if x := r.Results[1]; x.OK || x.ID != "nope" || !strings.Contains(x.Error, "NotFound") {
-					t.Fatalf("unknown id: %+v", x)
+				if len(c.known) != 2 {
+					t.Fatalf("nothing may be deleted: %v", c.known)
 				}
-				if x := r.Results[3]; x.OK || !strings.Contains(x.Error, "twice") {
-					t.Fatalf("repeated id: %+v", x)
-				}
-				if !strings.Contains(errText0(res), "nope") {
-					t.Fatalf("the text must name the failure too: %s", errText0(res))
-				}
-				if len(c.known) != 0 {
-					t.Fatalf("a and c should be gone: %v", c.known)
+			})
+			t.Run("a repeated id is rejected", func(t *testing.T) {
+				c := newStore("a")
+				res, _ := call(t, batchSession(t, c), tool, map[string]any{"ids": []any{"a", "a"}})
+				if !res.IsError || !strings.Contains(errText0(res), "listed twice") || len(c.known) != 1 {
+					t.Fatalf("%v %s", res.IsError, errText0(res))
 				}
 			})
 			t.Run("limit", func(t *testing.T) {
 				c := newStore()
-				res, _ := call(t, batchSession(t, c), tc.tool, map[string]any{"ids": ids(maxBatch+1, "i")})
-				if !res.IsError || !strings.Contains(errText0(res), "at most 200") || len(c.deletes) != 0 {
-					t.Fatalf("over the cap: %v %s, %d calls", res.IsError, errText0(res), len(c.deletes))
+				res, _ := call(t, batchSession(t, c), tool, map[string]any{"ids": ids(maxBatch+1, "i")})
+				if !res.IsError || !strings.Contains(errText0(res), "at most 200") || len(c.calls) != 0 {
+					t.Fatalf("over the cap: %v %s, calls %v", res.IsError, errText0(res), c.calls)
 				}
-				c = newStore(func() []string {
-					s := make([]string, maxBatch)
-					for i := range s {
-						s[i] = fmt.Sprintf("i%d", i+1)
-					}
-					return s
-				}()...)
-				res, r := call(t, batchSession(t, c), tc.tool, map[string]any{"ids": ids(maxBatch, "i")})
+				all := make([]string, maxBatch)
+				for i := range all {
+					all[i] = fmt.Sprintf("i%d", i+1)
+				}
+				c = newStore(all...)
+				res, r := call(t, batchSession(t, c), tool, map[string]any{"ids": ids(maxBatch, "i")})
 				if res.IsError || r.Succeeded != maxBatch {
 					t.Fatalf("exactly the cap: %v %+v", res.IsError, r.Succeeded)
 				}
 			})
 			t.Run("single form unchanged", func(t *testing.T) {
 				c := newStore("a")
-				res, r := call(t, batchSession(t, c), tc.tool, map[string]any{"id": "a"})
-				if res.IsError || r.Deleted != "a" || r.Results != nil || !strings.HasPrefix(errText0(res), "deleted ") {
+				res, r := call(t, batchSession(t, c), tool, map[string]any{"id": "a"})
+				if res.IsError || r.Deleted != "a" || r.Results != nil || !strings.HasPrefix(errText0(res), "deleted ") || batchCalls(c) != 0 {
 					t.Fatalf("%+v %s", r, errText0(res))
 				}
-				res, _ = call(t, batchSession(t, c), tc.tool, map[string]any{"id": "a"})
+				res, _ = call(t, batchSession(t, c), tool, map[string]any{"id": "a"})
 				if !res.IsError || !strings.Contains(errText0(res), "not found") {
 					t.Fatalf("a missing single id stays an error: %s", errText0(res))
 				}
@@ -247,8 +315,8 @@ func TestBatchDelete(t *testing.T) {
 					"empty ids": {"ids": []any{}},
 				} {
 					c := newStore("a", "b")
-					res, _ := call(t, batchSession(t, c), tc.tool, args)
-					if !res.IsError || len(c.deletes) != 0 {
+					res, _ := call(t, batchSession(t, c), tool, args)
+					if !res.IsError || len(c.calls) != 0 {
 						t.Fatalf("%s: %v %s", name, res.IsError, errText0(res))
 					}
 				}
@@ -257,11 +325,29 @@ func TestBatchDelete(t *testing.T) {
 	}
 }
 
-func TestBatchDeleteProjectPassesDeleteItemsToEach(t *testing.T) {
+func TestBatchDeleteProjectPassesDeleteItems(t *testing.T) {
 	c := newStore("a", "b")
 	_, r := call(t, batchSession(t, c), "delete_project", map[string]any{"ids": []any{"a", "b"}, "delete_items": true})
-	if r.Succeeded != 2 || len(c.deleteItems) != 2 || !c.deleteItems[0] || !c.deleteItems[1] {
+	if r.Succeeded != 2 || len(c.deleteItems) != 1 || !c.deleteItems[0] {
 		t.Fatalf("%+v %v", r, c.deleteItems)
+	}
+}
+
+func TestBatchDeletePeopleByNames(t *testing.T) {
+	c := newStore("p1", "p2")
+	c.people["Ann"], c.people["Bob"] = "p1", "p2"
+	cs := batchSession(t, c)
+	res, _ := call(t, cs, "delete_person", map[string]any{"names": []any{"Ann", "Zed"}})
+	if !res.IsError || !strings.Contains(errText0(res), `names[1] "Zed"`) || len(c.known) != 2 {
+		t.Fatalf("%v %s", res.IsError, errText0(res))
+	}
+	res, r := call(t, cs, "delete_person", map[string]any{"names": []any{"Ann", "Bob"}})
+	if res.IsError || r.Succeeded != 2 || len(c.known) != 0 {
+		t.Fatalf("%+v %s", r, errText0(res))
+	}
+	res, _ = call(t, cs, "delete_person", map[string]any{"id": "x", "ids": []any{"y"}})
+	if !res.IsError {
+		t.Fatal("id with ids")
 	}
 }
 
@@ -284,8 +370,8 @@ func TestCreateBatch(t *testing.T) {
 				t.Fatalf("result %d: %+v", i, x)
 			}
 		}
-		if len(c.tasks) != 3 {
-			t.Fatalf("%d tasks", len(c.tasks))
+		if len(c.tasks) != 3 || batchCalls(c) != 1 || len(c.calls) != 1 {
+			t.Fatalf("%d tasks, calls %v", len(c.tasks), c.calls)
 		}
 		if c.tasks[0].ProjectId != "p1" || c.tasks[1].ProjectId != "p2" || c.tasks[2].ProjectId != "p1" {
 			t.Fatalf("project ids: %q %q %q", c.tasks[0].ProjectId, c.tasks[1].ProjectId, c.tasks[2].ProjectId)
@@ -294,22 +380,19 @@ func TestCreateBatch(t *testing.T) {
 			t.Fatalf("shared fields: %+v", c.tasks)
 		}
 	})
-	t.Run("one bad item fails alone", func(t *testing.T) {
-		c := newStore()
-		c.failOn = "bad"
-		res, r := call(t, batchSession(t, c), "create_task", map[string]any{"items": []any{
-			map[string]any{"title": "ok1"}, map[string]any{"title": "bad"},
-			map[string]any{"due": "not a time", "title": "ok2"}, map[string]any{},
-			map[string]any{"title": "ok3"},
-		}})
-		if res.IsError || r.Succeeded != 2 || r.Failed != 3 {
-			t.Fatalf("%+v %s", r, errText0(res))
-		}
-		if !strings.Contains(r.Results[1].Error, "bad title") || !strings.Contains(r.Results[2].Error, "cannot read") || !strings.Contains(r.Results[3].Error, "title is required") {
-			t.Fatalf("%+v", r.Results)
-		}
-		if len(c.tasks) != 2 {
-			t.Fatalf("%d tasks created", len(c.tasks))
+	t.Run("one bad item fails the whole batch, nothing is sent", func(t *testing.T) {
+		for name, items := range map[string][]any{
+			"no title":    {map[string]any{"title": "ok1"}, map[string]any{}},
+			"bad time":    {map[string]any{"title": "ok1"}, map[string]any{"due": "not a time", "title": "x"}},
+			"bad space":   {map[string]any{"title": "ok1"}, map[string]any{"title": "x", "space": "moon"}},
+			"server says": {map[string]any{"title": "ok1"}, map[string]any{"title": "bad"}},
+		} {
+			c := newStore()
+			c.failOn = "bad"
+			res, _ := call(t, batchSession(t, c), "create_task", map[string]any{"items": items})
+			if !res.IsError || !strings.Contains(errText0(res), "items[1]") || !strings.Contains(errText0(res), "atomic") || len(c.tasks) != 0 {
+				t.Fatalf("%s: %v %s (%d tasks)", name, res.IsError, errText0(res), len(c.tasks))
+			}
 		}
 	})
 	t.Run("events", func(t *testing.T) {
@@ -318,15 +401,20 @@ func TestCreateBatch(t *testing.T) {
 			"project_id": "p1", "location": "Office",
 			"items": []any{
 				map[string]any{"title": "A", "start": "2030-03-05T09:00:00+08:00"},
-				map[string]any{"title": "B"},
 				map[string]any{"title": "C", "start": "2030-03-06T09:00:00+08:00", "location": "Cafe"},
 			},
 		})
-		if res.IsError || r.Succeeded != 2 || r.Failed != 1 || !strings.Contains(r.Results[1].Error, "start is required") {
+		if res.IsError || r.Succeeded != 2 {
 			t.Fatalf("%+v %s", r, errText0(res))
 		}
 		if len(c.events) != 2 || c.events[0].Location != "Office" || c.events[1].Location != "Cafe" || c.events[1].ProjectId != "p1" || c.events[0].TimeZone != "Asia/Shanghai" {
 			t.Fatalf("%+v", c.events)
+		}
+		c = newStore()
+		res, _ = call(t, batchSession(t, c), "create_event", map[string]any{"items": []any{
+			map[string]any{"title": "A", "start": "2030-03-05T09:00:00+08:00"}, map[string]any{"title": "B"}}})
+		if !res.IsError || !strings.Contains(errText0(res), "items[1]") || !strings.Contains(errText0(res), "start is required") || len(c.events) != 0 {
+			t.Fatalf("%v %s", res.IsError, errText0(res))
 		}
 	})
 	t.Run("notes", func(t *testing.T) {
@@ -350,7 +438,7 @@ func TestCreateBatch(t *testing.T) {
 			}
 			c := newStore()
 			res, _ := call(t, batchSession(t, c), tool, map[string]any{"items": over})
-			if !res.IsError || !strings.Contains(errText0(res), "at most 200") || len(c.tasks)+len(c.events)+len(c.notes) != 0 {
+			if !res.IsError || !strings.Contains(errText0(res), "at most 200") || len(c.calls) != 0 {
 				t.Fatalf("over the cap: %v %s", res.IsError, errText0(res))
 			}
 			res, _ = call(t, batchSession(t, c), tool, map[string]any{"items": over[:maxBatch]})
@@ -371,10 +459,10 @@ func TestCreateBatch(t *testing.T) {
 		c := newStore()
 		cs := batchSession(t, c)
 		res, r := call(t, cs, "create_task", map[string]any{"title": "Solo", "project_id": "p1", "priority": 2})
-		if res.IsError || r.ID != "t1" || r.Title != "Solo" || r.Results != nil || !strings.Contains(errText0(res), `"id":  "t1"`) {
+		if res.IsError || r.ID != "t1" || r.Title != "Solo" || r.Results != nil || !strings.Contains(errText0(res), `"t1"`) {
 			t.Fatalf("%+v %s", r, errText0(res))
 		}
-		if len(c.tasks) != 1 || c.tasks[0].ProjectId != "p1" {
+		if len(c.tasks) != 1 || c.tasks[0].ProjectId != "p1" || batchCalls(c) != 0 {
 			t.Fatalf("%+v", c.tasks)
 		}
 		res, r = call(t, cs, "create_event", map[string]any{"title": "Solo", "start": "2030-03-05T09:00:00+08:00"})
@@ -411,7 +499,7 @@ func TestBatchToolsAreDocumented(t *testing.T) {
 		}
 		seen++
 		raw, _ := json.Marshal(tl.InputSchema)
-		if !strings.Contains(tl.Description, field) || !strings.Contains(tl.Description, "not atomic") || !strings.Contains(string(raw), `"`+field+`"`) {
+		if !strings.Contains(tl.Description, field) || !strings.Contains(tl.Description, "atomic") || strings.Contains(tl.Description, "not atomic") || !strings.Contains(string(raw), `"`+field+`"`) {
 			t.Errorf("%s: description or input schema does not carry %s: %s", tl.Name, field, tl.Description)
 		}
 		if strings.HasPrefix(tl.Name, "create_") {

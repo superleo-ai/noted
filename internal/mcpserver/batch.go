@@ -12,44 +12,42 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// maxBatch caps how many items one batch call may carry.
+// maxBatch caps how many items one batch call may carry; the server enforces
+// the same cap (store.MaxBatch).
 //
-// A batch is not atomic. The MCP server is a plain gRPC client of noted, the
-// gRPC API has one RPC per item and each of those is its own transaction, so a
-// batch is a loop over them that reports every item on its own: a bad item
-// fails alone and the rest still go through. All-or-nothing would need a batch
-// RPC (and so a protobuf change) in the service layer.
+// A batch is atomic: the tools call the Batch* RPCs, which check and write all
+// the items in one transaction. Any bad item or unknown id fails the call with
+// an error that names it, and nothing is written.
 const maxBatch = 200
 
 // batchResult is the outcome of one item of a batch.
 type batchResult struct {
 	Index int    `json:"index" jsonschema:"position of the item in the request, from 0"`
-	ID    string `json:"id,omitempty" jsonschema:"the created item's id, or for a delete the id asked for"`
+	ID    string `json:"id,omitempty" jsonschema:"the created item's id, or for a delete the id deleted"`
 	Link  string `json:"link,omitempty"`
-	OK    bool   `json:"ok"`
-	Error string `json:"error,omitempty" jsonschema:"why this item failed; the others are unaffected"`
+	OK    bool   `json:"ok" jsonschema:"always true: a batch is atomic, so it either succeeds whole or fails as a tool error"`
 }
 
-// batchOut answers a batch call. A batch is not atomic: items that succeeded
-// stay done even when others failed.
+// batchOut answers a batch call that went through. A batch that did not is a
+// tool error and changed nothing.
 type batchOut struct {
 	Results   []*batchResult `json:"results" jsonschema:"one per item, in request order"`
-	Succeeded int            `json:"succeeded"`
-	Failed    int            `json:"failed"`
+	Succeeded int            `json:"succeeded" jsonschema:"how many items, all of them"`
+	Failed    int            `json:"failed" jsonschema:"always 0: a batch with a bad item is a tool error and changes nothing"`
 }
 
 func (b *batchOut) text(verb string) string {
 	raw, _ := json.MarshalIndent(b, "", " ")
-	return fmt.Sprintf("%s %d of %d (%d failed)\n%s", verb, b.Succeeded, len(b.Results), b.Failed, raw)
+	return fmt.Sprintf("%s %d of %d\n%s", verb, b.Succeeded, len(b.Results), raw)
 }
 
 // Descriptions appended to the tools that take a batch.
-const batchDeleteDesc = " Pass ids (an array, at most 200) instead of id to delete many in one call; exactly one of id and ids is required. " +
-	"A batch is not atomic: the result lists every id with ok true or an error (an unknown id is reported as an error, not skipped), and the ones that succeeded stay deleted."
+const batchDeleteDesc = " Pass ids (an array, at most 200, no repeats) instead of id to delete many in one call; exactly one of id and ids is required. " +
+	"A batch is atomic: all or nothing in one transaction. If any id is unknown (or listed twice) the call fails with an error naming it and nothing is deleted; on success the result lists every id."
 
 func batchCreateDesc(what string) string {
 	return " Pass items (an array of up to 200 objects with the fields above) to create many " + what + " in one call; fields given at the top level are shared and apply to every item unless the item sets its own (a top-level title is not shared: each item needs its own). " +
-		"A batch is not atomic: the result has one entry per item, in order, with the new id or an error, and the items that succeeded stay created."
+		"A batch is atomic: all or nothing in one transaction. If any item is invalid the call fails with an error naming it (items[2]: ...) and nothing is created; on success the result has one entry per item, in order, with the new id."
 }
 
 func checkBatchSize(field string, n int) error {
@@ -62,34 +60,23 @@ func checkBatchSize(field string, n int) error {
 	return nil
 }
 
-// errText is an error as one short line for a batch result.
-func errText(err error) string {
+// atomicErr is the error of a batch call that failed: it names the item, and
+// nothing was changed.
+func atomicErr(err error) error {
+	msg := err.Error()
 	if s, ok := status.FromError(err); ok {
-		return fmt.Sprintf("%s: %s", s.Code(), s.Message())
+		msg = s.Message()
 	}
-	return err.Error()
+	return fmt.Errorf("%s (the batch is atomic: nothing was changed)", msg)
 }
 
-// runBatch runs one(i) for i in [0, n), in order, and collects the outcomes.
-// one returns the id and link of what it made or deleted. When ctx is done the
-// rest are marked failed.
-func runBatch(ctx context.Context, n int, one func(i int) (id, link string, err error)) *batchOut {
-	out := &batchOut{Results: make([]*batchResult, 0, n)}
-	for i := 0; i < n; i++ {
-		r := &batchResult{Index: i}
-		if err := ctx.Err(); err != nil {
-			r.Error = errText(err)
-		} else if id, link, err := one(i); err != nil {
-			r.ID, r.Error = id, errText(err)
-		} else {
-			r.ID, r.Link, r.OK = id, link, true
+func batchDone(kind string, ids []string) *batchOut {
+	out := &batchOut{Results: make([]*batchResult, len(ids)), Succeeded: len(ids)}
+	for i, id := range ids {
+		out.Results[i] = &batchResult{Index: i, ID: id, OK: true}
+		if kind != "" {
+			out.Results[i].Link = link(kind, id)
 		}
-		if r.OK {
-			out.Succeeded++
-		} else {
-			out.Failed++
-		}
-		out.Results = append(out.Results, r)
 	}
 	return out
 }
@@ -99,7 +86,7 @@ func runBatch(ctx context.Context, n int, one func(i int) (id, link string, err 
 // deleteIn is the input of a delete_* tool: one id, or many in ids.
 type deleteIn struct {
 	ID  string   `json:"id,omitempty" jsonschema:"the one to delete; give id or ids, not both"`
-	IDs []string `json:"ids,omitempty" jsonschema:"delete many in one call (at most 200); the result lists each id with ok or an error"`
+	IDs []string `json:"ids,omitempty" jsonschema:"delete many in one call, atomically (at most 200, no repeats)"`
 }
 
 // targets returns the ids to delete and whether it is a batch.
@@ -120,9 +107,10 @@ func (in deleteIn) targets() ([]string, bool, error) {
 	return in.IDs, true, nil
 }
 
-// deleteMany answers a delete_* tool for either form. del deletes one id;
-// kind and what are as for deleted.
-func deleteMany(ctx context.Context, in deleteIn, kind, what string, del func(ctx context.Context, id string) error) (*mcp.CallToolResult, *deletedOut, error) {
+// deleteMany answers a delete_* tool for either form. del deletes one id and
+// many deletes all of ids atomically (a Batch Delete* RPC); kind and what are
+// as for deleted.
+func deleteMany(ctx context.Context, in deleteIn, kind, what string, del func(ctx context.Context, id string) error, many func(ctx context.Context, ids []string) error) (*mcp.CallToolResult, *deletedOut, error) {
 	ids, batch, err := in.targets()
 	if err != nil {
 		return nil, nil, err
@@ -133,19 +121,11 @@ func deleteMany(ctx context.Context, in deleteIn, kind, what string, del func(ct
 		}
 		return deleted(kind, what, ids[0])
 	}
-	seen := map[string]bool{}
-	b := runBatch(ctx, len(ids), func(i int) (string, string, error) {
-		id := strings.TrimSpace(ids[i])
-		if id == "" {
-			return "", "", fmt.Errorf("empty id")
-		}
-		if seen[id] {
-			return id, "", fmt.Errorf("listed twice in this batch")
-		}
-		seen[id] = true
-		return id, "", del(ctx, id)
-	})
-	return sayWith(&deletedOut{Kind: kind, Results: b.Results, Succeeded: b.Succeeded, Failed: b.Failed}, "%s", b.text("deleted "+what+"s:"))
+	if err := many(ctx, ids); err != nil {
+		return nil, nil, atomicErr(err)
+	}
+	b := batchDone("", ids)
+	return sayWith(&deletedOut{Kind: kind, Results: b.Results, Succeeded: b.Succeeded}, "%s", b.text("deleted "+what+"s:"))
 }
 
 // ---- create ----
@@ -176,17 +156,28 @@ func batchOutSchema[T any]() *jsonschema.Schema {
 	return &jsonschema.Schema{Type: "object", OneOf: []*jsonschema.Schema{single, many}}
 }
 
-// createMany makes every item, each merged with the shared fields, one after
-// the other. one makes an item and returns its id and link.
-func createMany[In any](ctx context.Context, shared *In, items []In, one func(ctx context.Context, in *In) (id, link string, err error)) (*batchOut, error) {
+// createMany builds every item (merged with the shared fields) and sends them
+// in one atomic call. build turns an item into its message, or says what is
+// wrong with it; send is a Batch Create* RPC and returns the new ids in order.
+func createMany[In, P any](ctx context.Context, kind string, shared *In, items []In, build func(*In) (*P, error), send func(ctx context.Context, ps []*P) ([]string, error)) (*batchOut, error) {
 	if err := checkBatchSize("items", len(items)); err != nil {
 		return nil, err
 	}
-	return runBatch(ctx, len(items), func(i int) (string, string, error) {
+	ps := make([]*P, len(items))
+	for i := range items {
 		it := items[i]
 		inherit(&it, shared)
-		return one(ctx, &it)
-	}), nil
+		p, err := build(&it)
+		if err != nil {
+			return nil, fmt.Errorf("items[%d]: %w (the batch is atomic: nothing was changed)", i, err)
+		}
+		ps[i] = p
+	}
+	ids, err := send(ctx, ps)
+	if err != nil {
+		return nil, atomicErr(err)
+	}
+	return batchDone(kind, ids), nil
 }
 
 var errNoTitle = fmt.Errorf("title is required")
