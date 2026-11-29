@@ -178,6 +178,7 @@ type holidaysOut struct {
 	Days           []holidayDayOut `json:"days" jsonschema:"by date; empty when the year has no data, and then every day is ordinary (Mon-Fri work)"`
 	AvailableYears []int32         `json:"availableYears"`
 	Version        string          `json:"version" jsonschema:"changes when the data does"`
+	Note           string          `json:"note,omitempty" jsonschema:"set when the year has no holiday data: days off and 调休 are not known for it"`
 }
 
 func (t *tools) alarm(a *pb.Alarm) *alarmOut {
@@ -374,6 +375,9 @@ func (t *tools) registerAlarms(s *mcp.Server) {
 			out := &holidaysOut{Year: r.Year, Region: r.Region, Version: r.Version, Days: []holidayDayOut{}, AvailableYears: r.AvailableYears}
 			if out.AvailableYears == nil {
 				out.AvailableYears = []int32{}
+			}
+			if len(r.Days) == 0 {
+				out.Note = fmt.Sprintf("no %s holiday data for %d (available years: %v): statutory days off and 调休补班 are unknown, so every Mon-Fri counts as a workday and skipHoliday/workdayOnly alarms are not adjusted for holidays", r.Region, r.Year, out.AvailableYears)
 			}
 			for _, d := range r.Days {
 				out.Days = append(out.Days, holidayDayOut{Date: d.Date, Kind: d.Kind, Name: d.Name})
