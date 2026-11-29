@@ -151,6 +151,12 @@ type listEventsIn struct {
 	Space         string `json:"space,omitempty" jsonschema:"work or life; omit for both"`
 	IncludeTasks  *bool  `json:"include_tasks,omitempty" jsonschema:"default true: the to-dos due in the window are items too (kind task), and the open to-dos with no time come back as unscheduled"`
 	IncludeAlarms *bool  `json:"include_alarms,omitempty" jsonschema:"default true: the alarms (create_alarm's) are items too"`
+	Kind          string `json:"kind,omitempty" jsonschema:"only items of this kind: event, task or alarm"`
+	ProjectID     string `json:"project_id,omitempty" jsonschema:"only items of this project"`
+	Q             string `json:"q,omitempty" jsonschema:"only items whose title, description or location contains this text, case-insensitive"`
+	Compact       bool   `json:"compact,omitempty" jsonschema:"drop descriptions, notes and original text from the items"`
+	Limit         int32  `json:"limit,omitempty" jsonschema:"at most this many items; default all. Page on with nextCursor"`
+	Cursor        string `json:"cursor,omitempty" jsonschema:"the previous answer's nextCursor"`
 }
 
 type createEventIn struct {
@@ -313,7 +319,7 @@ func (t *tools) register(s *mcp.Server) {
 		})
 
 	mcp.AddTool(s, &mcp.Tool{Name: "list_events", Description: "The schedule (日程安排) in a time window: calendar events, alarms and the to-dos due in it, as occurrences by start time (repeating ones expanded, holidays applied), each with notify (alarm / reminder / notification / none) and remindBeforeMinutes saying how and how far ahead the person is told. " +
-		"The open to-dos with no time yet come back as unscheduled, a column of their own: give one a due to put it on the schedule.", Annotations: readOnly},
+		"The open to-dos with no time yet come back as unscheduled, a column of their own: give one a due to put it on the schedule." + listEventsDoc, Annotations: readOnly},
 		func(ctx context.Context, _ *mcp.CallToolRequest, in listEventsIn) (*mcp.CallToolResult, *eventsOut, error) {
 			from, err := t.when(in.From)
 			if err != nil {
@@ -329,15 +335,33 @@ func (t *tools) register(s *mcp.Server) {
 			}
 			tasks := in.IncludeTasks == nil || *in.IncludeTasks
 			alarms := in.IncludeAlarms == nil || *in.IncludeAlarms
+			q, err := newEventQuery(in)
+			if err != nil {
+				return nil, nil, err
+			}
 			r, err := t.cal.ListEvents(ctx, &pb.ListEventsRequest{From: from, To: to, Space: sp, IncludeTasks: tasks, IncludeAlarms: alarms})
 			if err != nil {
 				return nil, nil, err
 			}
-			out := &eventsOut{Items: items(r.Occurrences, t.occurrence), From: t.ts(from), To: t.ts(to)}
-			if tasks {
-				out.Unscheduled = items(r.Unscheduled, t.task)
+			if !q.active() { // the answer as it always was
+				out := &eventsOut{Items: items(r.Occurrences, t.occurrence), From: t.ts(from), To: t.ts(to)}
+				if tasks {
+					out.Unscheduled = items(r.Unscheduled, t.task)
+				}
+				return reply(r, out)
 			}
-			return reply(r, out)
+			occ, unsched, total, next := q.pageEvents(r)
+			out := &eventsOut{Items: items(occ, t.occurrence), From: t.ts(from), To: t.ts(to), NextCursor: next}
+			if q.limit > 0 {
+				out.Total = &total
+			}
+			if tasks {
+				out.Unscheduled = items(unsched, t.task)
+			}
+			if q.compact {
+				compactEvents(out)
+			}
+			return replyJSON(out)
 		})
 	mcp.AddTool(s, &mcp.Tool{Name: "create_event", Description: "Create a schedule item (日程): a calendar event, optionally recurring (rrule, or an alarm-style schedule), with notify saying how it reaches the person (alarm rings the phone like an alarm clock, reminder is a timed notification, notification a plain heads-up, none nobody) and remind_before_minutes how far ahead. Left out, a timed event is a reminder 10 minutes before and an all-day one tells nobody; a meeting usually wants reminder, a birthday or a holiday none. " +
 		"With notify alarm this is an alarm (闹钟) like create_alarm's; a repeating one can skip holidays or run on workdays only (holiday_policy).", Annotations: additive},
