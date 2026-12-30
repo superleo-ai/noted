@@ -13,6 +13,7 @@ import (
 	"github.com/liliang-cn/noted/internal/ai"
 	"github.com/liliang-cn/noted/internal/apple"
 	"github.com/liliang-cn/noted/internal/auth"
+	"github.com/liliang-cn/noted/internal/plan"
 	"github.com/liliang-cn/noted/internal/store"
 	"github.com/liliang-cn/noted/internal/storekit"
 	"google.golang.org/grpc/codes"
@@ -30,6 +31,9 @@ type Account struct {
 	// EmailSignup lets anyone create a user with an email + password (SignUp).
 	EmailSignup bool
 	Guard       *Guard // sign-in lockout; share one between the gRPC API and the web portal
+	// Locale is the language of what this service writes for a request that
+	// names none; empty is Chinese.
+	Locale plan.Locale
 	// PasswordCost is the bcrypt cost of new password hashes; 0 means 12.
 	PasswordCost int
 	Purchases    *storekit.Verifier // VerifyPurchase; nil: Apple roots, noted's bundle and product
@@ -198,8 +202,11 @@ func (s *Account) UnlinkApple(ctx context.Context, _ *pb.UnlinkAppleRequest) (*p
 	return s.account(ctx)
 }
 
-// DefaultTokenLabel names a token created without a label.
+// DefaultTokenLabel names a token created without a label, on a server in
+// Chinese; a request in another language gets that language's name.
 const DefaultTokenLabel = "AI 助手"
+
+func (s *Account) locale(ctx context.Context) plan.Locale { return plan.LocaleFrom(ctx, s.Locale) }
 
 const maxTokenLabel = 60
 
@@ -228,7 +235,7 @@ func (s *Account) CreateToken(ctx context.Context, req *pb.CreateTokenRequest) (
 	if !ok {
 		return nil, status.Error(codes.Unauthenticated, "not authenticated")
 	}
-	label, err := tokenLabel(req.GetLabel(), DefaultTokenLabel)
+	label, err := tokenLabel(req.GetLabel(), s.locale(ctx).Text("name.token"))
 	if err != nil {
 		return nil, err
 	}

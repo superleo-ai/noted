@@ -5,13 +5,15 @@ import (
 
 	pb "github.com/liliang-cn/noted/gen/noted/v1"
 	"github.com/liliang-cn/noted/internal/export"
+	"github.com/liliang-cn/noted/internal/plan"
 	"github.com/liliang-cn/noted/internal/store"
 )
 
 // Export hands a user their data as one zip.
 type Export struct {
 	pb.UnimplementedExportServiceServer
-	Store *store.Store
+	Store  *store.Store
+	Locale plan.Locale // for a request that names no language
 }
 
 type chunkWriter struct {
@@ -44,5 +46,5 @@ func (s *Export) Export(_ *pb.ExportRequest, srv pb.ExportService_ExportServer) 
 		return toStatus(err)
 	}
 	w := &chunkWriter{srv: srv, first: "noted-" + now.Format("20060102") + ".zip"}
-	return toStatus(export.Write(ctx, s.Store, u, name, now, w))
+	return toStatus(export.Write(plan.WithLocale(ctx, plan.LocaleFrom(ctx, s.Locale)), s.Store, u, name, now, w))
 }

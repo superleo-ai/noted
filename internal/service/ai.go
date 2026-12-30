@@ -27,8 +27,8 @@ type AI struct {
 	Store    *store.Store
 	Engine   ai.Engine
 	Location *time.Location // default zone for briefings
-	Locale   plan.Locale
-	Sugg     *Suggestions // accepts what the assistant prepares
+	Locale   plan.Locale    // for a request that names no language
+	Sugg     *Suggestions   // accepts what the assistant prepares
 	Changed  func()
 	// DailyLimit caps each user's language-model calls per UTC day; 0: no cap.
 	// Calls a Pro user runs on their own model are not counted.
@@ -39,6 +39,8 @@ type AI struct {
 	// address. Tests only: on a real server it would let users probe it.
 	LocalModels bool
 }
+
+func (s *AI) locale(ctx context.Context) plan.Locale { return plan.LocaleFrom(ctx, s.Locale) }
 
 var errDisabled = status.Error(codes.FailedPrecondition, "AI is not enabled on this server")
 
@@ -58,19 +60,13 @@ func (s *AI) need(ctx context.Context) (context.Context, store.User, error) {
 		return ctx, store.User{}, toStatus(err)
 	}
 	if !pro {
-		return ctx, store.User{}, errNotPro
+		return ctx, store.User{}, status.Error(codes.FailedPrecondition, s.locale(ctx).Text("err.notPro"))
 	}
 	if m, ok := s.ownModel(ctx, u.ID); ok {
 		ctx = ai.WithUserModel(ctx, m)
 	}
 	return ctx, u, nil
 }
-
-// The assistant runs on a paid model, so it is part of Noted Pro.
-var (
-	errNotPro    = status.Error(codes.FailedPrecondition, "AI 是 Noted Pro 的功能")
-	errOverLimit = status.Error(codes.ResourceExhausted, "今天的 AI 次数用完了，明天再来")
-)
 
 // spend counts one model call against the user's daily cap. Call the
 // returned refund when the model did not answer, so failures cost nothing.
@@ -84,7 +80,7 @@ func (s *AI) spend(ctx context.Context, userID string) (refund func(), err error
 		return nil, toStatus(err)
 	}
 	if !ok {
-		return nil, errOverLimit
+		return nil, status.Error(codes.ResourceExhausted, s.locale(ctx).Text("err.overLimit"))
 	}
 	return func() {
 		if err := s.Store.RefundAI(context.WithoutCancel(ctx), userID, now); err != nil {
@@ -177,7 +173,7 @@ func (s *AI) Ask(ctx context.Context, req *pb.AskRequest) (*pb.AskResponse, erro
 		resp.References = append(resp.References, out)
 	}
 	if len(r.Ops) > 0 {
-		p, _, err := saveDraftIn(ctx, s.Store, u.ID, plan.BuildAsk(r.Ops, spaceIn(req.Space), s.Locale), plan.SourceAI, r.SessionID)
+		p, _, err := saveDraftIn(ctx, s.Store, u.ID, plan.BuildAsk(r.Ops, spaceIn(req.Space), s.locale(ctx)), plan.SourceAI, r.SessionID)
 		if err != nil {
 			return nil, toStatus(err)
 		}
@@ -343,7 +339,7 @@ func (s *AI) PlanFromText(ctx context.Context, req *pb.PlanFromTextRequest) (*pb
 		refund()
 		return nil, s.aiError("plan", err)
 	}
-	p, _, err := saveDraft(ctx, s.Store, u.ID, plan.BuildPlan(spec, s.Locale), plan.SourceAI)
+	p, _, err := saveDraft(ctx, s.Store, u.ID, plan.BuildPlan(spec, s.locale(ctx)), plan.SourceAI)
 	if err != nil {
 		return nil, toStatus(err)
 	}
@@ -381,7 +377,7 @@ func (s *AI) ExtractTasks(ctx context.Context, req *pb.ExtractTasksRequest) (*pb
 	if len(tasks) == 0 {
 		return nil, status.Error(codes.FailedPrecondition, "no to-dos found in this note")
 	}
-	p, _, err := saveDraft(ctx, s.Store, u.ID, plan.BuildExtract(tasks, n.ProjectID, n.Space, s.Locale), plan.SourceAI)
+	p, _, err := saveDraft(ctx, s.Store, u.ID, plan.BuildExtract(tasks, n.ProjectID, n.Space, s.locale(ctx)), plan.SourceAI)
 	if err != nil {
 		return nil, toStatus(err)
 	}

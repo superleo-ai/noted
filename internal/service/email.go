@@ -23,16 +23,15 @@ import (
 )
 
 const (
-	bcryptCost     = 12
-	minPassword    = 8
-	maxPassword    = 128
-	maxEmail       = 254
-	lockAfter      = 5
-	lockWindow     = 10 * time.Minute
-	lockFor        = 10 * time.Minute
-	wrongLogin     = "wrong email or password"
-	tooManyLogins  = "too many failed sign-ins; try again in 10 minutes"
-	defaultEmailUA = "邮箱登录"
+	bcryptCost    = 12
+	minPassword   = 8
+	maxPassword   = 128
+	maxEmail      = 254
+	lockAfter     = 5
+	lockWindow    = 10 * time.Minute
+	lockFor       = 10 * time.Minute
+	wrongLogin    = "wrong email or password"
+	tooManyLogins = "too many failed sign-ins; try again in 10 minutes"
 )
 
 // NormalizeEmail trims and lowercases an email and checks its syntax.
@@ -244,7 +243,7 @@ func (s *Account) SignUp(ctx context.Context, req *pb.SignUpRequest) (*pb.SignIn
 	if err := checkPasswordRules(req.GetPassword()); err != nil {
 		return nil, err
 	}
-	label, err := tokenLabel(req.GetDeviceLabel(), defaultEmailUA)
+	label, err := tokenLabel(req.GetDeviceLabel(), s.locale(ctx).Text("name.emailLogin"))
 	if err != nil {
 		return nil, err
 	}
@@ -270,7 +269,7 @@ func (s *Account) SignIn(ctx context.Context, req *pb.SignInRequest) (*pb.SignIn
 	if strings.TrimSpace(req.GetEmail()) == "" || req.GetPassword() == "" {
 		return nil, status.Error(codes.InvalidArgument, "email and password are required")
 	}
-	label, err := tokenLabel(req.GetDeviceLabel(), defaultEmailUA)
+	label, err := tokenLabel(req.GetDeviceLabel(), s.locale(ctx).Text("name.emailLogin"))
 	if err != nil {
 		return nil, err
 	}

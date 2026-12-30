@@ -222,8 +222,8 @@ func unitOr(lc Locale, u string) string {
 	if u != "" {
 		return u
 	}
-	if lc == ZH {
-		return "次"
+	if w, ok := timesWord[lc]; ok {
+		return w
 	}
 	return "times"
 }

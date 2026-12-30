@@ -20,7 +20,7 @@ type Suggestions struct {
 	pb.UnimplementedSuggestionServiceServer
 	Store    *store.Store
 	Location *time.Location
-	Locale   plan.Locale
+	Locale   plan.Locale // for a request that names no language
 }
 
 func (s *Suggestions) loc() *time.Location {
@@ -30,8 +30,9 @@ func (s *Suggestions) loc() *time.Location {
 	return s.Location
 }
 
-func (s *Suggestions) suggester(loc *time.Location) plan.Suggester {
-	return plan.Suggester{Store: s.Store, Loc: loc, Locale: s.Locale}
+// suggester writes in the language the request asked for.
+func (s *Suggestions) suggester(ctx context.Context, loc *time.Location) plan.Suggester {
+	return plan.Suggester{Store: s.Store, Loc: loc, Locale: plan.LocaleFrom(ctx, s.Locale)}
 }
 
 func (s *Suggestions) applier(loc *time.Location) plan.Applier {
@@ -81,12 +82,34 @@ func saveDraft(ctx context.Context, st *store.Store, userID string, d plan.Draft
 }
 
 // saveDraftIn is saveDraft for a draft made in an assistant conversation.
+//
+// A rule's suggestion that is already pending (same fingerprint) is brought
+// up to date with the draft instead of being kept as first written: the
+// request may be in another language than the one that stored it, and the
+// time it offers may have passed.
 func saveDraftIn(ctx context.Context, st *store.Store, userID string, d plan.Draft, source, session string) (store.Proposal, bool, error) {
-	return st.SaveProposal(ctx, store.Proposal{
+	want := store.Proposal{
 		UserID: userID, Kind: d.Kind, Title: d.Title, Reason: d.Reason, Source: source, Session: session,
 		Space:       plan.OpsSpace(d.Ops, plan.StoreLookup(ctx, st, userID), d.Space),
 		Fingerprint: d.Fingerprint, Ops: plan.EncodeOps(d.Ops), Inputs: plan.EncodeInputs(d.Inputs),
-	})
+	}
+	p, created, err := st.SaveProposal(ctx, want)
+	if err != nil || created || source != plan.SourceRules || p.Source != plan.SourceRules || p.Status != store.ProposalPending {
+		return p, created, err
+	}
+	if p.Title == want.Title && p.Reason == want.Reason && p.Space == want.Space && sameJSON(p.Ops, want.Ops) && sameJSON(p.Inputs, want.Inputs) {
+		return p, false, nil
+	}
+	want.ID = p.ID
+	p, err = st.RewriteProposal(ctx, want)
+	return p, false, err
+}
+
+func sameJSON(a, b []byte) bool {
+	if len(b) == 0 {
+		b = []byte("[]")
+	}
+	return string(a) == string(b)
 }
 
 func (s *Suggestions) ListProposals(ctx context.Context, req *pb.ListProposalsRequest) (*pb.ListProposalsResponse, error) {
@@ -106,7 +129,7 @@ func (s *Suggestions) ListProposals(ctx context.Context, req *pb.ListProposalsRe
 		return &pb.ListProposalsResponse{}, nil // switched off: nothing is computed or shown
 	}
 	if statusFilter == store.ProposalPending && !req.NoRefresh {
-		drafts, err := s.suggester(s.loc()).Rules(ctx, u, time.Now())
+		drafts, err := s.suggester(ctx, s.loc()).Rules(ctx, u, time.Now())
 		if err != nil {
 			return nil, toStatus(err)
 		}
@@ -256,7 +279,7 @@ func (s *Suggestions) ProposeSchedule(ctx context.Context, req *pb.ProposeSchedu
 	if req.From != nil && req.From.AsTime().After(from) {
 		from = req.From.AsTime()
 	}
-	d, err := s.suggester(loc).Schedule(ctx, u, req.TaskIds, time.Duration(req.DurationMinutes)*time.Minute, int(req.Days), from)
+	d, err := s.suggester(ctx, loc).Schedule(ctx, u, req.TaskIds, time.Duration(req.DurationMinutes)*time.Minute, int(req.Days), from)
 	if err != nil {
 		if err == plan.ErrNoSlot {
 			return nil, status.Error(codes.FailedPrecondition, "there is not enough free time in that window")
@@ -295,7 +318,7 @@ func (s *Suggestions) GetWeeklyReview(ctx context.Context, req *pb.GetWeeklyRevi
 	if req.WeekOf != nil {
 		weekOf = req.WeekOf.AsTime()
 	}
-	r, err := s.suggester(loc).WeeklyReview(ctx, u, weekOf, spaceIn(req.Space), now)
+	r, err := s.suggester(ctx, loc).WeeklyReview(ctx, u, weekOf, spaceIn(req.Space), now)
 	if err != nil {
 		return nil, toStatus(err)
 	}

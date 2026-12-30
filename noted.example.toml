@@ -7,6 +7,7 @@
 time_zone = "UTC"
 
 # Language of the sentences the server writes itself (suggestions, review): "zh" or "en".
+# A client that sends x-noted-lang (the iOS app does) gets its own language instead.
 language = "zh"
 
 [server]

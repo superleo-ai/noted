@@ -23,13 +23,15 @@ import (
 )
 
 type Deps struct {
-	Store        *store.Store
-	Auth         *auth.Authenticator
-	Hub          *reminder.Hub
-	Engine       ai.Engine // nil: AI disabled
-	Location     *time.Location
-	Locale       plan.Locale // language of the sentences suggestions carry; default Chinese
-	Changed      func()      // called after note writes; may be nil
+	Store    *store.Store
+	Auth     *auth.Authenticator
+	Hub      *reminder.Hub
+	Engine   ai.Engine // nil: AI disabled
+	Location *time.Location
+	// Locale is the language of the sentences the server writes for a request
+	// that names none in its x-noted-lang metadata; default Chinese.
+	Locale       plan.Locale
+	Changed      func() // called after note writes; may be nil
 	Reflection   bool
 	Apple        *apple.Verifier // nil: Sign in with Apple is off
 	AppleSignup  bool
@@ -50,7 +52,7 @@ type Deps struct {
 // NewAccount builds the account service for d, with its own sign-in lockout.
 func NewAccount(d Deps) *service.Account {
 	return &service.Account{Store: d.Store, Apple: d.Apple, Signup: d.AppleSignup, EmailSignup: d.EmailSignup, Guard: service.NewGuard(),
-		Engine: d.Engine, Purchases: d.Purchases}
+		Engine: d.Engine, Purchases: d.Purchases, Locale: d.Locale}
 }
 
 func New(d Deps, opts ...grpc.ServerOption) *grpc.Server {
@@ -58,8 +60,8 @@ func New(d Deps, opts ...grpc.ServerOption) *grpc.Server {
 		d.Locale = plan.ZH
 	}
 	opts = append(opts,
-		grpc.ChainUnaryInterceptor(d.Auth.Unary()),
-		grpc.ChainStreamInterceptor(d.Auth.Stream()),
+		grpc.ChainUnaryInterceptor(localeUnary, d.Auth.Unary()),
+		grpc.ChainStreamInterceptor(localeStreamInterceptor, d.Auth.Stream()),
 		grpc.MaxRecvMsgSize(4<<20), // notes are capped at 1 MiB; leave headroom
 	)
 	g := grpc.NewServer(opts...)
@@ -82,7 +84,7 @@ func New(d Deps, opts ...grpc.ServerOption) *grpc.Server {
 	pb.RegisterFocusServiceServer(g, &service.Focus{Store: d.Store, Location: d.Location})
 	sugg := &service.Suggestions{Store: d.Store, Location: d.Location, Locale: d.Locale}
 	pb.RegisterSuggestionServiceServer(g, sugg)
-	pb.RegisterExportServiceServer(g, &service.Export{Store: d.Store})
+	pb.RegisterExportServiceServer(g, &service.Export{Store: d.Store, Locale: d.Locale})
 	pb.RegisterPreferenceServiceServer(g, &service.Preferences{Store: d.Store})
 	if d.Secret == nil {
 		d.Secret = ephemeralSecret()

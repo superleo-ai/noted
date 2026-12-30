@@ -19,6 +19,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/liliang-cn/noted/internal/alarm"
+	"github.com/liliang-cn/noted/internal/plan"
 	"github.com/liliang-cn/noted/internal/store"
 )
 
@@ -195,6 +196,8 @@ type Alarm struct {
 }
 
 type Data struct {
+	untitled string // the file name of a note without a title
+
 	Format     string            `json:"format"`
 	ExportedAt time.Time         `json:"exported_at"`
 	User       string            `json:"user"`
@@ -348,6 +351,7 @@ func Write(ctx context.Context, st *store.Store, userID, userName string, now ti
 	if err != nil {
 		return err
 	}
+	d.untitled = plan.LocaleFrom(ctx, "").Text("name.untitled")
 	return WriteZip(d, w)
 }
 
@@ -383,7 +387,7 @@ func WriteZip(d *Data, w io.Writer) error {
 	}
 	used := map[string]bool{}
 	for _, n := range d.Notes {
-		name := "notes/" + NoteFileName(n, used)
+		name := "notes/" + noteFileName(n, used, d.untitled)
 		if err := add(name, []byte(Markdown(n, titles[n.Project])), n.Updated); err != nil {
 			return err
 		}
@@ -441,10 +445,15 @@ func csvSafe(s string) string {
 var unsafe = regexp.MustCompile(`[\\/:*?"<>|\x00-\x1f]+`)
 
 // NoteFileName is a readable, unique file name such as 2026-10-08 行程想法.md.
-func NoteFileName(n Note, used map[string]bool) string {
+func NoteFileName(n Note, used map[string]bool) string { return noteFileName(n, used, "") }
+
+// noteFileName names a note without a title untitled ("" reads as 无标题).
+func noteFileName(n Note, used map[string]bool, untitled string) string {
 	title := strings.TrimSpace(unsafe.ReplaceAllString(n.Title, " "))
 	if title == "" {
-		title = "无标题"
+		if title = untitled; title == "" {
+			title = "无标题"
+		}
 	}
 	if utf8.RuneCountInString(title) > 60 {
 		title = string([]rune(title)[:60])

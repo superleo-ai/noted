@@ -20,7 +20,7 @@ type Config struct {
 	Storage  Storage `toml:"storage"`
 	Auth     Auth    `toml:"auth"`
 	TimeZone string  `toml:"time_zone"` // default zone for briefings and AI date math
-	Language string  `toml:"language"`  // "zh" or "en": language of the sentences the server writes (suggestions)
+	Language string  `toml:"language"`  // "zh" or "en": language of the sentences the server writes, for requests that name none in x-noted-lang
 	Notify   Notify  `toml:"notify"`
 	AI       AI      `toml:"ai"`
 	Cortex   Cortex  `toml:"cortexdb"`

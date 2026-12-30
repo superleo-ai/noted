@@ -14,6 +14,7 @@ import (
 	"github.com/liliang-cn/noted/internal/ai"
 	"github.com/liliang-cn/noted/internal/auth"
 	"github.com/liliang-cn/noted/internal/config"
+	"github.com/liliang-cn/noted/internal/plan"
 	"github.com/liliang-cn/noted/internal/store"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -24,8 +25,6 @@ import (
 // those calls are not capped. It never makes AI available without Pro: need
 // refuses a free user before a model is chosen, and a stored key of someone
 // who lost Pro is kept but not used.
-
-var errOwnModelNotPro = status.Error(codes.FailedPrecondition, "自带模型 Key 是 Noted Pro 的功能")
 
 // ownModel is the user's own model when they have one and its key opens.
 func (s *AI) ownModel(ctx context.Context, userID string) (ai.UserModel, bool) {
@@ -87,36 +86,37 @@ func (s *AI) SetModelSettings(ctx context.Context, req *pb.SetModelSettingsReque
 	if s.Engine == nil || !s.Engine.Status().Chat {
 		return nil, errDisabled
 	}
+	lc := s.locale(ctx)
 	checker, ok := s.Engine.(ai.ModelChecker)
 	if !ok || s.Secret == nil {
-		return nil, status.Error(codes.FailedPrecondition, "这台服务器不支持自带模型 Key")
+		return nil, status.Error(codes.FailedPrecondition, lc.Text("err.ownModelUnsupported"))
 	}
 	pro, err := s.Store.UserPro(ctx, u.ID)
 	if err != nil {
 		return nil, toStatus(err)
 	}
 	if !pro {
-		return nil, errOwnModelNotPro
+		return nil, status.Error(codes.FailedPrecondition, lc.Text("err.ownModelNotPro"))
 	}
-	base, err := s.checkBaseURL(req.BaseUrl)
+	base, err := s.checkBaseURL(lc, req.BaseUrl)
 	if err != nil {
 		return nil, err
 	}
 	model := strings.TrimSpace(req.Model)
 	if model == "" || len(model) > 200 {
-		return nil, status.Error(codes.InvalidArgument, "请填写模型名")
+		return nil, status.Error(codes.InvalidArgument, lc.Text("err.modelName"))
 	}
 	key := strings.TrimSpace(req.ApiKey)
 	if key == "" {
 		// Keep the stored key: the user is changing only the address or model.
 		old, ok := s.ownModel(ctx, u.ID)
 		if !ok {
-			return nil, status.Error(codes.InvalidArgument, "请填写 API Key")
+			return nil, status.Error(codes.InvalidArgument, lc.Text("err.apiKey"))
 		}
 		key = old.Endpoint.APIKey
 	}
 	if len(key) > 1024 || strings.ContainsFunc(key, unicode.IsSpace) {
-		return nil, status.Error(codes.InvalidArgument, "API Key 的格式不对")
+		return nil, status.Error(codes.InvalidArgument, lc.Text("err.apiKeyFormat"))
 	}
 	ep := config.Endpoint{BaseURL: base, Model: model, APIKey: key}
 	if err := checker.CheckModel(ctx, ep); err != nil {
@@ -124,7 +124,7 @@ func (s *AI) SetModelSettings(ctx context.Context, req *pb.SetModelSettingsReque
 			return nil, toStatus(ctx.Err())
 		}
 		slog.Info("own model: test call failed", "user", u.ID, "host", hostOf(base), "err", err)
-		return nil, status.Error(codes.InvalidArgument, checkFailure(err))
+		return nil, status.Error(codes.InvalidArgument, lc.Text(checkFailure(err)))
 	}
 	if err := s.Store.SetAIModel(ctx, u.ID, store.AIModel{
 		BaseURL: base, Model: model, KeySealed: s.Secret.Seal(key, u.ID), KeyHint: maskKey(key),
@@ -153,8 +153,8 @@ func (s *AI) ClearModelSettings(ctx context.Context, _ *pb.ClearModelSettingsReq
 // checkBaseURL accepts an https origin with an optional path such as /v1.
 // The server calls it, so it must not point back into the server's own
 // network: localhost and private addresses are refused (except in tests).
-func (s *AI) checkBaseURL(raw string) (string, error) {
-	bad := status.Error(codes.InvalidArgument, "接口地址要是 https:// 开头的完整地址，例如 https://api.openai.com/v1")
+func (s *AI) checkBaseURL(lc plan.Locale, raw string) (string, error) {
+	bad := status.Error(codes.InvalidArgument, lc.Text("err.baseURL"))
 	raw = strings.TrimRight(strings.TrimSpace(raw), "/")
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || len(raw) > 500 {
@@ -163,7 +163,7 @@ func (s *AI) checkBaseURL(raw string) (string, error) {
 	local := isLocalHost(u.Hostname())
 	switch {
 	case local && !s.LocalModels:
-		return "", status.Error(codes.InvalidArgument, "接口地址不能是本机或内网地址")
+		return "", status.Error(codes.InvalidArgument, lc.Text("err.baseURLLocal"))
 	case u.Scheme == "https":
 	case u.Scheme == "http" && local && s.LocalModels:
 	default:
@@ -206,8 +206,8 @@ func maskKey(k string) string {
 	return "…"
 }
 
-// checkFailure turns a failed test call into a sentence for the user,
-// without the provider's raw reply.
+// checkFailure names the sentence (a key of the plan texts) that tells the
+// user why a test call failed, without the provider's raw reply.
 func checkFailure(err error) string {
 	msg := strings.ToLower(err.Error())
 	var dnsErr *net.DNSError
@@ -222,14 +222,14 @@ func checkFailure(err error) string {
 	}
 	switch {
 	case has("401", "403", "unauthorized", "forbidden", "invalid api key", "invalid_api_key", "incorrect api key", "authentication"):
-		return "API Key 无效或没有权限：服务商拒绝了这个 key"
+		return "check.auth"
 	case has("429", "quota", "insufficient", "rate limit", "balance"):
-		return "服务商说额度不足或请求太频繁，稍后再试或检查账户余额"
+		return "check.quota"
 	case has("404", "model_not_found", "does not exist", "not found", "unknown model"):
-		return "接口地址或模型名不对：服务商找不到它"
+		return "check.notFound"
 	case errors.As(err, &dnsErr) || errors.As(err, &opErr) ||
 		has("no such host", "connection refused", "timeout", "deadline", "tls", "certificate", "eof", "dial"):
-		return "连不上这个接口地址，检查一下地址是否正确"
+		return "check.network"
 	}
-	return "测试调用失败：这个接口没有正常回答，检查地址、模型名和 key"
+	return "check.other"
 }

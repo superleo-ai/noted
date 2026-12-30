@@ -45,13 +45,8 @@ func (s *stage) list() []plan.Op {
 	return append([]plan.Op(nil), s.ops...)
 }
 
-// say picks the wording for the configured language.
-func (a *Agent) say(zh, en string) string {
-	if a.locale == plan.EN {
-		return en
-	}
-	return zh
-}
+// lc is the language of this run: the request's, else the configured one.
+func (a *Agent) lc(ctx context.Context) plan.Locale { return plan.LocaleFrom(ctx, a.locale) }
 
 const stagedNote = " The change is staged and only takes effect if the user confirms it."
 
@@ -122,7 +117,7 @@ func (a *Agent) registerWriteTools() {
 			if title == "" {
 				title = "…"
 			}
-			return staged(st.add(plan.Op{Type: plan.OpCreateNote, Label: a.say("新建笔记:", "New note: ") + title, Args: m}), title), nil
+			return staged(st.add(plan.Op{Type: plan.OpCreateNote, Label: a.lc(ctx).Text("stage.note", title), Args: m}), title), nil
 		}), write)
 
 	a.svc.AddToolWithMetadata("create_event", "Create a calendar event."+stagedNote,
@@ -167,7 +162,7 @@ func (a *Agent) registerWriteTools() {
 			}
 			put(m, "space", spaceArg(ctx, q))
 			put(m, "project_id", q.str("project_id"))
-			label := a.say("新建日程:", "New event: ") + e.Title + " " + start.In(a.loc).Format("01-02 15:04")
+			label := a.lc(ctx).Text("stage.event", e.Title, start.In(a.loc).Format("01-02 15:04"))
 			return staged(st.add(plan.Op{Type: plan.OpCreateEvent, Label: label, Args: m}), e.Title), nil
 		}), write)
 
@@ -191,7 +186,7 @@ func (a *Agent) registerWriteTools() {
 			} else if s != "" {
 				m["end"] = s
 			}
-			label := a.say("改期:", "Reschedule: ") + ev.Title + " → " + start.In(a.loc).Format("01-02 15:04")
+			label := a.lc(ctx).Text("stage.resched", ev.Title, start.In(a.loc).Format("01-02 15:04"))
 			return staged(st.add(plan.Op{Type: plan.OpUpdateEvent, Label: label, Args: m}), ev.Title), nil
 		}), write)
 
@@ -229,13 +224,13 @@ func (a *Agent) registerWriteTools() {
 			put(m, "tags", t.Tags)
 			put(m, "space", spaceArg(ctx, q))
 			put(m, "project_id", q.str("project_id"))
-			label := a.say("新建待办:", "New task: ") + t.Title
+			label := a.lc(ctx).Text("stage.task", t.Title)
 			if d, ok := m["due"].(string); ok {
 				label += " · " + d[:10]
 			}
 			if r, ok := m["remind_at"].(string); ok {
 				rt, _ := time.Parse(time.RFC3339, r)
-				label += a.say(" · 提醒 ", " · remind ") + rt.In(a.loc).Format("01-02 15:04")
+				label += a.lc(ctx).Text("stage.remind", rt.In(a.loc).Format("01-02 15:04"))
 			}
 			return staged(st.add(plan.Op{Type: plan.OpCreateTask, Label: label, Args: m}), t.Title), nil
 		}), write)
@@ -250,7 +245,7 @@ func (a *Agent) registerWriteTools() {
 			if err != nil {
 				return fail(err), nil
 			}
-			label := a.say("完成待办:", "Complete task: ") + t.Title
+			label := a.lc(ctx).Text("stage.done", t.Title)
 			return staged(st.add(plan.Op{Type: plan.OpCompleteTask, Label: label, Args: map[string]any{"id": t.ID}}), t.Title), nil
 		}), write)
 
@@ -286,7 +281,7 @@ func (a *Agent) registerWriteTools() {
 			}
 			put(m, "title", p.Title)
 			put(m, "space", spaceArg(ctx, q))
-			return staged(st.add(plan.Op{Type: plan.OpCreateProject, Label: a.say("新建项目:", "New project: ") + p.Title, Args: m}), p.Title), nil
+			return staged(st.add(plan.Op{Type: plan.OpCreateProject, Label: a.lc(ctx).Text("stage.project", p.Title), Args: m}), p.Title), nil
 		}), write)
 
 	a.svc.AddToolWithMetadata("check_in", "Record progress on a goal, for example one workout or 20 minutes of study."+stagedNote,
@@ -323,7 +318,7 @@ func (a *Agent) registerWriteTools() {
 				m["count"] = count
 			}
 			put(m, "note", q.str("note"))
-			label := a.say("打卡:", "Check in: ") + g.Title
+			label := a.lc(ctx).Text("stage.checkin", g.Title)
 			if amount > 0 {
 				label += fmt.Sprintf(" %g%s", amount, strings.TrimSpace(g.Unit))
 			}
@@ -369,7 +364,7 @@ func (a *Agent) registerWriteTools() {
 			put(m, "note", q.str("note"))
 			put(m, "space", spaceArg(ctx, q))
 			put(m, "project_id", q.str("project_id"))
-			label := a.say("时间记录:", "Log time: ") + fmt.Sprintf("%s %d%s", title, minutes, a.say(" 分钟", " min"))
+			label := a.lc(ctx).Text("stage.time", title, minutes)
 			return staged(st.add(plan.Op{Type: plan.OpLogTime, Label: label, Args: m}), title), nil
 		}), write)
 }

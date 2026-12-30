@@ -43,7 +43,7 @@ func (s *Account) VerifyPurchase(ctx context.Context, req *pb.VerifyPurchaseRequ
 	}
 	err = s.Store.BindPurchase(ctx, tx.OriginalTransactionID, u.ID, tx.ProductID, tx.Environment)
 	if errors.Is(err, store.ErrPurchaseTaken) {
-		return nil, status.Error(codes.PermissionDenied, "这笔购买已绑定到另一个 Noted 账号")
+		return nil, status.Error(codes.PermissionDenied, s.locale(ctx).Text("err.purchaseTaken"))
 	}
 	if err != nil {
 		return nil, toStatus(err)

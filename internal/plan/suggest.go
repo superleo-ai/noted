@@ -62,7 +62,7 @@ func (s Suggester) loc() *time.Location {
 }
 
 func (s Suggester) locale() Locale {
-	if s.Locale == "" {
+	if !s.Locale.supported() {
 		return ZH
 	}
 	return s.Locale
@@ -130,8 +130,10 @@ func goalDuration(g store.Goal, p store.GoalProgress) time.Duration {
 }
 
 func (l Locale) unit(u string) string {
-	if l == ZH && (u == "times" || u == "") {
-		return "次"
+	if l != EN && (u == "times" || u == "") {
+		if w, ok := timesWord[l]; ok {
+			return w
+		}
 	}
 	return u
 }
@@ -156,7 +158,7 @@ func (s Suggester) goalSlots(ctx context.Context, userID string, now time.Time, 
 		}
 		end := start.Add(dur)
 		blocks = append(blocks, busy{start, end}) // do not offer the same hour to two goals
-		remaining := fmt.Sprintf("%g%s", p.Remaining, lc.unit(g.Unit))
+		remaining := lc.amount(p.Remaining, g.Unit)
 		out = append(out, Draft{
 			Kind:        KindGoalSlot,
 			Title:       lc.t("goal.title", g.Title, remaining, lc.span(start, end)),

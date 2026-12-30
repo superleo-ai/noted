@@ -96,6 +96,26 @@ func (s *Store) SaveProposal(ctx context.Context, p Proposal) (saved Proposal, c
 	return p, err == nil, err
 }
 
+// RewriteProposal replaces what a still-pending proposal says and would do
+// (title, reason, space, ops, inputs) and returns it as stored. A proposal
+// that was decided meanwhile is returned untouched.
+func (s *Store) RewriteProposal(ctx context.Context, p Proposal) (Proposal, error) {
+	if err := checkSpaceFilter(p.Space); err != nil {
+		return Proposal{}, err
+	}
+	if len(p.Ops) == 0 {
+		p.Ops = json.RawMessage("[]")
+	}
+	if len(p.Inputs) == 0 {
+		p.Inputs = json.RawMessage("[]")
+	}
+	if _, err := s.q(ctx).ExecContext(ctx, `UPDATE proposals SET title = ?, reason = ?, space = ?, ops = ?, inputs = ? WHERE id = ? AND user_id = ? AND status = ?`,
+		p.Title, p.Reason, p.Space, string(p.Ops), string(p.Inputs), p.ID, p.UserID, ProposalPending); err != nil {
+		return Proposal{}, err
+	}
+	return s.GetProposal(ctx, p.UserID, p.ID)
+}
+
 func (s *Store) GetProposal(ctx context.Context, userID, id string) (Proposal, error) {
 	p, err := scanProposal(s.q(ctx).QueryRowContext(ctx, `SELECT `+proposalCols+` FROM proposals WHERE id = ? AND user_id = ?`, id, userID))
 	if errors.Is(err, sql.ErrNoRows) {

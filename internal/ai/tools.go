@@ -133,7 +133,7 @@ func strList(desc string) map[string]any {
 func (a *Agent) registerTools() {
 	read := agent.ToolMetadata{ReadOnly: true, ConcurrencySafe: true, InterruptBehavior: agent.InterruptBehaviorCancel}
 
-	agent.RegisterDateTimeTool(a.svc)
+	a.registerDateTool()
 
 	a.svc.AddToolWithMetadata("search_notes",
 		"Search the user's notes by keywords or meaning. Returns titles and snippets; use get_note for the full text.",
