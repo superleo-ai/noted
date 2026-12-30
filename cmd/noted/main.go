@@ -149,7 +149,7 @@ func serve(argv []string) error {
 
 	deps := server.Deps{
 		Store: st, Auth: authn, Hub: reminder.NewHub(), Location: cfg.Location(), Locale: plan.Locale(cfg.Language),
-		Reflection: cfg.Server.Reflection, AIDailyLimit: cfg.AI.DailyLimit,
+		Reflection: cfg.Server.Reflection, AIDailyLimit: cfg.AI.DailyLimit, AIBYOKOnly: cfg.AI.BYOKOnly,
 		ExtractionUsers: externalExtractionUsers(cfg),
 	}
 	if deps.Secret, err = secretbox.Load(cfg.Storage.SecretKey, cfg.Storage.DataDir); err != nil {
@@ -175,7 +175,7 @@ func serve(argv []string) error {
 		extractor = cortexsync.Raw(eng.EntitiesJSON)
 		deps.Account.Engine = eng // clears a deleted account's notes from the index
 		s := eng.Status()
-		slog.Info("AI enabled", "model", s.Model, "semantic_search", s.Semantic)
+		slog.Info("AI enabled", "model", s.Model, "byok_only", cfg.AI.BYOKOnly, "semantic_search", s.Semantic)
 		if s.Semantic {
 			ix := ai.NewIndexer(st, eng)
 			deps.Changed = ix.Wake

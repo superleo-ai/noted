@@ -43010,6 +43010,589 @@
           }
         }
       }
+    },
+    "多设备同步与自托管连接": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multi-device sync & self-hosted server"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräte-Sync & eigener Server"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchro multi-appareils et auto-hébergement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizzazione multi-dispositivo e self-hosting"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización multidispositivo y servidor propio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マルチデバイス同期とセルフホスト接続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "멀티 기기 동기화 및 셀프 호스팅 연결"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多裝置同步與自託管連線"
+          }
+        }
+      }
+    },
+    "接入 AI 助手（远程 / 本地 MCP）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect AI agents (remote / local MCP)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-Assistenten verbinden (Remote-/lokales MCP)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter des assistants IA (MCP distant / local)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega assistenti IA (MCP remoto / locale)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar asistentes de IA (MCP remoto / local)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI アシスタント連携（リモート / ローカル MCP）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 어시스턴트 연결 (원격 / 로컬 MCP)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接入 AI 助手（遠端 / 本機 MCP）"
+          }
+        }
+      }
+    },
+    "无限项目、目标与节假日闹钟": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited projects, goals & holiday alarms"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbegrenzte Projekte, Ziele & Feiertagswecker"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projets, objectifs et alarmes jours fériés illimités"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progetti, obiettivi e sveglie festivi illimitati"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyectos, objetivos y alarmas de festivos ilimitados"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無制限のプロジェクト・目標・祝日アラーム"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무제한 프로젝트·목표 및 공휴일 알람"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無限專案、目標與節假日鬧鐘"
+          }
+        }
+      }
+    },
+    "自带模型 Key（BYOK）无限 AI 助手与拆项目": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited BYOK AI assistant & project breakdown"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbegrenzter BYOK-KI-Assistent & Projektplanung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistant IA BYOK illimité et découpage de projets"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistente IA BYOK illimitato e piani di progetto"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistente de IA BYOK ilimitado y desglose de proyectos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BYOK 無制限 AI アシスタントとプロジェクト分解"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BYOK 무제한 AI 어시스턴트 및 프로젝트 분해"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自帶模型 Key（BYOK）無限 AI 助手與拆專案"
+          }
+        }
+      }
+    },
+    "自带模型 Key 每日简报、笔记摘要与提取待办": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BYOK daily briefings, note summaries & task extraction"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BYOK Tagesbriefings, Notiz-Zusammenfassungen & Aufgaben-Extraktion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Briefings quotidiens, résumés et extraction de tâches BYOK"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Briefing quotidiani, riassunti e attività estratte BYOK"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resúmenes diarios, notas y extracción de tareas BYOK"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BYOK 毎日のブリーフィング・要約・タスク抽出"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BYOK 일일 브리핑·노트 요약 및 할 일 추출"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自帶模型 Key 每日簡報、筆記摘要與提取待辦"
+          }
+        }
+      }
+    },
+    "一次买断，同一 Apple ID 的所有设备永久使用，没有月费或年费。App 内 AI 功能通过自带模型 Key（BYOK）无限使用，费用直接由你的模型服务商结算。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time purchase across all devices on your Apple ID — no monthly or annual fees. In-app AI runs unlimited with your own API key (BYOK), billed directly by your provider."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmaliger Kauf für alle Geräte deiner Apple-ID – ohne Abo. In-App-KI läuft unbegrenzt mit deinem eigenen API-Key (BYOK), abgerechnet direkt über deinen Anbieter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achat unique pour tous les appareils de votre identifiant Apple, sans abonnement. L'IA intégrée fonctionne en illimité avec votre propre clé API (BYOK), facturée directement par votre fournisseur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acquisto unico per tutti i dispositivi del tuo Apple ID, senza abbonamenti. L'IA in-app è illimitata con la tua chiave API (BYOK), fatturata direttamente dal tuo provider."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra única para todos los dispositivos de tu Apple ID, sin suscripciones. La IA en la app funciona sin límites con tu propia clave API (BYOK), facturada directamente por tu proveedor."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買い切りで同じ Apple ID の全デバイスでずっと利用でき、月額・年額課金はありません。アプリ内 AI は自分の API キー（BYOK）で無制限に利用でき、料金はプロバイダーに直接請求されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 번 구매로 같은 Apple ID의 모든 기기에서 영구 사용하며 월간·연간 구독이 없습니다. 앱 내 AI는 본인 API 키(BYOK)로 무제한 사용하며 요금은 제공업체에 직접 청구됩니다."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次買斷，同一 Apple ID 的所有裝置永久使用，沒有月費或年費。App 內 AI 功能透過自帶模型 Key（BYOK）無限使用，費用直接由你的模型服務商結算。"
+          }
+        }
+      }
+    },
+    "用你自己的模型 API Key，无限使用 App 内 AI 功能": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use your own model API key for unlimited in-app AI"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutze deinen eigenen API-Key für unbegrenzte In-App-KI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisez votre propre clé API pour l'IA intégrée en illimité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa la tua chiave API per IA in-app illimitata"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa tu propia clave API para IA ilimitada en la app"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分のモデル API キーでアプリ内 AI を無制限に利用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자체 모델 API 키로 앱 내 AI를 무제한 사용"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用你自己的模型 API Key，無限使用 App 內 AI 功能"
+          }
+        }
+      }
+    },
+    "用你自己的 API Key：支持任意 OpenAI 兼容接口，费用由你的服务商直接结算，不限使用次数。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring your own API key: works with any OpenAI-compatible endpoint, billed directly by your provider with no daily cap."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigener API-Key: funktioniert mit jedem OpenAI-kompatiblen Endpunkt, direkt über deinen Anbieter ohne Tageslimit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apportez votre clé API : compatible avec tout point d'accès OpenAI, facturé directement par votre fournisseur sans limite quotidienne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta la tua chiave API: compatibile con qualsiasi endpoint OpenAI, fatturato direttamente dal tuo provider senza limiti giornalieri."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trae tu propia clave API: compatible con cualquier endpoint OpenAI, facturado directamente por tu proveedor sin límite diario."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の API キーを利用：OpenAI 互換の任意エンドポイントに対応し、プロバイダーから直接請求され利用回数制限はありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "본인 API 키 사용: 모든 OpenAI 호환 엔드포인트를 지원하며 제공업체에 직접 청구되고 일일 횟수 제한이 없습니다."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用你自己的 API Key：支援任意 OpenAI 相容介面，費用由你的服務商直接結算，不限使用次數。"
+          }
+        }
+      }
+    },
+    "保存前会用这个 key 试一次调用。清除后将停止使用自带模型。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We run one quick test call before saving. Clearing stops using your own model."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor dem Speichern wird ein kurzer Testaufruf gemacht. Beim Löschen wird der eigene Key deaktiviert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un appel de test rapide est effectué avant l'enregistrement. L'effacement désactive votre modèle personnel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima di salvare eseguiamo una breve chiamata di prova. Cancellando smetterai di usare il tuo modello."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se realiza una prueba rápida antes de guardar. Al borrarla dejará de usarse tu modelo propio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存前にテスト呼び出しを 1 回行います。削除すると自分のモデルの利用が停止します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 전에 테스트 호출을 한 번 실행합니다. 삭제하면 자체 모델 사용이 중단됩니다."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存前會用這個 key 試一次呼叫。清除後將停止使用自帶模型。"
+          }
+        }
+      }
+    },
+    "清除后将不再使用这个 API Key。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This API key will no longer be used for AI requests."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser API-Key wird nicht mehr für KI-Anfragen verwendet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette clé API ne sera plus utilisée pour les requêtes IA."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa chiave API non verrà più usata per le richieste IA."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta clave API dejará de usarse para las solicitudes de IA."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この API キーは AI リクエストに使用されなくなります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 API 키는 더 이상 AI 요청에 사용되지 않습니다."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除後將不再使用這個 API Key。"
+          }
+        }
+      }
+    },
+    "用你自己的 API Key（支持 OpenAI、Grok/xAI、Gemini、DeepSeek、Ollama 等 OpenAI 兼容接口），费用由你的服务商直接结算，不限使用次数。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring your own API key (OpenAI, Grok/xAI, Gemini, DeepSeek, Ollama, or any OpenAI-compatible endpoint). Billed directly by your provider with no daily cap."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigener API-Key (OpenAI, Grok/xAI, Gemini, DeepSeek, Ollama oder jeder OpenAI-kompatible Endpunkt). Direkte Abrechnung über deinen Anbieter ohne Tageslimit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre propre clé API (OpenAI, Grok/xAI, Gemini, DeepSeek, Ollama ou tout point d'accès compatible OpenAI). Facturé directement par votre fournisseur sans limite quotidienne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua chiave API (OpenAI, Grok/xAI, Gemini, DeepSeek, Ollama o qualsiasi endpoint compatibile OpenAI). Fatturato direttamente dal tuo provider senza limiti giornalieri."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu propia clave API (OpenAI, Grok/xAI, Gemini, DeepSeek, Ollama o cualquier endpoint compatible con OpenAI). Facturado directamente por tu proveedor sin límite diario."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の API キー（OpenAI、Grok/xAI、Gemini、DeepSeek、Ollama など任意の OpenAI 互換エンドポイント対応）。プロバイダーから直接請求され、回数制限はありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "본인 API 키 사용(OpenAI, Grok/xAI, Gemini, DeepSeek, Ollama 등 OpenAI 호환 엔드포인트 지원). 제공업체에 직접 청구되며 일일 제한이 없습니다."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用你自己的 API Key（支援 OpenAI、Grok/xAI、Gemini、DeepSeek、Ollama 等 OpenAI 相容介面），費用由你的服務商直接結算，不限使用次數。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -505,6 +505,16 @@ var texts = map[string]map[Locale]string{
 		JA: "このサーバーは自分のモデルキーに対応していません",
 		KO: "이 서버는 자체 모델 키를 지원하지 않습니다",
 	},
+	"err.ownModelRequired": {
+		ZH: "请先在「设置 → 自带模型 Key」填入你自己的 API Key 后使用 AI 功能",
+		EN: "Add your own API key in Settings → Own Model Key to use AI",
+		DE: "Hinterlege zuerst deinen eigenen API-Key unter Einstellungen → Eigener Modell-Key",
+		FR: "Ajoutez votre propre clé API dans Réglages → Clé de modèle personnelle pour utiliser l'IA",
+		IT: "Aggiungi la tua chiave API in Impostazioni → Chiave del modello personale per usare l'IA",
+		ES: "Añade tu propia clave de API en Ajustes → Clave de modelo propia para usar la IA",
+		JA: "AI を使うには「設定 → 自分のモデルキー」で自分の API キーを設定してください",
+		KO: "AI를 사용하려면 설정 → 자체 모델 키에서 본인 API 키를 먼저 등록하세요",
+	},
 	"err.modelName": {
 		ZH: "请填写模型名",
 		EN: "Enter the model name",

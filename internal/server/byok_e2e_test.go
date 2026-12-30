@@ -11,12 +11,14 @@ import (
 	"testing"
 
 	pb "github.com/liliang-cn/noted/gen/noted/v1"
+	"github.com/liliang-cn/noted/internal/ai"
 	"github.com/liliang-cn/noted/internal/secretbox"
 	"github.com/liliang-cn/noted/internal/server"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	_ "modernc.org/sqlite"
+	"time"
 )
 
 // A fake key: long enough to be masked as "fak…6789".
@@ -255,4 +257,47 @@ func TestOwnModelKey(t *testing.T) {
 	if n != 0 {
 		t.Fatalf("clear left %d rows", n)
 	}
+}
+
+func TestBYOKOnlyServerMode(t *testing.T) {
+	own := newOwnLLM(t, &fakeProvider{script: func(map[string]any) (string, []map[string]any) { return "byok reply", nil }})
+	box, err := secretbox.New("byok-only-secret-0123456789")
+	if err != nil {
+		t.Fatal(err)
+	}
+	probe := start(t, nil, false)
+	ctx := context.Background()
+	eng, err := ai.New(ctx, ai.Options{Store: probe.st, Dir: t.TempDir(), Location: time.UTC})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = eng.Close() })
+	restart(t, probe, eng) // grants Pro to alice and bob
+	e := serveWith(t, probe, eng, server.Deps{AIBYOKOnly: true, LocalModels: true, Secret: box})
+	aiC := pb.NewAIServiceClient(e.conn(t))
+	alice := as(e.alice)
+
+	// Status reports Chat=true so Pro users can open Own Model Key settings.
+	if st, err := aiC.GetStatus(alice, &pb.GetStatusRequest{}); err != nil || !st.Enabled || !st.Chat {
+		t.Fatalf("status in byok_only mode: %+v %v", st, err)
+	}
+	// Pro user without an own key gets a clear prompt instead of hitting a server LLM.
+	if _, err := aiC.Ask(alice, &pb.AskRequest{Message: "hi"}); code(err) != codes.FailedPrecondition || !strings.Contains(status.Convert(err).Message(), "API Key") {
+		t.Fatalf("ask without own key: %v", err)
+	}
+	// Setting an own key enables unlimited BYOK AI calls.
+	if m, err := aiC.SetModelSettings(alice, &pb.SetModelSettingsRequest{BaseUrl: own.url, Model: "byok-m", ApiKey: userKey}); err != nil || !m.Active {
+		t.Fatalf("set own key in byok_only mode: %+v %v", m, err)
+	}
+	if r, err := aiC.Ask(alice, &pb.AskRequest{Message: "hi"}); err != nil || r.Reply != "byok reply" {
+		t.Fatalf("ask with own key: %+v %v", r, err)
+	}
+	// Clearing the key blocks calls again.
+	if _, err := aiC.ClearModelSettings(alice, &pb.ClearModelSettingsRequest{}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := aiC.Ask(alice, &pb.AskRequest{Message: "hi"}); code(err) != codes.FailedPrecondition {
+		t.Fatalf("ask after clear in byok_only mode: %v", err)
+	}
+	_ = ctx
 }

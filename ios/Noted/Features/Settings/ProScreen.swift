@@ -11,12 +11,12 @@ struct ProScreen: View {
     /// 功能 · 免费 · Pro. The free rows are not gated anywhere in the app.
     static let features: [(String, Bool)] = [
         (String(localized: "内置主题（日光、纸本、苔绿）"), true),
-        (String(localized: "多设备同步"), true),
-        (String(localized: "接入 AI 助手（MCP）"), true),
-        (String(localized: "无限项目与目标"), true),
+        (String(localized: "多设备同步与自托管连接"), true),
+        (String(localized: "接入 AI 助手（远程 / 本地 MCP）"), true),
+        (String(localized: "无限项目、目标与节假日闹钟"), true),
         (String(localized: "导出全部数据"), true),
-        (String(localized: "AI 提问与一句话拆成项目"), false),
-        (String(localized: "AI 今日简报、笔记摘要与标签、提取待办"), false),
+        (String(localized: "自带模型 Key（BYOK）无限 AI 助手与拆项目"), false),
+        (String(localized: "自带模型 Key 每日简报、笔记摘要与提取待办"), false),
         (String(localized: "自定义主题与配色"), false),
         (String(localized: "自定义概览页模块与顺序"), false),
         (String(localized: "桌面与锁屏小组件"), false),
@@ -63,7 +63,7 @@ struct ProScreen: View {
                     .accessibilityLabel(f.1 ? String(localized: "\(f.0)，免费") : String(localized: "\(f.0)，Pro"))
                 }
             } footer: {
-                Text("一次购买，同一 Apple ID 的所有设备都能用，没有月费或年费。AI 功能每天有使用次数上限。")
+                Text("一次买断，同一 Apple ID 的所有设备永久使用，没有月费或年费。App 内 AI 功能通过自带模型 Key（BYOK）无限使用，费用直接由你的模型服务商结算。")
             }
             if pro.isPro {
                 Section {

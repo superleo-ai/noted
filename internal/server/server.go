@@ -39,6 +39,7 @@ type Deps struct {
 	Account      *service.Account   // nil: built from the fields above; set it to share one with the web portal
 	Purchases    *storekit.Verifier // VerifyPurchase; nil: Apple's roots, noted's bundle and product
 	AIDailyLimit int                // model calls per user per UTC day; 0: no cap
+	AIBYOKOnly   bool               // require Pro users' own API key; never use a server LLM
 	// ExtractionUsers may have their notes read and answered by an outside
 	// reader for the brain (ExtractionService); empty: nobody.
 	ExtractionUsers []string
@@ -90,7 +91,7 @@ func New(d Deps, opts ...grpc.ServerOption) *grpc.Server {
 		d.Secret = ephemeralSecret()
 	}
 	pb.RegisterAIServiceServer(g, &service.AI{Store: d.Store, Engine: d.Engine, Location: d.Location, Locale: d.Locale, Sugg: sugg, Changed: d.Changed,
-		DailyLimit: d.AIDailyLimit, Secret: d.Secret, LocalModels: d.LocalModels})
+		DailyLimit: d.AIDailyLimit, BYOKOnly: d.AIBYOKOnly, Secret: d.Secret, LocalModels: d.LocalModels})
 
 	h := health.NewServer()
 	healthpb.RegisterHealthServer(g, h)

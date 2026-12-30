@@ -78,9 +78,16 @@ func fingerprint(e config.Endpoint) [32]byte {
 	return sha256.Sum256([]byte(e.BaseURL + "\x00" + e.Model + "\x00" + e.APIKey))
 }
 
+// ErrOwnModelRequired is returned when the server runs in BYOK-only mode
+// (no server-wide default LLM) and the request carries no user model key.
+var ErrOwnModelRequired = errors.New("bring your own model API key to use AI")
+
 func (r *router) pick(ctx context.Context) (domain.Generator, error) {
 	m, ok := UserModelFrom(ctx)
 	if !ok {
+		if r.def == nil {
+			return nil, ErrOwnModelRequired
+		}
 		return r.def, nil
 	}
 	sum := fingerprint(m.Endpoint)
@@ -154,10 +161,25 @@ func (r *router) RecognizeIntent(ctx context.Context, request string) (*domain.I
 }
 
 // The agent reads these once, when it is built, to size its context window:
-// they describe the server's model.
-func (r *router) GetModelName() string { return r.def.GetModelName() }
-func (r *router) GetBaseURL() string   { return r.def.GetBaseURL() }
-func (r *router) UsageModel() string   { return r.def.UsageModel() }
+// they describe the server's model (or a safe placeholder in BYOK-only mode).
+func (r *router) GetModelName() string {
+	if r.def == nil {
+		return "byok"
+	}
+	return r.def.GetModelName()
+}
+func (r *router) GetBaseURL() string {
+	if r.def == nil {
+		return ""
+	}
+	return r.def.GetBaseURL()
+}
+func (r *router) UsageModel() string {
+	if r.def == nil {
+		return ""
+	}
+	return r.def.UsageModel()
+}
 
 // CheckModel sends one short prompt to e.
 func (a *Agent) CheckModel(ctx context.Context, e config.Endpoint) error {

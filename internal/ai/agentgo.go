@@ -14,6 +14,7 @@ import (
 	"github.com/liliang-cn/agent-go/v3/pkg/agent"
 	agentconfig "github.com/liliang-cn/agent-go/v3/pkg/config"
 	"github.com/liliang-cn/agent-go/v3/pkg/domain"
+	"github.com/liliang-cn/agent-go/v3/pkg/pool"
 	"github.com/liliang-cn/agent-go/v3/pkg/providers"
 	"github.com/liliang-cn/cortexdb/v2/pkg/cortexdb"
 	"github.com/liliang-cn/noted/internal/config"
@@ -76,9 +77,13 @@ func New(ctx context.Context, o Options) (*Agent, error) {
 	}
 	a := &Agent{store: o.Store, loc: o.Location, model: o.LLM.Model, locale: o.Locale}
 
-	def, err := newPool("llm", o.LLM)
-	if err != nil {
-		return nil, fmt.Errorf("llm: %w", err)
+	var def *pool.Pool
+	if o.LLM.Configured() {
+		var err error
+		def, err = newPool("llm", o.LLM)
+		if err != nil {
+			return nil, fmt.Errorf("llm: %w", err)
+		}
 	}
 	brain := newRouter(def)
 	a.llm, a.router = brain, brain

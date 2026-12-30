@@ -63,6 +63,9 @@ signup = false
 # ---------------------------------------------------------------------------
 [ai]
 enabled = false
+# Set byok_only = true to let Noted Pro users bring their own OpenAI-compatible
+# API key without configuring a server-wide [ai.llm] (env: NOTED_AI_BYOK_ONLY).
+# byok_only = true
 # AI is for Noted Pro users (bought in the App, or `noted user pro <name> on`).
 # daily_limit = 60             # model calls per user per UTC day; 0 = no cap
 

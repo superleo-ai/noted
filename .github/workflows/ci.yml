@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Vet
+        run: GOWORK=off go vet ./...
+      - name: Test
+        run: GOWORK=off go test -count=1 ./...
+      - name: Build static binary
+        run: GOWORK=off CGO_ENABLED=0 go build -trimpath -o bin/noted ./cmd/noted

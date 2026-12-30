@@ -34,6 +34,21 @@ func TestAIEnabledRequiresLLM(t *testing.T) {
 	}
 }
 
+func TestAIByokOnlyNeedsNoServerLLM(t *testing.T) {
+	c, err := Load(write(t, "[ai]\nenabled = true\nbyok_only = true\n"))
+	if err != nil || !c.AI.Enabled || !c.AI.BYOKOnly {
+		t.Fatalf("byok_only should load without [ai.llm]: %+v %v", c.AI, err)
+	}
+	t.Setenv("NOTED_AI_ENABLED", "true")
+	t.Setenv("NOTED_AI_BYOK_ONLY", "true")
+	if c, err := Load(""); err != nil || !c.AI.BYOKOnly {
+		t.Fatalf("env NOTED_AI_BYOK_ONLY: %+v %v", c.AI, err)
+	}
+	if _, err := Load(write(t, "[ai]\nenabled = true\nbyok_only = true\n[cortexdb]\nextract = \"ai\"\n")); err == nil {
+		t.Fatal("cortexdb.extract=ai should still require a server LLM")
+	}
+}
+
 func TestEmbeddingNeedsBothFields(t *testing.T) {
 	_, err := Load(write(t, "[ai.embedding]\nmodel = \"m\"\n"))
 	if err == nil {

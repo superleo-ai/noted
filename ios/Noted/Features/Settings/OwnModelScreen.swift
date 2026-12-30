@@ -62,7 +62,7 @@ struct OwnModelRow: View {
             .accessibilityIdentifier("settings-own-model")
             .task { await consent.refreshOwnModel(session.api) }
         } else {
-            ProLockedRow(title: String(localized: "自带模型 Key"), detail: String(localized: "用你自己的模型服务，不受每天的次数限制"), id: "settings-own-model-locked")
+            ProLockedRow(title: String(localized: "自带模型 Key"), detail: String(localized: "用你自己的模型 API Key，无限使用 App 内 AI 功能"), id: "settings-own-model-locked")
         }
     }
 }
@@ -100,7 +100,7 @@ struct OwnModelScreen: View {
             } header: {
                 SectionLabel(String(localized: "接口地址 · 模型 · API Key"))
             } footer: {
-                Text("用你自己的 key：费用由你的服务商结算，不受每天 60 次的限制。")
+                Text("用你自己的 API Key（支持 OpenAI、Grok/xAI、Gemini、DeepSeek、Ollama 等 OpenAI 兼容接口），费用由你的服务商直接结算，不限使用次数。")
                     .accessibilityIdentifier("own-model-explainer")
             }
 
@@ -136,7 +136,7 @@ struct OwnModelScreen: View {
                         .accessibilityIdentifier("own-model-clear")
                 }
             } footer: {
-                if loaded, let p = form.problem { Text(p) } else { Text("保存前会用这个 key 试一次调用。清除后回到服务器的模型。") }
+                if loaded, let p = form.problem { Text(p) } else { Text("保存前会用这个 key 试一次调用。清除后将停止使用自带模型。") }
             }
         }.classicRowInsets() }
         .navigationTitle("自带模型 Key")
@@ -146,7 +146,7 @@ struct OwnModelScreen: View {
             Button("清除", role: .destructive) { clear() }
             Button("取消", role: .cancel) {}
         } message: {
-            Text("之后 AI 请求回到服务器的模型，并受每天的次数限制。")
+            Text("清除后将不再使用这个 API Key。")
         }
     }
 

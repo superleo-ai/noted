@@ -33,6 +33,9 @@ type AI struct {
 	// DailyLimit caps each user's language-model calls per UTC day; 0: no cap.
 	// Calls a Pro user runs on their own model are not counted.
 	DailyLimit int
+	// BYOKOnly requires Pro users to configure their own model API key and never
+	// falls back to a server-wide LLM.
+	BYOKOnly bool
 	// Secret seals users' own model API keys. Nil: they cannot set one.
 	Secret *secretbox.Box
 	// LocalModels lets a user's own model be on http://localhost or a private
@@ -64,6 +67,8 @@ func (s *AI) need(ctx context.Context) (context.Context, store.User, error) {
 	}
 	if m, ok := s.ownModel(ctx, u.ID); ok {
 		ctx = ai.WithUserModel(ctx, m)
+	} else if s.BYOKOnly || s.Engine.Status().Model == "" {
+		return ctx, store.User{}, status.Error(codes.FailedPrecondition, s.locale(ctx).Text("err.ownModelRequired"))
 	}
 	return ctx, u, nil
 }

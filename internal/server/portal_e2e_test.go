@@ -78,7 +78,7 @@ func TestPortalPageAndCSRF(t *testing.T) {
 	}
 	page, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if resp.StatusCode != 200 || !strings.Contains(string(page), "接入 AI 助手") || !strings.Contains(resp.Header.Get("Content-Security-Policy"), "default-src 'self'") {
+	if resp.StatusCode != 200 || !strings.Contains(string(page), "Connect via MCP") || !strings.Contains(resp.Header.Get("Content-Security-Policy"), "default-src 'self'") {
 		t.Fatalf("page: %d %.200s", resp.StatusCode, page)
 	}
 	for _, f := range []string{"/app.js", "/app.css"} {
@@ -126,9 +126,10 @@ func TestPortalSiteAssets(t *testing.T) {
 	if resp.StatusCode != 200 || resp.Header.Get("Content-Type") != "text/html; charset=utf-8" || resp.Header.Get("Cache-Control") != "no-cache" {
 		t.Fatalf("page: %d %v", resp.StatusCode, resp.Header)
 	}
-	for _, want := range []string{"<title>Noted</title>", `name="description"`, "接入 AI 助手", "自己部署", "docker compose up -d", "noted user add", "笔记 Markdown、日程 iCalendar、全部数据 JSON、交易记录 CSV", "noted.json", "calendar.ics", "trades.csv",
-		"https://github.com/liliang-cn/noted", `og:image" content="` + b.base + "/img/og-today.jpg?v=",
-		"claude mcp add --scope user --transport http noted " + b.base + "/mcp", "&lt;令牌&gt;"} {
+	for _, want := range []string{"<title>Noted", `name="description"`, `id="lang-toggle"`, "Connect via MCP", "Self-Host", "docker compose up -d", "noted user add", "NOTED_AI_BYOK_ONLY=true", "noted.json", "calendar.ics",
+		"https://github.com/superleo-ai/noted", `og:image" content="` + b.base + "/img/og-today.jpg?v=",
+		"claude mcp add --scope user --transport http noted " + b.base + "/mcp",
+		`agy mcp add --header "Authorization: Bearer `, "&lt;TOKEN&gt;"} {
 		if !strings.Contains(html, want) {
 			t.Errorf("page lacks %q", want)
 		}
@@ -166,7 +167,7 @@ func TestPortalSiteAssets(t *testing.T) {
 		}
 	}
 	for _, want := range []string{"/app.css", "/app.js", "/icon.svg", "/img/og-today.jpg", "/img/apple-touch-icon.png",
-		"/img/today.webp", "/img/plan.webp", "/img/cal.webp", "/img/todo.webp", "/img/note.webp", "/img/project.webp", "/img/goal.webp", "/img/invest.webp", "/img/ai.webp"} {
+		"/img/today.webp", "/img/plan.webp", "/img/cal.webp", "/img/todo.webp", "/img/note.webp", "/img/project.webp", "/img/goal.webp", "/img/ai.webp"} {
 		if !seen[want] {
 			t.Errorf("page does not link %s", want)
 		}

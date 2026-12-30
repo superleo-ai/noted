@@ -79,6 +79,7 @@ type Notify struct {
 
 type AI struct {
 	Enabled   bool     `toml:"enabled"`
+	BYOKOnly  bool     `toml:"byok_only"` // Pro users bring their own API key; server needs no [ai.llm]
 	LLM       Endpoint `toml:"llm"`
 	Embedding Endpoint `toml:"embedding"`
 	// DailyLimit caps each user's language-model calls per UTC day (Ask,
@@ -193,6 +194,7 @@ func applyEnv(c *Config) {
 	str(&c.Auth.Apple.BundleID, "NOTED_AUTH_APPLE_BUNDLE_ID")
 	boolean(&c.Auth.Apple.Signup, "NOTED_AUTH_APPLE_SIGNUP")
 	boolean(&c.AI.Enabled, "NOTED_AI_ENABLED")
+	boolean(&c.AI.BYOKOnly, "NOTED_AI_BYOK_ONLY")
 	str(&c.AI.LLM.BaseURL, "NOTED_AI_LLM_BASE_URL")
 	str(&c.AI.LLM.APIKey, "NOTED_AI_LLM_API_KEY")
 	str(&c.AI.LLM.Model, "NOTED_AI_LLM_MODEL")
@@ -235,8 +237,8 @@ func (c Config) Validate() error {
 			return fmt.Errorf("server.public_url %q: must be an http(s) origin such as https://noted.example.com", u)
 		}
 	}
-	if c.AI.Enabled && !c.AI.LLM.Configured() {
-		return fmt.Errorf("ai.enabled needs ai.llm.base_url and ai.llm.model (or turn AI off)")
+	if c.AI.Enabled && !c.AI.BYOKOnly && !c.AI.LLM.Configured() {
+		return fmt.Errorf("ai.enabled needs ai.llm.base_url and ai.llm.model (or set ai.byok_only = true, or turn AI off)")
 	}
 	if k := strings.TrimSpace(c.Storage.SecretKey); k != "" && len(k) < 16 {
 		return fmt.Errorf("storage.secret_key: must be at least 16 characters")
@@ -255,8 +257,8 @@ func (c Config) Validate() error {
 	default:
 		return fmt.Errorf("cortexdb.extract %q: must be off, ai or external", c.Cortex.Extract)
 	}
-	if c.Cortex.Extract == "ai" && !c.AI.Enabled {
-		return fmt.Errorf("cortexdb.extract = \"ai\" needs [ai] enabled")
+	if c.Cortex.Extract == "ai" && (!c.AI.Enabled || !c.AI.LLM.Configured()) {
+		return fmt.Errorf("cortexdb.extract = \"ai\" needs [ai] enabled with [ai.llm]")
 	}
 	if c.Cortex.ExtractPerRun < 0 {
 		return fmt.Errorf("cortexdb.extract_per_run %d: must be 0 (default 30) or more", c.Cortex.ExtractPerRun)
