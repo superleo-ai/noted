@@ -24,7 +24,7 @@ struct TodoDetailView: View {
             } else if loading {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(.groupedBackground)
             } else {
-                List { Group { Section { EmptyState(text: "这个待办已删除") } }.classicRowInsets() }
+                List { Group { Section { EmptyState(text: String(localized: "这个待办已删除")) } }.classicRowInsets() }
             }
         }
         .navigationTitle("待办")
@@ -141,13 +141,13 @@ struct TodoDetailView: View {
                     .accessibilityElement(children: .combine)
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button {
-                            Task { if await data.deleteTaskWork(w.id, taskID: task.id) { toaster.show("已删除", systemImage: "trash") } }
+                            Task { if await data.deleteTaskWork(w.id, taskID: task.id) { toaster.show(String(localized: "已删除"), systemImage: "trash") } }
                         } label: { Label("删除", systemImage: "trash") }
                         .tint(.danger)
                     }
                 }
             } header: {
-                SectionLabel("记录")
+                SectionLabel(String(localized: "section.log", defaultValue: "记录"))
             }
         }
     }
@@ -192,7 +192,7 @@ struct TodoDetailView: View {
                 Label(task.completed ? "标为未完成" : "完成", systemImage: task.completed ? "arrow.uturn.backward" : "checkmark")
             }
             Button {
-                Task { if let d = await data.postpone(task.id) { toaster.show("已推迟到\(Fmt.day(d))", systemImage: "clock") } }
+                Task { if let d = await data.postpone(task.id) { toaster.show(String(localized: "已推迟到\(Fmt.day(d))"), systemImage: "clock") } }
             } label: {
                 Label("推迟到明天", systemImage: "clock")
             }
@@ -266,14 +266,14 @@ struct TodoDetailView: View {
 
     private func toggleDone(_ task: Noted_V1_Task) {
         let done = !task.completed
-        Task { if await data.setCompleted(task.id, done), done { toaster.show("已完成") } }
+        Task { if await data.setCompleted(task.id, done), done { toaster.show(String(localized: "已完成")) } }
     }
 
     private func delete() {
         Task {
             if await data.deleteTask(id) {
                 router.pop()
-                toaster.show("已删除", systemImage: "trash")
+                toaster.show(String(localized: "已删除"), systemImage: "trash")
             }
         }
     }
@@ -353,11 +353,11 @@ private struct ProgressSection: View {
             Text("这次用时").font(.footnote).foregroundStyle(.secondaryText).padding(.top, 12).padding(.bottom, 8)
             HStack(spacing: 6) {
                 ForEach(Self.presets, id: \.self) { m in
-                    minuteChip(m < 60 ? "\(m) 分" : "\(m / 60) 小时", on: !custom && minutes == m) {
+                    minuteChip(m < 60 ? String(localized: "\(m) 分") : String(localized: "\(m / 60) 小时"), on: !custom && minutes == m) {
                         custom = false; customFocused = false; minutes = m
                     }
                 }
-                minuteChip("自定义", on: custom) {
+                minuteChip(String(localized: "自定义"), on: custom) {
                     custom = true
                     if customText.isEmpty { customText = String(minutes) }
                     customFocused = true
@@ -448,7 +448,7 @@ private struct ProgressSection: View {
             guard let t = await data.logTaskWork(task.id, minutes: m, progress: pct, note: text) else { return }
             withAnimation(.snappy) { logging = false }
             customFocused = false
-            toaster.show(t.completed && !task.completed ? "已完成 · 记录 \(Fmt.duration(minutes: m))" : "已记录 \(Fmt.duration(minutes: m))")
+            toaster.show(t.completed && !task.completed ? String(localized: "已完成 · 记录 \(Fmt.duration(minutes: m))") : String(localized: "已记录 \(Fmt.duration(minutes: m))"))
         }
     }
 }

@@ -13,8 +13,11 @@ struct DeleteAccountScreen: View {
     @State private var deleting = false
     @FocusState private var focused: Bool
 
-    private static let word = "删除"
-    private var ready: Bool { typed.trimmingCharacters(in: .whitespaces) == Self.word && !deleting }
+    /// The word to type, in the app's language (the server takes "DELETE" either way).
+    private static let word = String(localized: "删除")
+    private var ready: Bool {
+        typed.trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(Self.word) == .orderedSame && !deleting
+    }
 
     var body: some View {
         List { Group {
@@ -25,7 +28,7 @@ struct DeleteAccountScreen: View {
                         .foregroundStyle(Color.danger)
                     Text("删除后无法恢复")
                         .font(.title3.weight(.semibold))
-                    Text("账号\(accountName)和它在服务器上的全部内容会被立即永久删除，没有回收站，也没有人能帮你找回。")
+                    Text(warning)
                         .font(.subheadline)
                         .foregroundStyle(.secondaryText)
                 }
@@ -34,21 +37,21 @@ struct DeleteAccountScreen: View {
             }
 
             Section {
-                item("笔记", icon: "note.text", tile: .orange)
-                item("待办、日程、闹钟和提醒", icon: "calendar", tile: .red)
-                item("项目、目标、指南针和进度记录", icon: "target", tile: .rust)
-                item("时间记录", icon: "timer", tile: .teal)
-                item("AI 的建议、改动记录和搜索索引", icon: "sparkles", tile: .blue)
-                item("主题、页面模块等设置", icon: "paintpalette", tile: .gray)
-                item("邮箱和密码、Apple ID 绑定", icon: "person.crop.circle", tile: .graphite)
-                item("所有令牌：接入的 AI 助手和其他设备会立即断开", icon: "key.fill", tile: .green)
+                item(String(localized: "title.notes", defaultValue: "笔记"), icon: "note.text", tile: .orange)
+                item(String(localized: "待办、日程、闹钟和提醒"), icon: "calendar", tile: .red)
+                item(String(localized: "项目、目标、指南针和进度记录"), icon: "target", tile: .rust)
+                item(String(localized: "时间记录"), icon: "timer", tile: .teal)
+                item(String(localized: "AI 的建议、改动记录和搜索索引"), icon: "sparkles", tile: .blue)
+                item(String(localized: "主题、页面模块等设置"), icon: "paintpalette", tile: .gray)
+                item(String(localized: "邮箱和密码、Apple ID 绑定"), icon: "person.crop.circle", tile: .graphite)
+                item(String(localized: "所有令牌：接入的 AI 助手和其他设备会立即断开"), icon: "key.fill", tile: .green)
             } header: {
-                SectionLabel("会被删除")
+                SectionLabel(String(localized: "会被删除"))
             }
 
             Section {
                 NavigationLink(value: Route.export) {
-                    FieldLabel("先导出数据", icon: "square.and.arrow.up", tile: .green)
+                    FieldLabel(String(localized: "先导出数据"), icon: "square.and.arrow.up", tile: .green)
                 }
                 .accessibilityIdentifier("delete-account-export")
             } footer: {
@@ -71,7 +74,7 @@ struct DeleteAccountScreen: View {
                     .disabled(deleting)
                     .accessibilityIdentifier("delete-account-confirm")
             } header: {
-                SectionLabel("确认")
+                SectionLabel(String(localized: "确认"))
             } footer: {
                 Text("在上面输入“\(Self.word)”两个字，再点下面的按钮。")
             }
@@ -101,9 +104,12 @@ struct DeleteAccountScreen: View {
         FieldLabel(title, icon: icon, tile: tile)
     }
 
-    private var accountName: String {
-        guard let n = data.account?.userName, !n.isEmpty else { return "" }
-        return "「\(n)」"
+    /// One sentence either way, so a translation can place the name where it reads right.
+    private var warning: String {
+        guard let n = data.account?.userName, !n.isEmpty else {
+            return String(localized: "账号和它在服务器上的全部内容会被立即永久删除，没有回收站，也没有人能帮你找回。")
+        }
+        return String(localized: "账号「\(n)」和它在服务器上的全部内容会被立即永久删除，没有回收站，也没有人能帮你找回。")
     }
 
     private func delete() {
@@ -113,7 +119,7 @@ struct DeleteAccountScreen: View {
         Task {
             let ok = await data.deleteAccount()
             deleting = false
-            if ok { toaster.show("账号已删除", systemImage: "trash") }
+            if ok { toaster.show(String(localized: "账号已删除"), systemImage: "trash") }
         }
     }
 }

@@ -23,7 +23,7 @@ struct NoteMentionPanel: View {
     var body: some View {
         let items = self.items
         VStack(alignment: .leading, spacing: 0) {
-            Text(query.isEmpty ? "引用" : "引用 “\(query)”")
+            Text(query.isEmpty ? String(localized: "mention.title", defaultValue: "引用") : String(localized: "引用 “\(query)”"))
                 .font(.footnote).foregroundStyle(.secondaryText)
                 .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
             ScrollView {
@@ -54,7 +54,7 @@ struct NoteMentionPanel: View {
                     .foregroundStyle(it.tint ?? .secondaryText)
                     .frame(width: 24)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(it.title.isEmpty ? "无标题" : it.title).font(.body).lineLimit(1)
+                    Text(it.title.isEmpty ? String(localized: "无标题") : it.title).font(.body).lineLimit(1)
                     Text(it.detail).font(.caption).foregroundStyle(.secondaryText).lineLimit(1)
                 }
                 Spacer(minLength: 0)
@@ -79,20 +79,20 @@ struct NoteMentionPanel: View {
             let shown = projectMatches ? kids : kids.filter { match($0.title) }
             guard projectMatches || !shown.isEmpty else { continue }
             out.append(Item(kind: "project", id: p.id, title: p.title, symbol: "folder",
-                            detail: "项目 · \(kids.count) 项", tint: p.space == .work ? Color.work : Color.personal))
+                            detail: String(localized: "项目 · \(kids.count) 项"), tint: p.space == .work ? Color.work : Color.personal))
             out += shown.prefix(8)
         }
         // Things outside any project only once something is typed, so the panel stays short.
         if !q.isEmpty {
             var loose: [Item] = []
             loose += data.tasks.filter { !$0.completed && $0.projectID.isEmpty && match($0.title) }
-                .map { Item(kind: "task", id: $0.id, title: $0.title, symbol: "checklist", detail: "待办") }
+                .map { Item(kind: "task", id: $0.id, title: $0.title, symbol: "checklist", detail: String(localized: "待办")) }
             loose += data.notes.filter { $0.projectID.isEmpty && $0.id != selfID && match($0.title) }
-                .map { Item(kind: "note", id: $0.id, title: $0.title, symbol: "note.text", detail: "笔记") }
+                .map { Item(kind: "note", id: $0.id, title: $0.title, symbol: "note.text", detail: String(localized: "笔记")) }
             loose += data.goals.filter { $0.projectID.isEmpty && $0.objectiveID.isEmpty && match($0.title) }
-                .map { Item(kind: "goal", id: $0.id, title: $0.title, symbol: "target", detail: "目标") }
+                .map { Item(kind: "goal", id: $0.id, title: $0.title, symbol: "target", detail: String(localized: "目标")) }
             loose += data.objectives.filter { match($0.title) }
-                .map { Item(kind: "objective", id: $0.id, title: $0.title, symbol: "target", detail: "目标") }
+                .map { Item(kind: "objective", id: $0.id, title: $0.title, symbol: "target", detail: String(localized: "目标")) }
             out += loose.prefix(10)
         }
         return out
@@ -112,12 +112,12 @@ struct NoteMentionPanel: View {
     private func children(of p: Noted_V1_Project, events: [Noted_V1_Event]) -> [Item] {
         var kids: [Item] = []
         kids += data.tasks.filter { $0.projectID == p.id && !$0.completed }
-            .map { Item(kind: "task", id: $0.id, title: $0.title, symbol: "checklist", detail: "待办", child: true) }
-        kids += events.map { Item(kind: "event", id: $0.id, title: $0.title, symbol: "calendar", detail: "日程", child: true) }
+            .map { Item(kind: "task", id: $0.id, title: $0.title, symbol: "checklist", detail: String(localized: "待办"), child: true) }
+        kids += events.map { Item(kind: "event", id: $0.id, title: $0.title, symbol: "calendar", detail: String(localized: "日程"), child: true) }
         kids += data.notes.filter { $0.projectID == p.id && $0.id != selfID }
-            .map { Item(kind: "note", id: $0.id, title: $0.title, symbol: "note.text", detail: "笔记", child: true) }
+            .map { Item(kind: "note", id: $0.id, title: $0.title, symbol: "note.text", detail: String(localized: "笔记"), child: true) }
         kids += data.goals.filter { $0.projectID == p.id }
-            .map { Item(kind: "goal", id: $0.id, title: $0.title, symbol: "target", detail: "目标", child: true) }
+            .map { Item(kind: "goal", id: $0.id, title: $0.title, symbol: "target", detail: String(localized: "目标"), child: true) }
         return kids
     }
 }

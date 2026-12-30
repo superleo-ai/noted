@@ -24,15 +24,15 @@ struct ProjectEditView: View {
                     .accessibilityIdentifier("project-edit-title")
             }
             Section {
-                DateToggleRows(date: $start, title: "开始", icon: "calendar", tile: .red)
-                DateToggleRows(date: $due, title: "截止", icon: "flag", tile: .rust)
+                DateToggleRows(date: $start, title: String(localized: "开始"), icon: "calendar", tile: .red)
+                DateToggleRows(date: $due, title: String(localized: "截止"), icon: "flag", tile: .rust)
                 if let start, let due, due < start {
                     Text("截止早于开始").font(.footnote).foregroundStyle(.danger)
                 }
             }
             Section {
                 SpaceSegmentRow(space: $space)
-                Toggle(isOn: $pinned) { FieldLabel("置顶", icon: "pin", tile: .orange) }
+                Toggle(isOn: $pinned) { FieldLabel(String(localized: "置顶"), icon: "pin", tile: .orange) }
                     .tint(.switchOn)
             }
             Section {
@@ -45,7 +45,7 @@ struct ProjectEditView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("完成") { save() }
+                Button(String(localized: "action.done", defaultValue: "完成")) { save() }
                     .fontWeight(.semibold)
                     .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty || saving)
                     .accessibilityIdentifier("project-edit-done")
@@ -90,7 +90,7 @@ struct ProjectEditView: View {
             if await data.updateProject(p, fields: fields) != nil {
                 if fields.contains("space") { await data.loadProject(projectID) }
                 router.pop()
-                toaster.show("已保存")
+                toaster.show(String(localized: "已保存"))
             }
         }
     }

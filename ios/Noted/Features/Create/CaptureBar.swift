@@ -5,7 +5,7 @@ import SwiftUI
 /// In a List row on 新建; `floating` is the rounded field pinned under a conversation.
 struct CaptureBar: View {
     @Binding var text: String
-    var placeholder = "记点什么，或者问点什么"
+    var placeholder = String(localized: "记点什么，或者问点什么")
     var busy = false
     var floating = false
     var focus: FocusState<Bool>.Binding

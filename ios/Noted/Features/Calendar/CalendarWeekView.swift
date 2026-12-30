@@ -35,7 +35,7 @@ struct WeekHeader: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(Fmt.mdw(d))\(isToday ? "，今天" : "")")
+                    .accessibilityLabel(Fmt.mdw(d) + (isToday ? String(localized: "，今天") : ""))
                     .accessibilityHint("打开这一天")
                     .accessibilityIdentifier("cal-week-day-\(Fmt.ymd(d))")
                 }
@@ -44,7 +44,7 @@ struct WeekHeader: View {
             .padding(.bottom, 6)
             if allDay.contains(where: { !$0.isEmpty }) {
                 HStack(alignment: .top, spacing: 0) {
-                    Text("全天")
+                    Text(String(localized: "calendar.allday.short", defaultValue: "全天"))
                         .font(.system(size: 10))
                         .foregroundStyle(.secondaryText)
                         .frame(width: 44, height: 18)

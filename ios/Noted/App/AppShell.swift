@@ -206,7 +206,7 @@ struct ReminderBanner: View {
             Image(systemName: "bell.fill").font(.system(size: 16)).foregroundStyle(reminder.space.tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(reminder.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                Text(reminder.kind == .task ? "待办提醒" : "\(Fmt.hm(reminder.dueTime.date)) 开始")
+                Text(reminder.kind == .task ? String(localized: "待办提醒") : String(localized: "\(Fmt.hm(reminder.dueTime.date)) 开始"))
                     .font(.footnote).foregroundStyle(.secondaryText)
             }
             Spacer()

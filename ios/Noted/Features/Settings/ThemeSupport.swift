@@ -59,7 +59,7 @@ struct ThemeTile: View {
 /// A sample page in a theme: a 个人 project card, the two buttons and two schedule rows.
 struct ThemePreviewCard: View {
     let palette: Palette
-    var title = "预览"
+    var title = String(localized: "预览")
 
     var body: some View {
         let p = palette
@@ -104,9 +104,9 @@ struct ThemePreviewCard: View {
                 }
             }
             VStack(spacing: 0) {
-                row("14:00", "牙医复诊", p.life, strong: true)
+                row("14:00", String(localized: "牙医复诊"), p.life, strong: true)
                 Rectangle().fill(p.line).frame(height: 0.5).padding(.leading, 14)
-                row("16:00", "季度报告评审", p.work, strong: false)
+                row("16:00", String(localized: "季度报告评审"), p.work, strong: false)
             }
             .background(p.surface, in: RoundedRectangle(cornerRadius: p.radius))
             .overlay(RoundedRectangle(cornerRadius: p.radius).strokeBorder(p.line, lineWidth: 0.5))

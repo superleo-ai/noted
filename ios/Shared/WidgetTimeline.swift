@@ -36,16 +36,16 @@ enum Sample {
         let cal = Calendar.current
         func at(_ h: Int, _ m: Int) -> Date { cal.date(bySettingHour: h, minute: m, second: 0, of: .now) ?? .now }
         s.items = [
-            .init(id: "1", title: "团队站会", time: at(9, 0), work: true),
-            .init(id: "2", title: "牙医复诊", time: at(14, 0)),
-            .init(id: "3", title: "交房租", time: at(18, 0), isTask: true),
+            .init(id: "1", title: String(localized: "团队站会"), time: at(9, 0), work: true),
+            .init(id: "2", title: String(localized: "牙医复诊"), time: at(14, 0)),
+            .init(id: "3", title: String(localized: "交房租"), time: at(18, 0), isTask: true),
         ]
-        s.goals = [.init(id: "g1", title: "运动", done: 2, target: 3, unit: "次"), .init(id: "g2", title: "德语", done: 95, target: 140, unit: "分钟", behind: true)]
+        s.goals = [.init(id: "g1", title: String(localized: "运动"), done: 2, target: 3, unit: String(localized: "次")), .init(id: "g2", title: String(localized: "德语"), done: 95, target: 140, unit: String(localized: "分钟"), behind: true)]
         s.plans = [
-            .init(id: "p1", title: "减肥", metricName: "体重", unit: "kg", current: 73.2, start: 75, target: 68, percent: 0.26, daysLeft: 60, offTrack: false, dims: [
-                .init(id: "g3", title: "游泳", done: 1, target: 2, unit: "次"),
-                .init(id: "g4", title: "跑步", done: 3, target: 3, unit: "次"),
-                .init(id: "g5", title: "控糖", done: 4, target: 7, unit: "天", behind: true),
+            .init(id: "p1", title: String(localized: "减肥"), metricName: String(localized: "体重"), unit: "kg", current: 73.2, start: 75, target: 68, percent: 0.26, daysLeft: 60, offTrack: false, dims: [
+                .init(id: "g3", title: String(localized: "游泳"), done: 1, target: 2, unit: String(localized: "次")),
+                .init(id: "g4", title: String(localized: "跑步"), done: 3, target: 3, unit: String(localized: "次")),
+                .init(id: "g5", title: String(localized: "控糖"), done: 4, target: 7, unit: String(localized: "天"), behind: true),
             ]),
         ]
         return s

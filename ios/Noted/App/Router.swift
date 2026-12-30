@@ -30,10 +30,10 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .today: "今天"
-        case .calendar: "日历"
-        case .plan: "计划"
-        case .notes: "笔记"
+        case .today: String(localized: "今天")
+        case .calendar: String(localized: "日历")
+        case .plan: String(localized: "计划")
+        case .notes: String(localized: "title.notes", defaultValue: "笔记")
         }
     }
     var symbol: String {
@@ -104,10 +104,10 @@ enum CreateKind: String, CaseIterable, Identifiable, Hashable {
     /// 待办 / 日程 / 项目 / 目标
     var label: String {
         switch self {
-        case .todo: "待办"
-        case .event: "日程"
-        case .project: "项目"
-        case .goal: "目标"
+        case .todo: String(localized: "待办")
+        case .event: String(localized: "日程")
+        case .project: String(localized: "项目")
+        case .goal: String(localized: "目标")
         }
     }
 }

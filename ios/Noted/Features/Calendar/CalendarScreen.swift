@@ -5,9 +5,9 @@ enum CalendarMode: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .day: "日"
-        case .week: "周"
-        case .month: "月"
+        case .day: String(localized: "calendar.mode.day", defaultValue: "日")
+        case .week: String(localized: "calendar.mode.week", defaultValue: "周")
+        case .month: String(localized: "calendar.mode.month", defaultValue: "月")
         }
     }
 }
@@ -76,7 +76,7 @@ struct CalendarScreen: View {
                 ForEach(CalendarMode.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented).classicSegmented()
-            .frame(width: 150)
+            .frame(width: AppLanguage.isChinese ? 150 : 200)   // "Day / Week / Month" needs more room than 日 / 周 / 月
             .accessibilityIdentifier("calendar-mode")
         }
         .frame(height: 44)

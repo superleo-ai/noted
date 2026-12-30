@@ -28,9 +28,9 @@ struct ScheduleView: View {
             case .loading:
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(.groupedBackground)
             case .noSlot:
-                List { Group { Section { EmptyState(text: from == nil ? "接下来两周没有 \(Fmt.duration(minutes: Int(minutes))) 的空档" : "再往后两周也没有空档") } }.classicRowInsets() }
+                List { Group { Section { EmptyState(text: from == nil ? String(localized: "接下来两周没有 \(Fmt.duration(minutes: Int(minutes))) 的空档") : String(localized: "再往后两周也没有空档")) } }.classicRowInsets() }
             case .failed:
-                List { Group { Section { EmptyState(text: "没有排出时间") } }.classicRowInsets() }
+                List { Group { Section { EmptyState(text: String(localized: "没有排出时间")) } }.classicRowInsets() }
             case .ready:
                 if let proposal { content(proposal) }
             }
@@ -88,9 +88,9 @@ struct ScheduleView: View {
                 }
             }
             Section {
-                ProposalCard(proposal: p, title: p.title.isEmpty ? "排进空档" : p.title, idPrefix: "schedule") { n in
+                ProposalCard(proposal: p, title: p.title.isEmpty ? String(localized: "排进空档") : p.title, idPrefix: "schedule") { n in
                     handled = true
-                    if n > 0 { toaster.show("已排进 \(n) 项", systemImage: "calendar") }
+                    if n > 0 { toaster.show(String(localized: "已排进 \(n) 项"), systemImage: "calendar") }
                     router.pop()
                 }
                 .listRowInsets(EdgeInsets())
@@ -209,14 +209,14 @@ private struct DayTimeline: View {
                     }
                     .frame(width: width).offset(x: gutter)
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("已有 \(o.event.title) \(Fmt.hm(o.start))–\(Fmt.hm(o.end))")
+                    .accessibilityLabel("已有 \(o.event.title) \(Fmt.hmRange(o.start, o.end))")
                 }
                 ForEach(slots) { s in
                     block(top: top, start: s.start, end: s.end, total: height) { h in
                         HStack(alignment: .top) {
                             Text(s.title).font(.footnote.weight(.semibold)).lineLimit(1)
                             Spacer(minLength: 4)
-                            Text("\(Fmt.hm(s.start))–\(Fmt.hm(s.end))").font(.system(size: 11, design: .monospaced))
+                            Text(Fmt.hmRange(s.start, s.end)).font(.system(size: 11, design: .monospaced))
                         }
                         .foregroundStyle(.tint)
                         .padding(.horizontal, 8).padding(.top, 5)
@@ -227,7 +227,7 @@ private struct DayTimeline: View {
                     }
                     .frame(width: width).offset(x: gutter)
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("建议 \(s.title) \(Fmt.hm(s.start))–\(Fmt.hm(s.end))")
+                    .accessibilityLabel("建议 \(s.title) \(Fmt.hmRange(s.start, s.end))")
                 }
             }
         }

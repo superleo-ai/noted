@@ -9,14 +9,14 @@ struct ModuleState: Codable, Equatable, Identifiable, Sendable {
 struct Layout: Codable, Equatable, Sendable {
     /// Every block the 今天 page can show, in the default order, and whether it is on by default.
     static let catalog: [(id: String, title: String, detail: String, on: Bool)] = [
-        ("briefing", "今日简报", "一段自动生成的文字", true),
-        ("items", "日程与待办", "按时间排列", true),
-        ("goals", "本周目标", "进度条 · 紧凑", false),
-        ("inProgress", "进行中", "做过几次的待办", true),
-        ("checkIns", "今天打卡", "目标和打卡按钮", true),
-        ("pinned", "置顶项目", "横向卡片", true),
-        ("notes", "最近笔记", "最近编辑的 3 条", false),
-        ("heat", "近 14 天热力", "每个目标一行", false),
+        ("briefing", String(localized: "今日简报"), String(localized: "一段自动生成的文字"), true),
+        ("items", String(localized: "日程与待办"), String(localized: "按时间排列"), true),
+        ("goals", String(localized: "本周目标"), String(localized: "进度条 · 紧凑"), false),
+        ("inProgress", String(localized: "进行中"), String(localized: "做过几次的待办"), true),
+        ("checkIns", String(localized: "今天打卡"), String(localized: "目标和打卡按钮"), true),
+        ("pinned", String(localized: "置顶项目"), String(localized: "横向卡片"), true),
+        ("notes", String(localized: "最近笔记"), String(localized: "最近编辑的 3 条"), false),
+        ("heat", String(localized: "近 14 天热力"), String(localized: "每个目标一行"), false),
     ]
     static let standard: [ModuleState] = catalog.map { ModuleState(id: $0.id, on: $0.on) }
 

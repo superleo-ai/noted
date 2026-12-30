@@ -52,7 +52,7 @@ enum ReminderPlanner {
             out.append(PlannedReminder(
                 id: "noted.e.\(o.event.id).\(Int(start.timeIntervalSince1970))",
                 title: o.event.title,
-                body: lead == 0 ? "现在开始" : "\(Fmt.hm(start)) 开始 · \(lead) 分钟后",
+                body: lead == 0 ? String(localized: "现在开始") : String(localized: "\(Fmt.hm(start)) 开始 · \(lead) 分钟后"),
                 fire: fire))
         }
         for t in tasks where !t.completed && t.hasRemindTime {
@@ -62,7 +62,7 @@ enum ReminderPlanner {
             out.append(PlannedReminder(
                 id: "noted.t.\(t.id)",
                 title: t.title,
-                body: t.hasDueTime ? "截止 \(Fmt.md(t.dueTime.date)) \(Fmt.hm(t.dueTime.date))" : "待办提醒",
+                body: t.hasDueTime ? String(localized: "截止 \(Fmt.md(t.dueTime.date)) \(Fmt.hm(t.dueTime.date))") : String(localized: "待办提醒"),
                 fire: fire))
         }
         return Array(out.sorted { $0.fire < $1.fire }.prefix(limit))

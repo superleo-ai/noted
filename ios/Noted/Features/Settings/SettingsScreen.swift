@@ -19,38 +19,38 @@ struct SettingsScreen: View {
             accountSection
             Section {
                 NavigationLink(value: Route.aiConnect) {
-                    FieldLabel("接入 AI 助手", icon: "sparkles", tile: .blue,
-                               value: data.tokens.isEmpty ? nil : "\(data.tokens.count) 个令牌")
+                    FieldLabel(String(localized: "接入 AI 助手"), icon: "sparkles", tile: .blue,
+                               value: data.tokens.isEmpty ? nil : String(localized: "\(data.tokens.count) 个令牌"))
                 }
                 .accessibilityIdentifier("settings-ai-connect")
             }
             aiSection
             Section {
                 NavigationLink(value: Route.theme) {
-                    FieldLabel("主题", icon: "paintpalette", tile: .orange, value: accentLabel)
+                    FieldLabel(String(localized: "主题"), icon: "paintpalette", tile: .orange, value: accentLabel)
                 }
                 .accessibilityIdentifier("settings-theme")
-                proLink("自定义主题", icon: "slider.horizontal.3", tile: .rust, route: .themeEditor, id: "settings-theme-editor")
-                proLink("页面模块", icon: "square.grid.2x2", tile: .teal, route: .modules, id: "settings-modules")
-                muteToggle("工作模式下静音个人提醒", icon: "bell.slash", tile: .gray, \.lifeInWork)
-                muteToggle("个人模式下静音工作提醒", icon: "bell.slash", tile: .graphite, \.workInLife)
+                proLink(String(localized: "自定义主题"), icon: "slider.horizontal.3", tile: .rust, route: .themeEditor, id: "settings-theme-editor")
+                proLink(String(localized: "页面模块"), icon: "square.grid.2x2", tile: .teal, route: .modules, id: "settings-modules")
+                muteToggle(String(localized: "工作模式下静音个人提醒"), icon: "bell.slash", tile: .gray, \.lifeInWork)
+                muteToggle(String(localized: "个人模式下静音工作提醒"), icon: "bell.slash", tile: .graphite, \.workInLife)
                 NavigationLink(value: Route.export) {
-                    FieldLabel("导出数据", icon: "square.and.arrow.up", tile: .green)
+                    FieldLabel(String(localized: "导出数据"), icon: "square.and.arrow.up", tile: .green)
                 }
                 .accessibilityIdentifier("settings-export")
             }
             Section {
                 NavigationLink(value: Route.pro) {
-                    FieldLabel("Noted Pro", icon: "star.fill", tile: .rust, value: session.pro.isPro ? "已开通" : nil)
+                    FieldLabel("Noted Pro", icon: "star.fill", tile: .rust, value: session.pro.isPro ? String(localized: "已开通") : nil)
                 }
                 .accessibilityIdentifier("settings-pro")
             }
             AboutSection()
             Section {
-                FieldLabel("地址", icon: "server.rack", tile: .graphite, value: serverAddress)
-                FieldLabel("状态", icon: session.tls ? "lock.fill" : "bolt.horizontal.fill", tile: .green,
-                           value: session.tls ? "已连接 · TLS" : "已连接")
-            } header: { SectionLabel("服务器") }
+                FieldLabel(String(localized: "地址"), icon: "server.rack", tile: .graphite, value: serverAddress)
+                FieldLabel(String(localized: "状态"), icon: session.tls ? "lock.fill" : "bolt.horizontal.fill", tile: .green,
+                           value: session.tls ? String(localized: "已连接 · TLS") : String(localized: "已连接"))
+            } header: { SectionLabel(String(localized: "服务器")) }
             Section {
                 Button("退出登录", role: .destructive) { confirmSignOut = true }
                     .frame(maxWidth: .infinity)
@@ -68,7 +68,7 @@ struct SettingsScreen: View {
         .sheet(isPresented: $editingEmail) { EmailPasswordSheet(currentEmail: data.account?.email ?? "") }
         .confirmationDialog("解除绑定 Apple ID？", isPresented: $confirmUnlink, titleVisibility: .visible) {
             Button("解除绑定", role: .destructive) {
-                Task { if await data.unlinkApple() { toaster.show("已解除绑定", systemImage: "apple.logo") } }
+                Task { if await data.unlinkApple() { toaster.show(String(localized: "已解除绑定"), systemImage: "apple.logo") } }
             }
             Button("取消", role: .cancel) {}
         } message: {
@@ -99,7 +99,7 @@ struct SettingsScreen: View {
 
             Button { editingEmail = true } label: {
                 HStack {
-                    FieldLabel(account?.email.isEmpty == false ? "修改密码" : "绑定邮箱",
+                    FieldLabel(account?.email.isEmpty == false ? String(localized: "修改密码") : String(localized: "绑定邮箱"),
                                icon: "envelope.fill", tile: .blue,
                                value: account?.email.isEmpty == false ? account!.email : nil)
                     Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.tertiaryText)
@@ -113,7 +113,7 @@ struct SettingsScreen: View {
                 if account.appleLinked {
                     Button { confirmUnlink = true } label: {
                         HStack {
-                            FieldLabel("Apple ID", icon: "apple.logo", tile: .graphite, value: "已绑定")
+                            FieldLabel("Apple ID", icon: "apple.logo", tile: .graphite, value: String(localized: "已绑定"))
                             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.tertiaryText)
                         }
                         .contentShape(Rectangle())
@@ -128,9 +128,9 @@ struct SettingsScreen: View {
                         AppleButton(type: .continue) { result in
                             switch result {
                             case .success(let proof):
-                                Task { if await data.linkApple(proof) { toaster.show("已绑定 Apple ID", systemImage: "apple.logo") } }
+                                Task { if await data.linkApple(proof) { toaster.show(String(localized: "已绑定 Apple ID"), systemImage: "apple.logo") } }
                             case .failure(let e):
-                                if !e.isAppleCancel { toaster.error("Apple 登录没有完成") }
+                                if !e.isAppleCancel { toaster.error(String(localized: "Apple 登录没有完成")) }
                             }
                         }
                         .frame(width: 150, height: 34)
@@ -151,30 +151,30 @@ struct SettingsScreen: View {
     @ViewBuilder
     private var aiSection: some View {
         Section {
-            FieldLabel("服务器智能", icon: "cpu", tile: .teal, value: aiStatusText)
+            FieldLabel(String(localized: "服务器智能"), icon: "cpu", tile: .teal, value: aiStatusText)
             if let ai, ai.status.enabled {
                 AIConsentRow()
                 OwnModelRow()
-                aiToggle("读取个人内容", icon: "person.fill", tile: .rust, \.allowLife)
-                aiToggle("读取工作内容", icon: "briefcase.fill", tile: .blue, \.allowWork)
-                featureToggle("每日简报", icon: "sun.horizon.fill", tile: .orange, \.dailyBriefing)
-                featureToggle("建议", icon: "lightbulb.fill", tile: .orange, \.suggestions)
-                featureToggle("每周回顾", icon: "calendar.badge.clock", tile: .red, \.weeklyReview)
-                featureToggle("笔记摘要与标签", icon: "text.badge.star", tile: .green, \.noteTools)
+                aiToggle(String(localized: "读取个人内容"), icon: "person.fill", tile: .rust, \.allowLife)
+                aiToggle(String(localized: "读取工作内容"), icon: "briefcase.fill", tile: .blue, \.allowWork)
+                featureToggle(String(localized: "每日简报"), icon: "sun.horizon.fill", tile: .orange, \.dailyBriefing)
+                featureToggle(String(localized: "建议"), icon: "lightbulb.fill", tile: .orange, \.suggestions)
+                featureToggle(String(localized: "每周回顾"), icon: "calendar.badge.clock", tile: .red, \.weeklyReview)
+                featureToggle(String(localized: "笔记摘要与标签"), icon: "text.badge.star", tile: .green, \.noteTools)
                 if ai.features.weeklyReview {
                     NavigationLink(value: Route.review) {
-                        FieldLabel("本周回顾", icon: "chart.bar.doc.horizontal", tile: .red)
+                        FieldLabel(String(localized: "本周回顾"), icon: "chart.bar.doc.horizontal", tile: .red)
                     }
                     .accessibilityIdentifier("settings-review")
                 }
                 NavigationLink(value: Route.changes) {
-                    FieldLabel("AI 的改动记录", icon: "clock.arrow.circlepath", tile: .graphite,
-                               value: changeCount.map { $0 > 0 ? "\($0) 条 · 可撤销" : "\($0) 条" })
+                    FieldLabel(String(localized: "AI 的改动记录"), icon: "clock.arrow.circlepath", tile: .graphite,
+                               value: changeCount.map { $0 > 0 ? String(localized: "\($0) 条 · 可撤销") : String(localized: "\($0) 条") })
                 }
                 .accessibilityIdentifier("settings-changes")
             }
         } header: {
-            SectionLabel("智能")
+            SectionLabel(String(localized: "智能"))
         }
     }
 
@@ -194,7 +194,7 @@ struct SettingsScreen: View {
                 }
             }
         }
-        .accessibilityLabel(session.pro.isPro ? title : "\(title)，Pro")
+        .accessibilityLabel(session.pro.isPro ? title : String(localized: "\(title)，Pro"))
         .accessibilityIdentifier(id)
     }
 
@@ -203,7 +203,7 @@ struct SettingsScreen: View {
             var m = session.mute
             m[keyPath: key] = v
             session.saveMute(m)
-            toaster.show(v ? "已开启提醒静音" : "已关闭提醒静音", systemImage: v ? "bell.slash" : "bell")
+            toaster.show(v ? String(localized: "已开启提醒静音") : String(localized: "已关闭提醒静音"), systemImage: v ? "bell.slash" : "bell")
         })) {
             FieldLabel(title, icon: icon, tile: tile)
         }
@@ -248,9 +248,9 @@ struct SettingsScreen: View {
     private var accountLine: String {
         guard let a = data.account else { return "" }
         var parts: [String] = []
-        if a.appleLinked { parts.append("Apple ID 登录") }
+        if a.appleLinked { parts.append(String(localized: "Apple ID 登录")) }
         if !a.email.isEmpty { parts.append(a.email) }
-        if parts.isEmpty { parts.append("令牌登录") }
+        if parts.isEmpty { parts.append(String(localized: "令牌登录")) }
         return parts.joined(separator: " · ")
     }
 
@@ -260,9 +260,9 @@ struct SettingsScreen: View {
 
     private var aiStatusText: String {
         guard aiLoaded else { return "…" }
-        guard let ai else { return "读取失败" }
-        guard ai.status.enabled, ai.status.chat else { return "未开启" }
-        return ai.status.model.isEmpty ? "已开启" : ai.status.model
+        guard let ai else { return String(localized: "读取失败") }
+        guard ai.status.enabled, ai.status.chat else { return String(localized: "未开启") }
+        return ai.status.model.isEmpty ? String(localized: "已开启") : ai.status.model
     }
 
     private var serverAddress: String {
@@ -336,7 +336,7 @@ private struct EmailPasswordSheet: View {
                     }
                 }
             }
-            .navigationTitle(hasEmail ? "修改密码" : "绑定邮箱")
+            .navigationTitle(hasEmail ? String(localized: "修改密码") : String(localized: "绑定邮箱"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -365,7 +365,7 @@ private struct EmailPasswordSheet: View {
             saving = false
             if ok {
                 dismiss()
-                toaster.show(hasEmail ? "已修改密码" : "已绑定邮箱", systemImage: "envelope")
+                toaster.show(hasEmail ? String(localized: "已修改密码") : String(localized: "已绑定邮箱"), systemImage: "envelope")
             }
         }
     }

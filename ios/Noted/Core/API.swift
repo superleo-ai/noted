@@ -4,7 +4,7 @@ import GRPCNIOTransportHTTP2
 import GRPCProtobuf
 import SwiftProtobuf
 
-/// Adds the bearer token to every call.
+/// Adds the bearer token and the app's language to every call; the server answers in that language.
 struct AuthInterceptor: ClientInterceptor {
     let token: String
     func intercept<Input: Sendable, Output: Sendable>(
@@ -14,6 +14,7 @@ struct AuthInterceptor: ClientInterceptor {
     ) async throws -> StreamingClientResponse<Output> {
         var request = request
         request.metadata.addString("Bearer \(token)", forKey: "authorization")
+        request.metadata.addString(AppLanguage.tag, forKey: "x-noted-lang")
         return try await next(request, context)
     }
 }
@@ -80,19 +81,21 @@ func fieldMask(_ paths: String...) -> Google_Protobuf_FieldMask {
 func describe(_ error: Error) -> String {
     guard let e = error as? RPCError else { return error.localizedDescription }
     switch e.code {
-    case .unauthenticated where e.message.hasPrefix("Apple sign-in"): return "Apple 登录没有通过验证,请重试"
-    case .unauthenticated: return "令牌无效或已被撤销,请重新连接"
-    case .unavailable: return "连不上服务器"
-    case .deadlineExceeded: return "服务器没有及时回应"
-    case .failedPrecondition where e.message.contains("not enabled") && e.message.contains("Apple"): return "这台服务器没有开启 Apple ID 登录"
-    case .failedPrecondition where e.message.contains("Apple ID"): return "这个 Apple ID 还没绑定账号。先用令牌连接一次,再到设置里绑定"
-    case .failedPrecondition where e.message.contains("Noted Pro"): return "AI 是 Noted Pro 的功能"
-    case .failedPrecondition: return "这台服务器没有开启智能功能"
-    case .resourceExhausted: return e.message.isEmpty ? "今天的 AI 次数用完了，明天再来" : e.message
-    case .permissionDenied where e.message.contains("购买"): return e.message
-    case .invalidArgument where e.message.contains("purchase"): return "服务器没能确认这笔购买，稍后再试"
-    case .permissionDenied: return "这部分内容没有允许智能功能读取"
-    case .internalError where e.message.hasPrefix("AI request failed"): return "智能功能这次没有答上来,稍后再试"
-    default: return e.message.isEmpty ? "出错了(\(e.code))" : e.message
+    case .unauthenticated where e.message.hasPrefix("Apple sign-in"): return String(localized: "Apple 登录没有通过验证,请重试")
+    case .unauthenticated: return String(localized: "令牌无效或已被撤销,请重新连接")
+    case .unavailable: return String(localized: "连不上服务器")
+    case .deadlineExceeded: return String(localized: "服务器没有及时回应")
+    case .failedPrecondition where e.message.contains("not enabled") && e.message.contains("Apple"): return String(localized: "这台服务器没有开启 Apple ID 登录")
+    case .failedPrecondition where e.message.contains("Apple ID"): return String(localized: "这个 Apple ID 还没绑定账号。先用令牌连接一次,再到设置里绑定")
+    case .failedPrecondition where e.message.contains("Noted Pro"): return String(localized: "AI 是 Noted Pro 的功能")
+    case .failedPrecondition: return String(localized: "这台服务器没有开启智能功能")
+    case .resourceExhausted: return e.message.isEmpty ? String(localized: "今天的 AI 次数用完了，明天再来") : e.message
+    // A purchase that belongs to another account: the server words it in the app's language
+    // (every wording names Noted; its other denials are in English and name no product).
+    case .permissionDenied where e.message.contains("Noted"): return e.message
+    case .invalidArgument where e.message.contains("purchase"): return String(localized: "服务器没能确认这笔购买，稍后再试")
+    case .permissionDenied: return String(localized: "这部分内容没有允许智能功能读取")
+    case .internalError where e.message.hasPrefix("AI request failed"): return String(localized: "智能功能这次没有答上来,稍后再试")
+    default: return e.message.isEmpty ? String(localized: "出错了(\(String(describing: e.code)))") : e.message
     }
 }

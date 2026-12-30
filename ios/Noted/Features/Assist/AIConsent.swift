@@ -200,17 +200,17 @@ struct AIConsentExplainer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            point("doc.text", "发送什么",
-                  "完成这次请求所需的条目文字，比如相关的笔记、待办和日程，只限你在“设置 → 智能”里允许 AI 读取的空间（工作 / 个人）。")
-            point("arrow.up.forward.circle", "发给谁",
-                  own ? "经由我们的服务器 \(Session.hostedHost) 发送到你在“自带模型 Key”里填的 \(provider) 处理。"
-                      : "经由我们的服务器 \(Session.hostedHost) 发送给 \(provider) 处理。")
-            point("lock.shield", "只为这次请求",
-                  "我们只把内容发去完成你发起的这次请求，不拿它做广告、不卖给别人。\(provider) 怎样处理收到的数据，以它自己的条款为准。")
-            point("wand.and.stars", "哪些功能会用到",
-                  "提问、记一笔、拆成项目、今日简报、笔记摘要与标签。同意后，你开启的今日简报和笔记摘要会自动生成。")
-            point("hand.raised", "随时撤回",
-                  "可以在“设置 → 智能 → AI 数据使用”撤回。不同意也能正常使用 Noted 的其他功能。")
+            point("doc.text", String(localized: "发送什么"),
+                  String(localized: "完成这次请求所需的条目文字，比如相关的笔记、待办和日程，只限你在“设置 → 智能”里允许 AI 读取的空间（工作 / 个人）。"))
+            point("arrow.up.forward.circle", String(localized: "发给谁"),
+                  own ? String(localized: "经由我们的服务器 \(Session.hostedHost) 发送到你在“自带模型 Key”里填的 \(provider) 处理。")
+                      : String(localized: "经由我们的服务器 \(Session.hostedHost) 发送给 \(provider) 处理。"))
+            point("lock.shield", String(localized: "只为这次请求"),
+                  String(localized: "我们只把内容发去完成你发起的这次请求，不拿它做广告、不卖给别人。\(provider) 怎样处理收到的数据，以它自己的条款为准。"))
+            point("wand.and.stars", String(localized: "哪些功能会用到"),
+                  String(localized: "提问、记一笔、拆成项目、今日简报、笔记摘要与标签。同意后，你开启的今日简报和笔记摘要会自动生成。"))
+            point("hand.raised", String(localized: "随时撤回"),
+                  String(localized: "可以在“设置 → 智能 → AI 数据使用”撤回。不同意也能正常使用 Noted 的其他功能。"))
             Link("阅读隐私政策", destination: PolicyLinks.privacy)
                 .font(.subheadline.weight(.medium))
                 .accessibilityIdentifier("ai-consent-privacy")
@@ -241,7 +241,7 @@ struct AIConsentRow: View {
 
     var body: some View {
         NavigationLink(value: Route.aiConsent) {
-            FieldLabel("AI 数据使用", icon: "hand.raised.fill", tile: .graphite, value: consent.granted ? "已同意" : "未同意")
+            FieldLabel(String(localized: "AI 数据使用"), icon: "hand.raised.fill", tile: .graphite, value: consent.granted ? String(localized: "已同意") : String(localized: "未同意"))
         }
         .accessibilityIdentifier("settings-ai-consent")
     }
@@ -257,7 +257,7 @@ struct AIConsentScreen: View {
     var body: some View {
         List { Group {
             Section {
-                FieldLabel("状态", icon: consent.granted ? "checkmark.seal.fill" : "xmark.seal", tile: consent.granted ? .green : .gray,
+                FieldLabel(String(localized: "状态"), icon: consent.granted ? "checkmark.seal.fill" : "xmark.seal", tile: consent.granted ? .green : .gray,
                            value: statusText)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("ai-consent-status")
@@ -273,7 +273,7 @@ struct AIConsentScreen: View {
                 } else {
                     Button("同意并开启 AI 功能") {
                         consent.set(true, api: session.api)
-                        toaster.show("已同意", systemImage: "checkmark.seal")
+                        toaster.show(String(localized: "已同意"), systemImage: "checkmark.seal")
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityIdentifier("ai-consent-agree")
@@ -288,7 +288,7 @@ struct AIConsentScreen: View {
         .confirmationDialog("撤回同意？", isPresented: $confirmWithdraw, titleVisibility: .visible) {
             Button("撤回同意", role: .destructive) {
                 consent.set(false, api: session.api)
-                toaster.show("已撤回", systemImage: "hand.raised")
+                toaster.show(String(localized: "已撤回"), systemImage: "hand.raised")
             }
             Button("取消", role: .cancel) {}
         } message: {
@@ -297,7 +297,7 @@ struct AIConsentScreen: View {
     }
 
     private var statusText: String {
-        guard let r = consent.record, consent.granted else { return "未同意" }
-        return "已同意 · \(Fmt.ymd(r.at))"
+        guard let r = consent.record, consent.granted else { return String(localized: "未同意") }
+        return String(localized: "已同意 · \(Fmt.ymd(r.at))")
     }
 }

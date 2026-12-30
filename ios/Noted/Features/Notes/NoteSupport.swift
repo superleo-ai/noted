@@ -62,7 +62,7 @@ enum NoteText {
     /// The title a note shows: its own, or "无标题".
     static func title(_ n: Noted_V1_Note) -> String {
         let t = n.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return t.isEmpty ? "无标题" : t
+        return t.isEmpty ? String(localized: "无标题") : t
     }
 
     static func isBlank(_ n: Noted_V1_Note) -> Bool {

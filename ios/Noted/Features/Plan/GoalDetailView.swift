@@ -17,12 +17,12 @@ struct GoalDetailView: View {
             if let g = data.goal(goalID) {
                 content(g)
             } else if loaded {
-                List { Group { Section { EmptyState(text: "目标已删除") } }.classicRowInsets() }
+                List { Group { Section { EmptyState(text: String(localized: "目标已删除")) } }.classicRowInsets() }
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationTitle(data.goal(goalID)?.title ?? "目标")
+        .navigationTitle(data.goal(goalID)?.title ?? String(localized: "目标"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await data.loadCheckIns(goalID, limit: 200)
@@ -51,8 +51,8 @@ struct GoalDetailView: View {
                     done: g.isAchieved,
                     value: Fmt.number(g.done),
                     total: Fmt.number(g.goalTarget),
-                    caption: g.isMinutes ? "\(g.period.current) · 分钟" : g.period.current,
-                    buttonTitle: g.isAchieved ? "本期已达成 · 再记一次" : (g.isMinutes ? "记录时长" : "打卡 +1"),
+                    caption: g.isMinutes ? String(localized: "\(g.period.current) · 分钟") : g.period.current,
+                    buttonTitle: g.isAchieved ? String(localized: "本期已达成 · 再记一次") : (g.isMinutes ? String(localized: "记录时长") : String(localized: "打卡 +1")),
                     buttonIcon: g.isAchieved ? "checkmark" : (g.isMinutes ? "clock" : "plus"),
                     days: PlanSevenDayDots.days(from: [g.progress.recent])
                 ) {
@@ -62,17 +62,17 @@ struct GoalDetailView: View {
             }
             Section {
                 HStack(spacing: 12) {
-                    PlanStatTile(title: "连续达成") {
+                    PlanStatTile(title: String(localized: "连续达成")) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Image(systemName: "flame.fill").font(.system(size: 17)).foregroundStyle(.warning)
                             Text("\(g.progress.streak)").font(.system(size: 22, weight: .bold)).foregroundStyle(.warning).monospacedDigit()
-                            Text(g.period.unitName).font(.subheadline).foregroundStyle(.secondaryText)
+                            Text(g.period.unitName(Int(g.progress.streak))).font(.subheadline).foregroundStyle(.secondaryText)
                         }
                     }
-                    PlanStatTile(title: "本月") {
+                    PlanStatTile(title: String(localized: "本月")) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(Fmt.number(month)).font(.system(size: 22, weight: .bold)).monospacedDigit()
-                            Text(g.isMinutes ? "分钟" : g.unitLabel).font(.subheadline).foregroundStyle(.secondaryText)
+                            Text(g.isMinutes ? String(localized: "分钟") : g.unitLabel).font(.subheadline).foregroundStyle(.secondaryText)
                         }
                     }
                 }
@@ -82,7 +82,7 @@ struct GoalDetailView: View {
                 Section { counterCard(g, history: history).planCardRow(bottom: 0) }
             }
             Section {
-                if history.isEmpty { EmptyState(text: "还没有打卡") }
+                if history.isEmpty { EmptyState(text: String(localized: "还没有打卡")) }
                 ForEach(history, id: \.id) { c in
                     CheckInRow(goal: g, checkIn: c)
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -90,7 +90,7 @@ struct GoalDetailView: View {
                         }
                 }
             } header: {
-                SectionLabel("打卡记录")
+                SectionLabel(String(localized: "打卡记录"))
             }
         }.classicRowInsets() }
         .listStyle(.insetGrouped)
@@ -120,7 +120,7 @@ struct GoalDetailView: View {
                 Task {
                     if await data.deleteGoal(goalID) {
                         router.pop()
-                        toaster.show("已删除", systemImage: "trash")
+                        toaster.show(String(localized: "已删除"), systemImage: "trash")
                     }
                 }
             }
@@ -169,7 +169,7 @@ struct GoalDetailView: View {
 
     private func checkIn(_ g: Noted_V1_Goal, amount: Double, count: Double) async {
         guard await data.checkIn(g.id, amount: amount, count: count) != nil else { return }
-        toaster.show(g.isMinutes ? "\(g.title) +\(Fmt.number(amount)) 分钟" : "\(g.title) +1")
+        toaster.show(g.isMinutes ? String(localized: "\(g.title) +\(Fmt.number(amount)) 分钟") : "\(g.title) +1")
     }
 
     /// + on the running total: a check-in that only counts toward it.
@@ -183,14 +183,14 @@ struct GoalDetailView: View {
     /// − on the running total: takes back the latest +1 made with the stepper.
     private func decrementCounter(_ g: Noted_V1_Goal, history: [Noted_V1_CheckIn]) {
         guard let c = history.first(where: { $0.count > 0 && $0.amount == 0 }) else {
-            toaster.error("在打卡记录里左滑撤销")
+            toaster.error(String(localized: "在打卡记录里左滑撤销"))
             return
         }
         Task { if await data.deleteCheckIn(c.id, goalID: g.id) { toaster.show("\(g.planCounterName) −1") } }
     }
 
     private func undo(_ c: Noted_V1_CheckIn) {
-        Task { if await data.deleteCheckIn(c.id, goalID: goalID) { toaster.show("已撤销", systemImage: "arrow.uturn.backward") } }
+        Task { if await data.deleteCheckIn(c.id, goalID: goalID) { toaster.show(String(localized: "已撤销"), systemImage: "arrow.uturn.backward") } }
     }
 }
 

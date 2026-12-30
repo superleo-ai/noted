@@ -60,7 +60,7 @@ extension Session {
         guard !same else { return nil }
         let theirs = server.port == nil ? host : "\(host):\(theirPort)"
         let mine = (tls && ourPort == 443) || (!tls && ourPort == 80) ? ours : "\(ours):\(port)"
-        return "这个配对码来自 \(theirs)，你当前登录的是 \(mine)"
+        return String(localized: "这个配对码来自 \(theirs)，你当前登录的是 \(mine)")
     }
 
     private static func sameHost(_ a: String, _ b: String) -> Bool {

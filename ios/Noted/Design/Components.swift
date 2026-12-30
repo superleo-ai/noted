@@ -252,14 +252,14 @@ struct QuickDateChips: View {
 
     var body: some View {
         let today = now.startOfDay
-        let quick: [(String, Date)] = [("今天", today), ("明天", today.adding(days: 1)), ("下周一", today.nextMonday)]
+        let quick: [(String, Date)] = [(String(localized: "今天"), today), (String(localized: "明天"), today.adding(days: 1)), (String(localized: "下周一"), today.nextMonday)]
         let other = date.map { d in !quick.contains { $0.1.isSameDay(as: d) } } ?? false
         ChipRow {
             ForEach(quick, id: \.0) { label, d in
                 Chip(title: label, isOn: date.map { $0.isSameDay(as: d) } ?? false) { date = keepTime(d) }
             }
-            Chip(title: other ? Fmt.md(date!) : "选择…", isOn: other, action: onPick)
-            if allowsNone { Chip(title: "无日期", isOn: date == nil) { date = nil } }
+            Chip(title: other ? Fmt.md(date!) : String(localized: "选择…"), isOn: other, action: onPick)
+            if allowsNone { Chip(title: String(localized: "无日期"), isOn: date == nil) { date = nil } }
         }
     }
 
@@ -375,7 +375,7 @@ struct CheckButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(isOn ? "标为未完成" : "完成")
+        .accessibilityLabel(isOn ? String(localized: "标为未完成") : String(localized: "完成"))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

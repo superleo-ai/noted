@@ -102,7 +102,7 @@ private struct TodayList: View {
         .confirmationDialog("删除待办？", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }),
                             titleVisibility: .visible, presenting: confirmDelete) { t in
             Button("删除待办", role: .destructive) {
-                Task { if await data.deleteTask(t.id) { toaster.show("已删除", systemImage: "trash") } }
+                Task { if await data.deleteTask(t.id) { toaster.show(String(localized: "已删除"), systemImage: "trash") } }
             }
             .accessibilityIdentifier("today-delete-confirm")
         } message: { t in
@@ -232,7 +232,7 @@ private struct TodayList: View {
         return Section {
             if lines.isEmpty {
                 Group {
-                    if data.isLoaded { EmptyState(text: "今天没有安排") }
+                    if data.isLoaded { EmptyState(text: String(localized: "今天没有安排")) }
                     else { ProgressView().frame(maxWidth: .infinity).padding(.vertical, 22) }
                 }
             }
@@ -243,7 +243,7 @@ private struct TodayList: View {
                     Text(Fmt.mdw(now)).font(.subheadline).foregroundStyle(.secondaryText)
                         .textCase(nil).padding(.bottom, 10)
                 }
-                SectionHeader("日程与待办", action: "日历") { router.select(.calendar) }
+                SectionHeader(String(localized: "日程与待办"), action: String(localized: "日历")) { router.select(.calendar) }
             }
             .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 0))
         }
@@ -305,7 +305,7 @@ private struct TodayList: View {
         let days = TodayRange.next.days(now).filter { count($0) > 0 }
         if days.isEmpty {
             Section {
-                if data.isLoaded { EmptyState(text: "接下来 14 天没有安排") }
+                if data.isLoaded { EmptyState(text: String(localized: "接下来 14 天没有安排")) }
                 else { ProgressView().frame(maxWidth: .infinity).padding(.vertical, 22) }
             }
         }
@@ -344,7 +344,7 @@ private struct TodayList: View {
                     Text(range.subtitle(now)).font(.subheadline).foregroundStyle(.secondaryText)
                         .textCase(nil).padding(.bottom, 10)
                 }
-                SectionHeader(range == .week ? "这周" : "这个月", action: "日历") { router.select(.calendar) }
+                SectionHeader(range == .week ? String(localized: "这周") : String(localized: "这个月"), action: String(localized: "日历")) { router.select(.calendar) }
             }
             .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 0))
         }
@@ -352,7 +352,7 @@ private struct TodayList: View {
             ForEach(past.filter { count($0) > 0 }, id: \.self) { daySection($0) }
         }
         if rest.isEmpty {
-            Section { EmptyState(text: range == .week ? "这周没有更多安排" : "这个月没有更多安排") }
+            Section { EmptyState(text: range == .week ? String(localized: "这周没有更多安排") : String(localized: "这个月没有更多安排")) }
         }
         ForEach(rest, id: \.self) { daySection($0) }
     }
@@ -365,7 +365,7 @@ private struct TodayList: View {
         let done = past.reduce(0) { n, d in
             n + data.tasks(on: d).filter(\.completed).count + data.occurrences(on: d).filter { $0.start >= d.startOfDay }.count
         }
-        return "\(span) · 已完成 \(done) 项"
+        return String(localized: "\(span) · 已完成 \(done) 项")
     }
 
     // MARK: 本周目标
@@ -379,7 +379,7 @@ private struct TodayList: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             } header: {
-                SectionHeader("本周目标", action: assist.review ? "回顾" : nil) { router.push(.review) }
+                SectionHeader(String(localized: "本周目标"), action: assist.review ? String(localized: "回顾") : nil) { router.push(.review) }
             }
         }
     }
@@ -393,7 +393,7 @@ private struct TodayList: View {
             Section {
                 ForEach(Array(notes), id: \.id) { RecentNoteRow(note: $0, now: now) }
             } header: {
-                SectionHeader("最近笔记", action: "全部") { router.select(.notes) }
+                SectionHeader(String(localized: "最近笔记"), action: String(localized: "全部")) { router.select(.notes) }
             }
         }
     }
@@ -407,7 +407,7 @@ private struct TodayList: View {
             Section {
                 ForEach(goals, id: \.id) { HeatRow(goal: $0) }
             } header: {
-                SectionHeader("近 14 天")
+                SectionHeader(String(localized: "近 14 天"))
             }
         }
     }
@@ -424,7 +424,7 @@ private struct TodayList: View {
                         .todaySwipes(t, onDelete: { confirmDelete = t })
                 }
             } header: {
-                SectionHeader("进行中")
+                SectionHeader(String(localized: "进行中"))
             }
         }
     }
@@ -440,7 +440,7 @@ private struct TodayList: View {
                 ForEach(goals, id: \.id) { GoalRow(goal: $0) }
                 ForEach(objectives, id: \.id) { ObjectiveRow(objective: $0) }
             } header: {
-                SectionHeader("今天打卡", action: "全部") { router.push(.goals) }
+                SectionHeader(String(localized: "今天打卡"), action: String(localized: "全部")) { router.push(.goals) }
             }
         }
     }
@@ -464,7 +464,7 @@ private struct TodayList: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             } header: {
-                SectionHeader("置顶项目", action: "全部") { router.push(.projects) }
+                SectionHeader(String(localized: "置顶项目"), action: String(localized: "全部")) { router.push(.projects) }
                     .padding(.horizontal, 16)
             }
             .edgeToEdgeSection()
@@ -499,9 +499,9 @@ private struct InProgressRow: View {
     }
 
     private var summary: String {
-        var s = "已做 \(task.workSessions) 次 · 共 \(Fmt.duration(minutes: Int(task.workedMinutes)))"
-        if task.hasLastWorkedTime { s += " · 上次 \(Fmt.day(task.lastWorkedTime.date, now: now))" }
-        return s
+        let spent = Fmt.duration(minutes: Int(task.workedMinutes))
+        guard task.hasLastWorkedTime else { return String(localized: "已做 \(task.workSessions) 次 · 共 \(spent)") }
+        return String(localized: "已做 \(task.workSessions) 次 · 共 \(spent) · 上次 \(Fmt.day(task.lastWorkedTime.date, now: now))")
     }
 }
 
@@ -525,7 +525,7 @@ private struct TodaySwipes: ViewModifier {
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                 Button {
                     let done = !task.completed
-                    Task { if await data.setCompleted(task.id, done), done { toaster.show("已完成") } }
+                    Task { if await data.setCompleted(task.id, done), done { toaster.show(String(localized: "已完成")) } }
                 } label: {
                     task.completed ? Label("未完成", systemImage: "arrow.uturn.backward") : Label("完成", systemImage: "checkmark")
                 }
@@ -538,7 +538,7 @@ private struct TodaySwipes: ViewModifier {
                     .accessibilityIdentifier("swipe-delete")
                 if !task.completed {
                     Button {
-                        Task { if let d = await data.postpone(task.id) { toaster.show("已推迟到\(Fmt.day(d))", systemImage: "clock") } }
+                        Task { if let d = await data.postpone(task.id) { toaster.show(String(localized: "已推迟到\(Fmt.day(d))"), systemImage: "clock") } }
                     } label: { Label("推迟", systemImage: "clock") }
                     .tint(.warning)
                     .accessibilityIdentifier("swipe-postpone")

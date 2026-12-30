@@ -79,9 +79,9 @@ enum BuiltinTheme: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .daylight: "日光"
-        case .paper: "纸本"
-        case .moss: "苔绿"
+        case .daylight: String(localized: "日光")
+        case .paper: String(localized: "纸本")
+        case .moss: String(localized: "苔绿")
         }
     }
     var palette: Palette { Palette.builtin(rawValue) }
@@ -184,7 +184,7 @@ struct ThemeSpec: Codable, Equatable, Sendable {
     var isCustom: Bool { base == Self.custom || !overrides.isEmpty }
 
     /// The theme's name for a settings row: 日光 / 纸本 / 苔绿 / 我的主题.
-    var label: String { base == Self.custom ? "我的主题" : (BuiltinTheme(rawValue: base) ?? .daylight).label }
+    var label: String { base == Self.custom ? String(localized: "我的主题") : (BuiltinTheme(rawValue: base) ?? .daylight).label }
 
     /// The top-level changes, as one value.
     var overrides: ThemeOverrides {
@@ -288,9 +288,9 @@ enum Mode: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .all: "全部"
-        case .life: "个人"
-        case .work: "工作"
+        case .all: String(localized: "全部")
+        case .life: String(localized: "个人")
+        case .work: String(localized: "工作")
         }
     }
     var space: Noted_V1_Space {
@@ -312,5 +312,5 @@ enum Mode: String, CaseIterable, Identifiable, Sendable {
 
 extension Noted_V1_Space {
     func color(_ p: Palette) -> Color { self == .work ? p.work : p.life }
-    var label: String { self == .work ? "工作" : "个人" }
+    var label: String { self == .work ? String(localized: "工作") : String(localized: "个人") }
 }

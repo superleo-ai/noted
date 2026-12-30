@@ -153,14 +153,17 @@ class NotedUITestCase: XCTestCase {
         _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.keyboards.firstMatch)], timeout: 2)
     }
 
-    /// Taps a day in the open graphical date picker (its days are labeled in English).
+    /// Taps a day in the open graphical date picker. Its days are labeled in the app's language:
+    /// "…11月16日…" in Chinese, "…, November 16" in English.
     func pickDay(_ date: Date) {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "MMMM d"
+        let c = Calendar.current.dateComponents([.month, .day], from: date)
+        let zh = "\(c.month!)月\(c.day!)日"
         let cal = app.datePickers.firstMatch
         exists(cal)
-        let day = cal.buttons.matching(NSPredicate(format: "label ENDSWITH %@", ", \(f.string(from: date))")).firstMatch
+        let day = cal.buttons.matching(NSPredicate(format: "label ENDSWITH %@ OR label CONTAINS %@", ", \(f.string(from: date))", zh)).firstMatch
         if !day.waitForExistence(timeout: 1) { cal.buttons["DatePicker.NextMonth"].tap() }
         exists(day)
         day.tap()

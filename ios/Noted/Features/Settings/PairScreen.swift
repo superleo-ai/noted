@@ -102,7 +102,7 @@ struct PairScreen: View {
             let wait = p.expireTime.date.timeIntervalSinceNow
             if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
             guard !Task.isCancelled, case .ready = phase else { return }
-            phase = .failed("配对码已过期，请在电脑上重新登录", gone: true)
+            phase = .failed(String(localized: "配对码已过期，请在电脑上重新登录"), gone: true)
         }
     }
 
@@ -118,7 +118,7 @@ struct PairScreen: View {
             Text("已允许 \(clientName(p)) 访问你的 noted")
                 .font(.subheadline).foregroundStyle(.secondaryText)
             Spacer()
-            Button("完成") { router.pop() }
+            Button(String(localized: "action.done", defaultValue: "完成")) { router.pop() }
                 .buttonStyle(.wide)
                 .accessibilityIdentifier("pair-done")
         }
@@ -173,7 +173,7 @@ struct PairScreen: View {
             switch await data.approvePairing(code) {
             case .success(let got):
                 phase = .done(got.code.isEmpty ? p : got)
-                toaster.show("已连接 \(clientName(p))", systemImage: "checkmark")
+                toaster.show(String(localized: "已连接 \(clientName(p))"), systemImage: "checkmark")
             case .failure(let e):
                 if e.gone { phase = .failed(e.message, gone: true) } else { toaster.error(e.message) }
             }
@@ -187,7 +187,7 @@ struct PairScreen: View {
             if let e = await data.denyPairing(code) {
                 toaster.error(e.message)
             } else {
-                toaster.show("已拒绝", systemImage: "xmark")
+                toaster.show(String(localized: "已拒绝"), systemImage: "xmark")
                 router.pop()
             }
         }
@@ -196,7 +196,7 @@ struct PairScreen: View {
     // MARK: text
 
     private func clientName(_ p: Noted_V1_Pairing) -> String {
-        p.clientName.isEmpty ? "未知客户端" : p.clientName
+        p.clientName.isEmpty ? String(localized: "未知客户端") : p.clientName
     }
 
     private var accountName: String {
@@ -210,9 +210,10 @@ struct PairScreen: View {
 
     /// "04:59 后过期", "已过期".
     static func left(_ seconds: TimeInterval) -> String {
-        guard seconds > 0 else { return "已过期" }
+        guard seconds > 0 else { return String(localized: "已过期") }
         let s = Int(seconds.rounded(.up))
-        return String(format: "%02d:%02d 后过期", s / 60, s % 60)
+        let clock = String(format: "%02d:%02d", s / 60, s % 60)
+        return String(localized: "\(clock) 后过期")
     }
 }
 
@@ -241,7 +242,7 @@ private struct PairCodeEntry: ViewModifier {
                 Button("继续") {
                     let typed = text
                     text = ""
-                    if let code = PairCode.normalize(typed) { onCode(code) } else { toaster.error("配对码不对，再看一下电脑上显示的") }
+                    if let code = PairCode.normalize(typed) { onCode(code) } else { toaster.error(String(localized: "配对码不对，再看一下电脑上显示的")) }
                 }
                 .accessibilityIdentifier("pair-code-submit")
             } message: {

@@ -22,9 +22,9 @@ struct ReviewView: View {
             case .loading where review == nil:
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(.groupedBackground)
             case .off:
-                List { Group { Section { EmptyState(text: "每周回顾未开启") } }.classicRowInsets() }
+                List { Group { Section { EmptyState(text: String(localized: "每周回顾未开启")) } }.classicRowInsets() }
             case .failed where review == nil:
-                List { Group { Section { EmptyState(text: "没有读到回顾") } }.classicRowInsets() }
+                List { Group { Section { EmptyState(text: String(localized: "没有读到回顾")) } }.classicRowInsets() }
             default:
                 if let review { content(review) }
             }
@@ -57,9 +57,9 @@ struct ReviewView: View {
                     Text(ReviewWeek.label(from: r.from.date, to: r.to.date))
                         .font(.subheadline).foregroundStyle(.secondaryText)
                     HStack(spacing: 8) {
-                        ReviewStat(label: "完成", value: "\(r.tasksDone)", of: "\(r.tasksTotal)")
-                        ReviewStat(label: "目标", value: "\(r.goals.filter(\.isAchieved).count)", of: "\(r.goals.count)")
-                        ReviewStat(label: "顺延", value: "\(r.carriedTasks.count)")
+                        ReviewStat(label: String(localized: "review.done", defaultValue: "完成"), value: "\(r.tasksDone)", of: "\(r.tasksTotal)")
+                        ReviewStat(label: String(localized: "title.goals", defaultValue: "目标"), value: "\(r.goals.filter(\.isAchieved).count)", of: "\(r.goals.count)")
+                        ReviewStat(label: String(localized: "顺延"), value: "\(r.carriedTasks.count)")
                     }
                 }
                 .listRowBackground(Color.clear)
@@ -81,9 +81,9 @@ struct ReviewView: View {
         let c = r.compass
         if r.hasCompass, c.version > 0, !(c.vision.isEmpty && c.antiVision.isEmpty) {
             Section {
-                if !c.vision.isEmpty { compassRow("想要的", c.vision, tint: .success) }
-                if !c.antiVision.isEmpty { compassRow("拒绝的", c.antiVision, tint: .danger) }
-            } header: { SectionLabel("方向") }
+                if !c.vision.isEmpty { compassRow(String(localized: "想要的"), c.vision, tint: .success) }
+                if !c.antiVision.isEmpty { compassRow(String(localized: "拒绝的"), c.antiVision, tint: .danger) }
+            } header: { SectionLabel(String(localized: "方向")) }
         }
     }
 
@@ -115,7 +115,7 @@ struct ReviewView: View {
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
                 }
-            } header: { SectionLabel("目标") }
+            } header: { SectionLabel(String(localized: "title.goals", defaultValue: "目标")) }
         }
     }
 
@@ -138,7 +138,7 @@ struct ReviewView: View {
                     .accessibilityElement(children: .combine)
                 }
             } header: {
-                SectionLabel("言行")
+                SectionLabel(String(localized: "言行"))
             } footer: {
                 if !b.unlinked.isEmpty {
                     Text(b.unlinked.prefix(3).map { "\($0.title) \(Fmt.duration(minutes: Int($0.minutes)))" }.joined(separator: " · "))
@@ -161,7 +161,7 @@ struct ReviewView: View {
                 }
             } header: {
                 HStack {
-                    Text("时间")
+                    Text(String(localized: "review.time", defaultValue: "时间"))
                     Spacer()
                     Text("共 \(Fmt.duration(minutes: Int(r.timeMinutes)))")
                 }
@@ -193,7 +193,7 @@ struct ReviewView: View {
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
                 }
-            } header: { SectionLabel("没做完的") }
+            } header: { SectionLabel(String(localized: "没做完的")) }
         }
     }
 
@@ -202,10 +202,10 @@ struct ReviewView: View {
         let p = r.nextWeek
         if r.hasNextWeek, p.status == "pending", !p.operations.isEmpty, !handled.contains(p.id) {
             Section {
-                ProposalCard(proposal: p, title: "下周建议", idPrefix: "review-next",
-                             acceptLabel: { "采纳所选 \($0) 条" }) { n in
+                ProposalCard(proposal: p, title: String(localized: "下周建议"), idPrefix: "review-next",
+                             acceptLabel: { String(localized: "采纳所选 \($0) 条") }) { n in
                     handled.insert(p.id)
-                    if n > 0 { toaster.show("已采纳 \(n) 条") }
+                    if n > 0 { toaster.show(String(localized: "已采纳 \(n) 条")) }
                 }
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.white)

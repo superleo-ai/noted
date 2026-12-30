@@ -62,7 +62,7 @@ struct TodoTimelineRow: View {
         var parts: [Text] = []
         if overdue, let d = task.due {
             let past = d.startOfDay < now.startOfDay
-            parts.append(Text(past ? "\(Fmt.day(d, now: now)) · 已逾期" : "已逾期").foregroundColor(.danger))
+            parts.append(Text(past ? String(localized: "\(Fmt.day(d, now: now)) · 已逾期") : String(localized: "已逾期")).foregroundColor(.danger))
         } else if showsDate, let d = task.due {
             parts.append(Text(Fmt.day(d, now: now)))
         }
@@ -77,7 +77,7 @@ struct TodoTimelineRow: View {
     private func toggle() {
         let done = !task.completed
         Task {
-            if await data.setCompleted(task.id, done), done { toaster.show("已完成") }
+            if await data.setCompleted(task.id, done), done { toaster.show(String(localized: "已完成")) }
         }
     }
 }
@@ -171,18 +171,18 @@ private struct TaskSwipeActions: ViewModifier {
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                 if !task.completed {
                     Button {
-                        Task { if await data.setCompleted(task.id, true) { toaster.show("已完成") } }
+                        Task { if await data.setCompleted(task.id, true) { toaster.show(String(localized: "已完成")) } }
                     } label: { Label("完成", systemImage: "checkmark") }
                     .tint(.success)
                 }
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                 Button(role: .destructive) {
-                    Task { if await data.deleteTask(task.id) { toaster.show("已删除", systemImage: "trash") } }
+                    Task { if await data.deleteTask(task.id) { toaster.show(String(localized: "已删除"), systemImage: "trash") } }
                 } label: { Label("删除", systemImage: "trash") }
                 if !task.completed {
                     Button {
-                        Task { if let d = await data.postpone(task.id) { toaster.show("已推迟到\(Fmt.day(d))", systemImage: "clock") } }
+                        Task { if let d = await data.postpone(task.id) { toaster.show(String(localized: "已推迟到\(Fmt.day(d))"), systemImage: "clock") } }
                     } label: { Label("推迟", systemImage: "clock") }
                     .tint(.warning)
                 }
@@ -264,7 +264,7 @@ struct GoalRow: View {
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 5) {
                             Text(goal.title).lineLimit(1)
-                            if goal.progress.streak > 0 { StreakLabel(count: Int(goal.progress.streak), unit: goal.period.unitName) }
+                            if goal.progress.streak > 0 { StreakLabel(count: Int(goal.progress.streak), unit: goal.period.unitName(Int(goal.progress.streak))) }
                         }
                         Text(subtitle).font(.footnote).foregroundStyle(.secondaryText).lineLimit(1).monospacedDigit()
                     }
@@ -286,11 +286,11 @@ struct GoalRow: View {
     }
 
     private var subtitle: String {
-        var s = "\(Fmt.number(goal.done))/\(Fmt.number(goal.goalTarget))"
-        if goal.isMinutes { s += " 分钟" }
-        s += " \(goal.period.current)"
+        var s = goal.isMinutes
+            ? String(localized: "\(Fmt.number(goal.done))/\(Fmt.number(goal.goalTarget)) 分钟 \(goal.period.current)")
+            : "\(Fmt.number(goal.done))/\(Fmt.number(goal.goalTarget)) \(goal.period.current)"
         if goal.hasCounter {
-            let name = goal.counterUnit.isEmpty ? "累计" : goal.counterUnit
+            let name = goal.counterUnit.isEmpty ? String(localized: "累计") : goal.counterUnit
             s += " · \(name) \(Fmt.number(goal.progress.counterDone))/\(Fmt.number(goal.counterTarget))"
         }
         return s
@@ -299,7 +299,7 @@ struct GoalRow: View {
     private func checkIn(amount: Double, count: Double? = nil) async {
         let c = count ?? (goal.hasCounter ? 1 : 0)
         guard await data.checkIn(goal.id, amount: amount, count: c) != nil else { return }
-        toaster.show(goal.isMinutes ? "\(goal.title) +\(Fmt.number(amount)) 分钟" : "\(goal.title) +1")
+        toaster.show(goal.isMinutes ? String(localized: "\(goal.title) +\(Fmt.number(amount)) 分钟") : "\(goal.title) +1")
     }
 }
 
@@ -324,7 +324,7 @@ struct ObjectiveRow: View {
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 5) {
                             Text(objective.title).lineLimit(1)
-                            if objective.streak > 0 { StreakLabel(count: Int(objective.streak), unit: dims.first?.period.unitName ?? "周") }
+                            if objective.streak > 0 { StreakLabel(count: Int(objective.streak), unit: (dims.first?.period ?? .week).unitName(Int(objective.streak))) }
                         }
                         Text(subtitle(done: done, total: total)).font(.footnote).foregroundStyle(.secondaryText).lineLimit(1).monospacedDigit()
                     }
@@ -371,8 +371,8 @@ struct ObjectiveRow: View {
                 ? "\(objective.metricName) \(Fmt.number(objective.progress.metricCurrent))\(objective.metricUnit)"
                 : "\(Int((objective.fraction * 100).rounded()))%"
         }
-        let period = objective.goals.first?.period.current ?? "本周"
-        return "\(Fmt.number(done))/\(Fmt.number(total)) \(period) · \(objective.goals.count) 个维度"
+        let period = objective.goals.first?.period.current ?? String(localized: "本周")
+        return String(localized: "\(Fmt.number(done))/\(Fmt.number(total)) \(period) · \(objective.goals.count) 个维度")
     }
 }
 
@@ -403,7 +403,7 @@ struct MinutesCheckInSheet: View {
                 Section {
                     HStack(spacing: 8) {
                         ForEach([15, 30, 45, 60], id: \.self) { m in
-                            Chip(title: "\(m) 分钟", isOn: minutes == m) { minutes = m }
+                            Chip(title: String(localized: "\(m) 分钟"), isOn: minutes == m) { minutes = m }
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -412,7 +412,7 @@ struct MinutesCheckInSheet: View {
                 }
                 if goal.hasCounter {
                     Section {
-                        Toggle("\(goal.counterUnit.isEmpty ? "累计" : goal.counterUnit) +1", isOn: $countsOne).tint(.switchOn)
+                        Toggle("\(goal.counterUnit.isEmpty ? String(localized: "累计") : goal.counterUnit) +1", isOn: $countsOne).tint(.switchOn)
                     }
                 }
             }.classicRowInsets() }

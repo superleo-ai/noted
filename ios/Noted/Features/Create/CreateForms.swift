@@ -38,10 +38,10 @@ struct EventFormSections: View {
 
     var body: some View {
         Section {
-            Toggle(isOn: $draft.allDay.animation(.snappy)) { FieldLabel("全天", icon: "sun.max", tile: .orange) }
+            Toggle(isOn: $draft.allDay.animation(.snappy)) { FieldLabel(String(localized: "全天"), icon: "sun.max", tile: .orange) }
                 .tint(.switchOn)
             HStack {
-                FieldLabel(draft.allDay ? "日期" : "开始", icon: "calendar", tile: .red)
+                FieldLabel(draft.allDay ? String(localized: "日期") : String(localized: "开始"), icon: "calendar", tile: .red)
                 Spacer(minLength: 8)
                 DatePicker("开始", selection: start, displayedComponents: draft.allDay ? [.date] : [.date, .hourAndMinute])
                     .labelsHidden()
@@ -56,7 +56,7 @@ struct EventFormSections: View {
             }
             if !draft.allDay {
                 HStack {
-                    FieldLabel("结束", icon: "clock", tile: .blue)
+                    FieldLabel(String(localized: "结束"), icon: "clock", tile: .blue)
                     Spacer(minLength: 8)
                     DatePicker("结束", selection: endTime, displayedComponents: .hourAndMinute)
                         .labelsHidden()
@@ -119,7 +119,7 @@ struct ProjectFormSections: View {
     var body: some View {
         Section {
             HStack {
-                FieldLabel("开始", icon: "calendar", tile: .red)
+                FieldLabel(String(localized: "开始"), icon: "calendar", tile: .red)
                 Spacer(minLength: 8)
                 DatePicker("开始", selection: Binding(get: { draft.projectStart }, set: { new in
                     draft.projectStart = new.startOfDay
@@ -129,7 +129,7 @@ struct ProjectFormSections: View {
                 .environment(\.locale, Fmt.zh)
             }
             HStack {
-                FieldLabel("截止", icon: "flag", tile: .rust)
+                FieldLabel(String(localized: "截止"), icon: "flag", tile: .rust)
                 Spacer(minLength: 8)
                 let n = Fmt.dayDiff(draft.projectDue)
                 if n >= 0 { Text("\(n) 天后").foregroundStyle(.secondaryText).monospacedDigit() }
@@ -141,7 +141,7 @@ struct ProjectFormSections: View {
         }
         Section {
             SpaceSegmentRow(space: $draft.space)
-            Toggle(isOn: $draft.pinned) { FieldLabel("置顶", icon: "pin", tile: .orange) }
+            Toggle(isOn: $draft.pinned) { FieldLabel(String(localized: "置顶"), icon: "pin", tile: .orange) }
                 .tint(.switchOn)
         }
         Section { NotesField(text: $draft.notes) }
@@ -158,7 +158,7 @@ struct GoalFormSections: View {
         if draft.dimensions.isEmpty {
             Section {
                 HStack {
-                    FieldLabel("周期", icon: "repeat", tile: .gray)
+                    FieldLabel(String(localized: "周期"), icon: "repeat", tile: .gray)
                     Spacer(minLength: 8)
                     PeriodSegment(period: $draft.period).frame(width: 168)
                 }
@@ -166,21 +166,21 @@ struct GoalFormSections: View {
                 Picker(selection: Binding(get: { draft.goalUnit }, set: { setUnit($0) })) {
                     ForEach(GoalUnit.allCases) { Text($0.label).tag($0) }
                 } label: {
-                    FieldLabel("单位", icon: "ruler", tile: .orange)
+                    FieldLabel(String(localized: "单位"), icon: "ruler", tile: .orange)
                 }
                 .pickerStyle(.menu).tint(.secondaryText)
                 if draft.goalUnit == .custom {
-                    SubFieldRow(title: "名称", placeholder: "如 杯", text: $draft.customUnit)
+                    SubFieldRow(title: String(localized: "名称"), placeholder: String(localized: "如 杯"), text: $draft.customUnit)
                 }
             }
             Section {
                 Toggle(isOn: $draft.hasCounter.animation(.snappy)) {
-                    FieldLabel("累计总量", icon: "chart.bar.fill", tile: .teal)
+                    FieldLabel(String(localized: "累计总量"), icon: "chart.bar.fill", tile: .teal)
                 }
                 .tint(.switchOn)
                 if draft.hasCounter {
-                    TargetRow(label: "总数", step: 5, text: $draft.counterTarget)
-                    SubFieldRow(title: "单位", placeholder: "课时", text: $draft.counterUnit)
+                    TargetRow(label: String(localized: "总数"), step: 5, text: $draft.counterTarget)
+                    SubFieldRow(title: String(localized: "单位"), placeholder: String(localized: "课时"), text: $draft.counterUnit)
                 }
             }
         }
@@ -206,14 +206,14 @@ struct GoalFormSections: View {
         }
         Section {
             Toggle(isOn: $draft.hasMetric.animation(.snappy)) {
-                FieldLabel("追踪指标", icon: "chart.xyaxis.line", tile: .green)
+                FieldLabel(String(localized: "追踪指标"), icon: "chart.xyaxis.line", tile: .green)
             }
             .tint(.switchOn)
             if draft.hasMetric {
-                SubFieldRow(title: "名称", placeholder: "体重", text: $draft.metricName)
-                SubFieldRow(title: "单位", placeholder: "kg", text: $draft.metricUnit)
-                SubFieldRow(title: "当前", placeholder: "80", text: $draft.metricStart, decimal: true)
-                SubFieldRow(title: "目标", placeholder: "75", text: $draft.metricTarget, decimal: true)
+                SubFieldRow(title: String(localized: "名称"), placeholder: String(localized: "体重"), text: $draft.metricName)
+                SubFieldRow(title: String(localized: "单位"), placeholder: "kg", text: $draft.metricUnit)
+                SubFieldRow(title: String(localized: "当前"), placeholder: "80", text: $draft.metricStart, decimal: true)
+                SubFieldRow(title: String(localized: "目标"), placeholder: "75", text: $draft.metricTarget, decimal: true)
             }
         }
         Section {
@@ -272,7 +272,7 @@ struct TargetRow: View {
                 .keyboardType(.decimalPad)
                 .font(.body.weight(.semibold).monospacedDigit())
                 .fixedSize()
-                .accessibilityLabel(label ?? "目标数")
+                .accessibilityLabel(label ?? String(localized: "目标数"))
             if !unit.isEmpty { Text(unit) }
             Spacer(minLength: 8)
             CompactStepper(onMinus: { bump(-1) }, onPlus: { bump(1) })
@@ -331,7 +331,7 @@ struct DimensionSheet: View {
                 }
                 Section {
                     HStack {
-                        FieldLabel("周期", icon: "repeat", tile: .gray)
+                        FieldLabel(String(localized: "周期"), icon: "repeat", tile: .gray)
                         Spacer(minLength: 8)
                         PeriodSegment(period: $period).frame(width: 168)
                     }
@@ -339,10 +339,10 @@ struct DimensionSheet: View {
                     Picker(selection: $unit) {
                         ForEach(GoalUnit.allCases) { Text($0.label).tag($0) }
                     } label: {
-                        FieldLabel("单位", icon: "ruler", tile: .orange)
+                        FieldLabel(String(localized: "单位"), icon: "ruler", tile: .orange)
                     }
                     .pickerStyle(.menu).tint(.secondaryText)
-                    if unit == .custom { SubFieldRow(title: "名称", placeholder: "如 杯", text: $customUnit) }
+                    if unit == .custom { SubFieldRow(title: String(localized: "名称"), placeholder: String(localized: "如 杯"), text: $customUnit) }
                 }
             }.classicRowInsets() }
             .navigationTitle("添加维度")
@@ -360,7 +360,7 @@ struct DimensionSheet: View {
         .presentationDetents([.medium, .large])
     }
 
-    private var unitLabel: String { unit == .custom ? (customUnit.trimmedText.isEmpty ? "单位" : customUnit.trimmedText) : unit.label }
+    private var unitLabel: String { unit == .custom ? (customUnit.trimmedText.isEmpty ? String(localized: "单位") : customUnit.trimmedText) : unit.label }
     private var valid: Bool {
         !title.trimmedText.isEmpty && (target.parsedNumber ?? 0) > 0 && (unit != .custom || !customUnit.trimmedText.isEmpty)
     }

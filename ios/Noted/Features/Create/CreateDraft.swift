@@ -33,7 +33,7 @@ struct CreateDraft: Codable, Equatable {
     var customUnit = ""
     var hasCounter = false
     var counterTarget = "40"
-    var counterUnit = "课时"
+    var counterUnit = String(localized: "课时")
     var dimensions: [Dimension] = []
     var hasMetric = false
     var metricName = ""
@@ -87,7 +87,7 @@ struct CreateDraft: Codable, Equatable {
     /// What the server stores as the goal's unit.
     var serverUnit: String { goalUnit == .custom ? customUnit.trimmedText : goalUnit.rawValue }
     /// 次 / 分钟 / 页 / 公里 / the custom name.
-    var unitLabel: String { goalUnit == .custom ? (customUnit.trimmedText.isEmpty ? "单位" : customUnit.trimmedText) : goalUnit.label }
+    var unitLabel: String { goalUnit == .custom ? (customUnit.trimmedText.isEmpty ? String(localized: "单位") : customUnit.trimmedText) : goalUnit.label }
 }
 
 /// 计量 units offered for a goal's target.
@@ -96,11 +96,11 @@ enum GoalUnit: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .times: "次"
-        case .minutes: "分钟"
-        case .pages: "页"
-        case .km: "公里"
-        case .custom: "自定义…"
+        case .times: String(localized: "次")
+        case .minutes: String(localized: "分钟")
+        case .pages: String(localized: "页")
+        case .km: String(localized: "公里")
+        case .custom: String(localized: "自定义…")
         }
     }
     /// One tap of − / +.
@@ -108,8 +108,8 @@ enum GoalUnit: String, CaseIterable, Identifiable {
 
     static func label(forServerUnit u: String) -> String {
         switch u {
-        case "", "times": "次"
-        case "minutes": "分钟"
+        case "", "times": String(localized: "次")
+        case "minutes": String(localized: "分钟")
         default: u
         }
     }

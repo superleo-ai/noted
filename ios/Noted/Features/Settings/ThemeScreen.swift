@@ -19,7 +19,7 @@ struct ThemeScreen: View {
                             .accessibilityIdentifier("theme-\(t.rawValue)")
                     }
                     if let mine = theme.mine {
-                        ThemeTile(palette: mine.palette, title: "我的主题", isOn: theme.base == ThemeSpec.custom) { pick(ThemeSpec.custom) }
+                        ThemeTile(palette: mine.palette, title: String(localized: "我的主题"), isOn: theme.base == ThemeSpec.custom) { pick(ThemeSpec.custom) }
                             .contextMenu {
                                 Button { router.push(.themeEditor) } label: { Label("编辑", systemImage: "slider.horizontal.3") }
                                 Button(role: .destructive) { confirmDelete = true } label: { Label("删除", systemImage: "trash") }
@@ -42,7 +42,7 @@ struct ThemeScreen: View {
                         }
                     }
                 }
-                .accessibilityLabel(session.pro.isPro ? "自定义主题" : "自定义主题，Pro")
+                .accessibilityLabel(session.pro.isPro ? String(localized: "自定义主题") : String(localized: "自定义主题，Pro"))
                 .accessibilityIdentifier("theme-editor")
             }
             Section {

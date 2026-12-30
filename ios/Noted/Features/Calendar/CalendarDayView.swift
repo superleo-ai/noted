@@ -49,7 +49,7 @@ struct WeekStrip: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(Fmt.mdw(d))\(isToday ? "，今天" : "")\(n > 0 ? "，有安排" : "")")
+        .accessibilityLabel(Fmt.mdw(d) + (isToday ? String(localized: "，今天") : "") + (n > 0 ? String(localized: "，有安排") : ""))
         .accessibilityAddTraits(isSel ? .isSelected : [])
         .accessibilityIdentifier("cal-day-\(Fmt.ymd(d))")
     }
@@ -64,7 +64,7 @@ struct AllDayRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            Text("全天")
+            Text(String(localized: "calendar.allday.short", defaultValue: "全天"))
                 .font(.system(size: 11))
                 .foregroundStyle(.secondaryText)
                 .frame(width: 44, height: 24, alignment: .leading)
@@ -111,7 +111,7 @@ struct AllDayRow: View {
                         .background(.fillTrack, in: RoundedRectangle(cornerRadius: 5))
                     }
                     .buttonStyle(BlockPressStyle())
-                    .accessibilityLabel("待办 \(t.title)\(t.completed ? "，已完成" : "")")
+                    .accessibilityLabel(t.completed ? "待办 \(t.title)，已完成" : "待办 \(t.title)")
                     .accessibilityIdentifier("todo-block-\(t.id)")
                 }
             }
@@ -146,7 +146,7 @@ struct DayGridView: View {
         let items = TimedItem.layout(day: day, occurrences: data.occurrences(on: day), tasks: data.tasks(on: day))
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(day.isSameDay(as: now) ? "\(Fmt.mdw(day)) · 今天" : Fmt.mdw(day))
+                Text(day.isSameDay(as: now) ? String(localized: "\(Fmt.mdw(day)) · 今天") : Fmt.mdw(day))
                     .font(.footnote)
                     .foregroundStyle(.secondaryText)
                     .padding(.horizontal, 16)

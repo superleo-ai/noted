@@ -29,11 +29,11 @@ struct OwnModelForm: Equatable {
 
     /// Why 保存 is off, for the footer; nil when it can be saved.
     var problem: String? {
-        if trimmedBaseURL.isEmpty { return "填写接口地址" }
-        if host == nil { return "接口地址要是 https:// 开头的完整地址" }
-        if trimmedModel.isEmpty { return "填写模型名" }
-        if trimmedKey.isEmpty && !hasKey { return "填写 API Key" }
-        if trimmedKey.contains(where: \.isWhitespace) { return "API Key 里不能有空格" }
+        if trimmedBaseURL.isEmpty { return String(localized: "填写接口地址") }
+        if host == nil { return String(localized: "接口地址要是 https:// 开头的完整地址") }
+        if trimmedModel.isEmpty { return String(localized: "填写模型名") }
+        if trimmedKey.isEmpty && !hasKey { return String(localized: "填写 API Key") }
+        if trimmedKey.contains(where: \.isWhitespace) { return String(localized: "API Key 里不能有空格") }
         return nil
     }
 
@@ -57,12 +57,12 @@ struct OwnModelRow: View {
     var body: some View {
         if session.pro.isPro {
             NavigationLink(value: Route.ownModel) {
-                FieldLabel("自带模型 Key", icon: "key.fill", tile: .graphite, value: consent.ownHost ?? "未设置")
+                FieldLabel(String(localized: "自带模型 Key"), icon: "key.fill", tile: .graphite, value: consent.ownHost ?? String(localized: "未设置"))
             }
             .accessibilityIdentifier("settings-own-model")
             .task { await consent.refreshOwnModel(session.api) }
         } else {
-            ProLockedRow(title: "自带模型 Key", detail: "用你自己的模型服务，不受每天的次数限制", id: "settings-own-model-locked")
+            ProLockedRow(title: String(localized: "自带模型 Key"), detail: String(localized: "用你自己的模型服务，不受每天的次数限制"), id: "settings-own-model-locked")
         }
     }
 }
@@ -93,12 +93,12 @@ struct OwnModelScreen: View {
                     .autocorrectionDisabled()
                     .accessibilityLabel("模型")
                     .accessibilityIdentifier("own-model-name")
-                SecureField(form.hasKey ? "API Key（留空不改）" : "API Key", text: $form.key)
+                SecureField(form.hasKey ? String(localized: "API Key（留空不改）") : "API Key", text: $form.key)
                     .textContentType(.password)
                     .accessibilityLabel("API Key")
                     .accessibilityIdentifier("own-model-key")
             } header: {
-                SectionLabel("接口地址 · 模型 · API Key")
+                SectionLabel(String(localized: "接口地址 · 模型 · API Key"))
             } footer: {
                 Text("用你自己的 key：费用由你的服务商结算，不受每天 60 次的限制。")
                     .accessibilityIdentifier("own-model-explainer")
@@ -106,16 +106,16 @@ struct OwnModelScreen: View {
 
             if let saved, saved.keySet {
                 Section {
-                    FieldLabel("已保存的 Key", icon: "key.fill", tile: .graphite, value: saved.keyHint)
+                    FieldLabel(String(localized: "已保存的 Key"), icon: "key.fill", tile: .graphite, value: saved.keyHint)
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("own-model-hint")
-                    FieldLabel("状态", icon: saved.active ? "checkmark.seal.fill" : "pause.circle", tile: saved.active ? .green : .gray,
-                               value: saved.active ? "使用中" : "未启用")
+                    FieldLabel(String(localized: "状态"), icon: saved.active ? "checkmark.seal.fill" : "pause.circle", tile: saved.active ? .green : .gray,
+                               value: saved.active ? String(localized: "使用中") : String(localized: "未启用"))
                         .accessibilityElement(children: .combine)
                 } footer: {
                     Text(saved.active
-                         ? "AI 请求的内容会发送到 \(saved.host)。"
-                         : "需要 Noted Pro 才会使用这个 key，在那之前仍用服务器的模型。")
+                         ? String(localized: "AI 请求的内容会发送到 \(saved.host)。")
+                         : String(localized: "需要 Noted Pro 才会使用这个 key，在那之前仍用服务器的模型。"))
                 }
             }
 
@@ -124,7 +124,7 @@ struct OwnModelScreen: View {
                     save()
                 } label: {
                     HStack {
-                        Text(saving ? "正在试用这个 key…" : "保存")
+                        Text(saving ? String(localized: "正在试用这个 key…") : String(localized: "保存"))
                         if saving { Spacer(); ProgressView() }
                     }
                 }
@@ -178,7 +178,7 @@ struct OwnModelScreen: View {
             defer { saving = false }
             do {
                 apply(try await api.ai.setModelSettings(req))
-                toaster.show("已保存", systemImage: "key.fill")
+                toaster.show(String(localized: "已保存"), systemImage: "key.fill")
             } catch {
                 toaster.error(Self.message(error))
             }
@@ -190,7 +190,7 @@ struct OwnModelScreen: View {
         Task {
             do {
                 apply(try await api.ai.clearModelSettings(Noted_V1_ClearModelSettingsRequest()))
-                toaster.show("已清除", systemImage: "key")
+                toaster.show(String(localized: "已清除"), systemImage: "key")
             } catch {
                 toaster.error(error)
             }

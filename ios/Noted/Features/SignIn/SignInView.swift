@@ -29,7 +29,7 @@ struct SignInView: View {
                     AppleButton(type: .signIn) { result in
                         switch result {
                         case .success(let proof): Task { await session.signInWithApple(proof) }
-                        case .failure(let e): if !e.isAppleCancel { session.connectError = "Apple 登录没有完成,请重试" }
+                        case .failure(let e): if !e.isAppleCancel { session.connectError = String(localized: "Apple 登录没有完成,请重试") }
                         }
                     }
                     .frame(height: 50)
@@ -62,7 +62,7 @@ struct SignInView: View {
                         .font(.footnote).foregroundStyle(.secondaryText)
                     }
                     if session.connecting { ProgressView().padding(.top, 4) }
-                    LegalAgreementLine(lead: "登录或注册").padding(.top, 6)
+                    LegalAgreementLine(lead: .either).padding(.top, 6)
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 28)
@@ -94,8 +94,8 @@ struct EmailSignInView: View {
     /// What is still missing, once something has been typed.
     private var hint: String? {
         let e = email.trimmingCharacters(in: .whitespaces)
-        if !e.isEmpty && !e.contains("@") { return "邮箱格式不对" }
-        if signUp && !password.isEmpty && password.count < 8 { return "密码至少 8 位" }
+        if !e.isEmpty && !e.contains("@") { return String(localized: "邮箱格式不对") }
+        if signUp && !password.isEmpty && password.count < 8 { return String(localized: "密码至少 8 位") }
         return nil
     }
 
@@ -120,7 +120,7 @@ struct EmailSignInView: View {
                     .submitLabel(.next)
                     .onSubmit { focus = .password }
                     .accessibilityIdentifier("email")
-                SecureField(signUp ? "密码（至少 8 位）" : "密码", text: $password)
+                SecureField(signUp ? String(localized: "密码（至少 8 位）") : String(localized: "密码"), text: $password)
                     .textContentType(signUp ? .newPassword : .password)
                     .focused($focus, equals: .password)
                     .submitLabel(.go)
@@ -135,7 +135,7 @@ struct EmailSignInView: View {
             }
             Section {
                 Button(action: submit) {
-                    if session.connecting { ProgressView().tint(.white) } else { Text(signUp ? "注册" : "登录") }
+                    if session.connecting { ProgressView().tint(.white) } else { Text(signUp ? String(localized: "注册") : String(localized: "登录")) }
                 }
                 .buttonStyle(.wide)
                 .disabled(!ready)
@@ -143,10 +143,10 @@ struct EmailSignInView: View {
                 .listRowInsets(EdgeInsets())
                 .accessibilityIdentifier("email-submit")
             } footer: {
-                LegalAgreementLine(lead: signUp ? "注册" : "登录").padding(.top, 10)
+                LegalAgreementLine(lead: signUp ? .signUp : .signIn).padding(.top, 10)
             }
         }
-        .navigationTitle(signUp ? "注册" : "邮箱登录")
+        .navigationTitle(signUp ? String(localized: "注册") : String(localized: "邮箱登录"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { focus = .email }
         .onChange(of: signUp) { session.connectError = nil }
@@ -224,8 +224,9 @@ struct ServerConnectView: View {
     }
 }
 
-/// Sign-in errors always read in Chinese: the server's own (English) messages get a Chinese lead.
+/// Sign-in errors worded for the person (in Chinese) show as they are; the server's own
+/// (English) messages get a lead in the app's language.
 private func signInMessage(_ e: String) -> String {
     let chinese = e.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
-    return chinese ? e : "出错了:\(e)"
+    return chinese ? e : String(localized: "出错了:\(e)")
 }

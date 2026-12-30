@@ -27,19 +27,19 @@ struct SuggestionsView: View {
             case .loading:
                 Section { ProgressView().frame(maxWidth: .infinity).padding(.vertical, 22) }
             case .off:
-                Section { EmptyState(text: "建议已关闭") }
+                Section { EmptyState(text: String(localized: "建议已关闭")) }
             case .ready:
                 if proposals.isEmpty {
-                    Section { EmptyState(text: "现在没有建议") }
+                    Section { EmptyState(text: String(localized: "现在没有建议")) }
                 }
                 ForEach(proposals, id: \.id) { pr in
                     Section {
                         SuggestionHeader(proposal: pr)
                             .listRowSeparator(.hidden)
                         ProposalCard(proposal: pr, title: pr.title, idPrefix: "suggestion",
-                                     acceptLabel: { n in pr.operations.count == 1 ? "采纳" : "采纳 \(n) 项" }) { n in
+                                     acceptLabel: { n in pr.operations.count == 1 ? String(localized: "采纳") : String(localized: "采纳 \(n) 项") }) { n in
                             withAnimation(.snappy) { proposals.removeAll { $0.id == pr.id } }
-                            if n > 0 { toaster.show(pr.operations.count == 1 ? "已采纳" : "已采纳 \(n) 项") }
+                            if n > 0 { toaster.show(pr.operations.count == 1 ? String(localized: "已采纳") : String(localized: "已采纳 \(n) 项")) }
                         }
                         .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 12, trailing: 12))
                     }
@@ -97,16 +97,16 @@ private struct SuggestionHeader: View {
 
     private var kindLabel: String {
         switch proposal.kind {
-        case "goal_slot": "目标"
-        case "project_dates": "项目"
-        case "conflict": "冲突"
-        case "overdue": "逾期"
-        case "schedule": "排进空档"
-        case "weekly": "下周计划"
-        case "plan": "计划"
-        case "extract": "提取待办"
-        case "ask": "提问"
-        default: "建议"
+        case "goal_slot": String(localized: "目标")
+        case "project_dates": String(localized: "项目")
+        case "conflict": String(localized: "冲突")
+        case "overdue": String(localized: "逾期")
+        case "schedule": String(localized: "排进空档")
+        case "weekly": String(localized: "下周计划")
+        case "plan": String(localized: "计划")
+        case "extract": String(localized: "提取待办")
+        case "ask": String(localized: "提问")
+        default: String(localized: "建议")
         }
     }
 

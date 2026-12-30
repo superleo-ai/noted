@@ -24,7 +24,7 @@ struct AskView: View {
         ScrollViewReader { proxy in
             List { Group {
                 if session.aiLocked {
-                    Section { ProLockedRow(title: "提问与拆成项目", detail: "AI 是 Noted Pro 的功能") }
+                    Section { ProLockedRow(title: String(localized: "提问与拆成项目"), detail: String(localized: "AI 是 Noted Pro 的功能")) }
                 }
                 ForEach(turns) { turn in turnSections(turn) }
             }.classicRowInsets() }
@@ -40,7 +40,7 @@ struct AskView: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             BottomBar {
-                CaptureBar(text: $draft, placeholder: "继续补充，或再说一件事", busy: busy, floating: true,
+                CaptureBar(text: $draft, placeholder: String(localized: "继续补充，或再说一件事"), busy: busy, floating: true,
                            focus: $inputFocused, idPrefix: "ask") { send($0) }
             }
         }
@@ -69,7 +69,7 @@ struct AskView: View {
 
         switch turn.phase {
         case .asking:
-            Section { waiting("正在想…") }
+            Section { waiting(String(localized: "正在想…")) }
         case .failed:
             Section {
                 HStack {
@@ -112,7 +112,10 @@ struct AskView: View {
         let basis = AskLabels.basis(r, mode: session.mode)
         Section {
             if !r.reply.trimmedText.isEmpty {
-                Text(r.reply).textSelection(.enabled)
+                // Replies come as Markdown (bold, lists); shown the way a note shows it.
+                NoteMarkdownView(text: r.reply) { _ in }
+                    .textSelection(.enabled)
+                    .accessibilityIdentifier("ask-reply")
             }
             ForEach(Array(r.references.enumerated()), id: \.offset) { _, ref in
                 AskReferenceRow(ref: ref)
@@ -145,7 +148,7 @@ struct AskView: View {
     @ViewBuilder private func planSections(_ turn: AskTurn) -> some View {
         switch turn.plan {
         case .none: EmptyView()
-        case .loading: Section { waiting("正在拆成项目…") }
+        case .loading: Section { waiting(String(localized: "正在拆成项目…")) }
         case .empty:
             Section { Text("没有拆出要做的事").foregroundStyle(.secondaryText) }
         case .ready(let p):
@@ -161,7 +164,7 @@ struct AskView: View {
                 ForEach(fields, id: \.0) { label, value in
                     LabeledContent(label, value: value)
                 }
-            } header: { SectionLabel("识别结果") }
+            } header: { SectionLabel(String(localized: "识别结果")) }
         }
         Section {
             ProposalCard(proposal: p, title: title(p, single: !fields.isEmpty),
@@ -173,9 +176,9 @@ struct AskView: View {
     }
 
     private func title(_ p: Noted_V1_Proposal, single: Bool) -> String {
-        if single { return p.title.isEmpty ? "确认" : p.title }
+        if single { return p.title.isEmpty ? String(localized: "确认") : p.title }
         let s = AskLabels.summary(p)
-        return p.title.isEmpty ? "拟创建 · \(s)" : p.title
+        return p.title.isEmpty ? String(localized: "拟创建 · \(s)") : p.title
     }
 
     private func waiting(_ label: String) -> some View {
@@ -200,16 +203,16 @@ struct AskView: View {
         let open = r.references.filter { $0.kind == "task" && !(data.task($0.id)?.completed ?? false) }
         if !open.isEmpty {
             let ids = open.map(\.id)
-            out.append(QuickAction(title: "排进空档", id: "ask-schedule") { router.push(.schedule(ids)) })
+            out.append(QuickAction(title: String(localized: "排进空档"), id: "ask-schedule") { router.push(.schedule(ids)) })
         }
         if let t = open.lazy.compactMap({ data.task($0.id) }).first(where: { !$0.hasDueTime }) {
             let name = t.title.count > 8 ? String(t.title.prefix(8)) + "…" : t.title
-            out.append(QuickAction(title: "给\(name)设个日期", id: "ask-set-date") { router.push(.todo(t.id)) })
+            out.append(QuickAction(title: String(localized: "给\(name)设个日期"), id: "ask-set-date") { router.push(.todo(t.id)) })
         }
         let planLike = turn.proposal?.operations.contains { $0.type == "create_project" } ?? false
         if AskText.listsSeveral(turn.text), !turn.hasPlan, !planLike, turn.created == nil {
             let id = turn.id
-            out.append(QuickAction(title: "拆成项目", id: "ask-plan") { Task { await plan(id) } })
+            out.append(QuickAction(title: String(localized: "拆成项目"), id: "ask-plan") { Task { await plan(id) } })
         }
         return out
     }

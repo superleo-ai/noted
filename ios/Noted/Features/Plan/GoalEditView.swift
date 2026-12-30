@@ -13,7 +13,7 @@ struct GoalEditView: View {
     @State private var target = 3
     @State private var minutes = false
     @State private var hasCounter = false
-    @State private var counterName = "课时"
+    @State private var counterName = String(localized: "课时")
     @State private var counterTarget = 10
     @State private var projectID = ""
     @State private var space: Noted_V1_Space = .life
@@ -30,7 +30,7 @@ struct GoalEditView: View {
             }
             Section {
                 HStack {
-                    FieldLabel("周期", icon: "repeat", tile: .gray)
+                    FieldLabel(String(localized: "周期"), icon: "repeat", tile: .gray)
                     Spacer(minLength: 8)
                     Picker("周期", selection: $period) {
                         ForEach(Noted_V1_GoalPeriod.planChoices, id: \.self) { Text($0.every).tag($0) }
@@ -41,13 +41,13 @@ struct GoalEditView: View {
                 }
                 HStack {
                     IconTile(systemName: "target", tile: .blue)
-                    (Text("\(period.every) ") + Text("\(target)").bold().monospacedDigit() + Text(minutes ? " 分钟" : " 次"))
+                    (minutes ? Text("\(period.every) \(Text("\(target)").bold().monospacedDigit()) 分钟") : Text("\(period.every) \(Text("\(target)").bold().monospacedDigit()) 次"))
                     Spacer(minLength: 8)
                     CompactStepper(onMinus: { target = max(1, target - step) }, onPlus: { target = min(10_000, target + step) })
                 }
                 .accessibilityElement(children: .contain)
                 HStack {
-                    FieldLabel("计量", icon: "clock", tile: .orange)
+                    FieldLabel(String(localized: "计量"), icon: "clock", tile: .orange)
                     Spacer(minLength: 8)
                     Picker("计量", selection: Binding(get: { minutes }, set: { on in
                         minutes = on
@@ -63,7 +63,7 @@ struct GoalEditView: View {
                 }
             }
             Section {
-                Toggle(isOn: $hasCounter.animation(.snappy)) { FieldLabel("累计总量", icon: "chart.bar", tile: .teal) }
+                Toggle(isOn: $hasCounter.animation(.snappy)) { FieldLabel(String(localized: "累计总量"), icon: "chart.bar", tile: .teal) }
                     .tint(.switchOn)
                 if hasCounter {
                     HStack {
@@ -72,7 +72,7 @@ struct GoalEditView: View {
                     }
                     .padding(.leading, 42)
                     HStack {
-                        Text("总数 ") + Text("\(counterTarget)").bold().monospacedDigit()
+                        Text("总数 \(Text("\(counterTarget)").bold().monospacedDigit())")
                         Spacer()
                         CompactStepper(onMinus: { counterTarget = max(1, counterTarget - 5) }, onPlus: { counterTarget += 5 })
                     }
@@ -93,7 +93,7 @@ struct GoalEditView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("完成") { save() }
+                Button(String(localized: "action.done", defaultValue: "完成")) { save() }
                     .fontWeight(.semibold)
                     .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty || saving)
                     .accessibilityIdentifier("goal-edit-done")
@@ -140,7 +140,7 @@ struct GoalEditView: View {
             defer { saving = false }
             if await data.updateGoal(g, fields: fields) != nil {
                 router.pop()
-                toaster.show("已保存")
+                toaster.show(String(localized: "已保存"))
             }
         }
     }

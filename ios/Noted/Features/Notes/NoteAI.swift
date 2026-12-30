@@ -87,7 +87,7 @@ struct NoteAssistCard: View {
                         Spacer()
                         Text("自动生成").font(.caption2).foregroundStyle(.tertiaryText)
                     }
-                    Text(summary)
+                    NoteMarkdownView.inline(summary, accent: .accentColor)
                         .font(.subheadline)
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)

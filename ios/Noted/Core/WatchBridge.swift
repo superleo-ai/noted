@@ -46,7 +46,7 @@ final class WatchBridge: NSObject, WCSessionDelegate, @unchecked Sendable {
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
         guard let action = message["action"] as? String, let id = message["id"] as? String, let perform else {
-            replyHandler(["error": "手机上还没有连接服务器"])
+            replyHandler(["error": String(localized: "手机上还没有连接服务器")])
             return
         }
         // WatchConnectivity hands over a reply closure that is safe to call from any thread.
@@ -55,7 +55,7 @@ final class WatchBridge: NSObject, WCSessionDelegate, @unchecked Sendable {
             if let snap = await perform(action, id), let data = SnapshotStore.encode(snap) {
                 reply(["snapshot": data])
             } else {
-                reply(["error": "没有完成,稍后再试"])
+                reply(["error": String(localized: "没有完成,稍后再试")])
             }
         }
     }

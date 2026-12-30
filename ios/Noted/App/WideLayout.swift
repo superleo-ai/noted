@@ -38,8 +38,8 @@ extension AppTab {
 
     var detailPlaceholder: String {
         switch self {
-        case .notes: "选择一条笔记"
-        case .plan: "选择一个项目或目标"
+        case .notes: String(localized: "选择一条笔记")
+        case .plan: String(localized: "选择一个项目或目标")
         case .today, .calendar: ""
         }
     }

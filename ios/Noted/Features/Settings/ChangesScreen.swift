@@ -15,7 +15,7 @@ struct ChangesScreen: View {
             if !loaded {
                 Section { ProgressView().frame(maxWidth: .infinity).padding(.vertical, 22) }
             } else if changes.isEmpty {
-                Section { EmptyState(text: "还没有改动") }
+                Section { EmptyState(text: String(localized: "还没有改动")) }
             } else {
                 Section {
                     ForEach(changes, id: \.id) { c in
@@ -54,7 +54,7 @@ struct ChangesScreen: View {
     private func row(_ c: Noted_V1_Change) -> some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(c.summary.isEmpty ? "改动" : c.summary)
+                Text(c.summary.isEmpty ? String(localized: "改动") : c.summary)
                     .foregroundStyle(c.undone ? .secondaryText : .primary)
                     .strikethrough(c.undone, color: .tertiaryText)
                     .lineLimit(3)
@@ -62,7 +62,7 @@ struct ChangesScreen: View {
             }
             Spacer(minLength: 8)
             if c.undone {
-                InfoTag(text: "已撤销")
+                InfoTag(text: String(localized: "已撤销"))
             } else {
                 Button { undoing = c } label: { Text("撤销").font(.subheadline) }
                     .buttonStyle(.borderless)
@@ -74,9 +74,11 @@ struct ChangesScreen: View {
     }
 
     private func detail(_ c: Noted_V1_Change) -> String {
-        var s = "\(Fmt.stamp(c.createTime.date)) · \(c.entries) 项"
-        if c.undone, c.hasUndoTime { s += " · \(Fmt.stamp(c.undoTime.date)) 撤销" }
-        return s
+        let made = Fmt.stamp(c.createTime.date), n = Int(c.entries)
+        if c.undone, c.hasUndoTime {
+            return String(localized: "\(made) · \(n) 项 · \(Fmt.stamp(c.undoTime.date)) 撤销")
+        }
+        return String(localized: "\(made) · \(n) 项")
     }
 
     private func load() async {
@@ -88,7 +90,7 @@ struct ChangesScreen: View {
         Task {
             guard let got = await data.undoChange(c.id) else { return }
             if let i = changes.firstIndex(where: { $0.id == got.id }) { changes[i] = got }
-            toaster.show("已撤销", systemImage: "arrow.uturn.backward")
+            toaster.show(String(localized: "已撤销"), systemImage: "arrow.uturn.backward")
         }
     }
 }

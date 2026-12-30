@@ -23,7 +23,7 @@ struct ThemeEditorScreen: View {
         let p = draft.palette
         List { Group {
             Section {
-                ThemePreviewCard(palette: p, title: "预览 · 我的主题")
+                ThemePreviewCard(palette: p, title: String(localized: "预览 · 我的主题"))
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
@@ -32,10 +32,10 @@ struct ThemeEditorScreen: View {
                     ForEach(BuiltinTheme.allCases) { Text($0.label).tag($0.rawValue) }
                 }
                 .accessibilityIdentifier("theme-editor-base")
-                colorRow("主色", Self.accents, \.accent, basePalette.accentDef, id: "accent")
-                colorRow("工作色", Self.works, \.work, basePalette.work, id: "work")
-                colorRow("个人色", Self.lives, \.life, basePalette.life, id: "life")
-                colorRow("底色", Self.bgs, \.bg, basePalette.bg, id: "bg")
+                colorRow(String(localized: "主色"), Self.accents, \.accent, basePalette.accentDef, id: "accent")
+                colorRow(String(localized: "工作色"), Self.works, \.work, basePalette.work, id: "work")
+                colorRow(String(localized: "个人色"), Self.lives, \.life, basePalette.life, id: "life")
+                colorRow(String(localized: "底色"), Self.bgs, \.bg, basePalette.bg, id: "bg")
             }
             Section {
                 HStack(spacing: 12) {
@@ -175,7 +175,7 @@ struct ThemeEditorScreen: View {
         t.mine = draft
         t.select(ThemeSpec.custom)
         withAnimation(.snappy) { session.saveTheme(t) }
-        toaster.show("已保存为我的主题")
+        toaster.show(String(localized: "已保存为我的主题"))
         router.pop()
     }
 }

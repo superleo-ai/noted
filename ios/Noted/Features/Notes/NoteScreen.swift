@@ -40,7 +40,7 @@ struct NoteScreen: View {
     var body: some View {
         Group {
             if missing {
-                List { Group { Section { EmptyState(text: "笔记已删除", systemImage: "note.text") } }.classicRowInsets() }
+                List { Group { Section { EmptyState(text: String(localized: "笔记已删除"), systemImage: "note.text") } }.classicRowInsets() }
             } else if !loaded {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -59,7 +59,7 @@ struct NoteScreen: View {
             if loaded && !missing {
                 ToolbarItem(placement: .topBarTrailing) {
                     if editing {
-                        Button("完成") { finishEditing() }
+                        Button(String(localized: "action.done", defaultValue: "完成")) { finishEditing() }
                             .fontWeight(.semibold)
                             .accessibilityIdentifier("note-done")
                     } else {
@@ -133,12 +133,12 @@ struct NoteScreen: View {
 
     private var statusText: String {
         switch status {
-        case .saving: return "正在保存…"
-        case .saved(let d): return "已保存 \(Fmt.hm(d))"
-        case .local: return "未同步 · 已存在本机"
+        case .saving: return String(localized: "正在保存…")
+        case .saved(let d): return String(localized: "已保存 \(Fmt.hm(d))")
+        case .local: return String(localized: "未同步 · 已存在本机")
         case .idle:
             guard !note.id.isEmpty, note.hasUpdateTime else { return "" }
-            return "已保存 \(Fmt.stamp(note.updateTime.date))"
+            return String(localized: "已保存 \(Fmt.stamp(note.updateTime.date))")
         }
     }
 
@@ -209,11 +209,11 @@ struct NoteScreen: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: "folder").font(.system(size: 13))
-                Text(current?.title ?? "无项目")
+                Text(current?.title ?? String(localized: "无项目"))
             }
             .notePill()
         }
-        .accessibilityLabel("项目 \(current?.title ?? "无")")
+        .accessibilityLabel("项目 \(current?.title ?? String(localized: "无"))")
         .accessibilityIdentifier("note-project")
     }
 
@@ -286,13 +286,13 @@ struct NoteScreen: View {
 
     private func togglePin() {
         note.pinned.toggle()
-        toaster.show(note.pinned ? "已置顶" : "已取消置顶", systemImage: note.pinned ? "pin" : "pin.slash")
+        toaster.show(note.pinned ? String(localized: "已置顶") : String(localized: "已取消置顶"), systemImage: note.pinned ? "pin" : "pin.slash")
         flush()
     }
 
     private func copyText() {
         UIPasteboard.general.string = NoteImage.text(note)
-        toaster.show("已复制", systemImage: "doc.on.doc")
+        toaster.show(String(localized: "已复制"), systemImage: "doc.on.doc")
     }
 
     private func remove() async {
@@ -302,7 +302,7 @@ struct NoteScreen: View {
         if note.id.isEmpty { router.pop(); return }
         if await data.deleteNote(note.id) {
             router.pop()
-            toaster.show("已删除", systemImage: "trash")
+            toaster.show(String(localized: "已删除"), systemImage: "trash")
         } else {
             deleted = false
         }
@@ -401,15 +401,15 @@ struct NoteScreen: View {
             }
             .accessibilityLabel("标题")
             .accessibilityIdentifier("kb-heading")
-            tool("粗体", "kb-bold") { Text("B").font(.system(size: 18, weight: .bold)) } action: { wrap("**") }
-            tool("斜体", "kb-italic") { Text("I").font(.system(size: 19, weight: .regular, design: .serif)).italic() } action: { wrap("*") }
-            tool("列表", "kb-list") { Image(systemName: "list.bullet") } action: { linePrefix("- ") }
-            tool("待办", "kb-todo") { Image(systemName: "checklist") } action: { linePrefix("- [ ] ") }
-            tool("引用", "kb-quote") { Image(systemName: "text.quote") } action: { linePrefix("> ") }
-            tool("代码", "kb-code") { Image(systemName: "chevron.left.forwardslash.chevron.right") } action: { wrap("`") }
-            tool("链接", "kb-link") { Image(systemName: "link") } action: { insertLink() }
-            tool("提及", "kb-mention", on: mention != nil) { Image(systemName: "at") } action: { toggleMention() }
-            tool(focus == nil ? "预览" : "收起键盘", "kb-done") {
+            tool(String(localized: "粗体"), "kb-bold") { Text("B").font(.system(size: 18, weight: .bold)) } action: { wrap("**") }
+            tool(String(localized: "斜体"), "kb-italic") { Text("I").font(.system(size: 19, weight: .regular, design: .serif)).italic() } action: { wrap("*") }
+            tool(String(localized: "列表"), "kb-list") { Image(systemName: "list.bullet") } action: { linePrefix("- ") }
+            tool(String(localized: "待办"), "kb-todo") { Image(systemName: "checklist") } action: { linePrefix("- [ ] ") }
+            tool(String(localized: "引用"), "kb-quote") { Image(systemName: "text.quote") } action: { linePrefix("> ") }
+            tool(String(localized: "代码"), "kb-code") { Image(systemName: "chevron.left.forwardslash.chevron.right") } action: { wrap("`") }
+            tool(String(localized: "链接"), "kb-link") { Image(systemName: "link") } action: { insertLink() }
+            tool(String(localized: "提及"), "kb-mention", on: mention != nil) { Image(systemName: "at") } action: { toggleMention() }
+            tool(focus == nil ? String(localized: "预览") : String(localized: "收起键盘"), "kb-done") {
                 Image(systemName: focus == nil ? "eye" : "keyboard.chevron.compact.down")
             } action: { finishEditing() }
         }
@@ -668,9 +668,9 @@ struct NoteScreen: View {
             .padding(14)
             .background(.fillQuiet, in: RoundedRectangle(cornerRadius: 12))
         case .ready(let p):
-            ProposalCard(proposal: p, title: "笔记里有 \(p.operations.count) 件事", idPrefix: "extract", acceptLabel: { "加入 \($0) 项待办" }) { added in
+            ProposalCard(proposal: p, title: String(localized: "笔记里有 \(p.operations.count) 件事"), idPrefix: "extract", acceptLabel: { String(localized: "加入 \($0) 项待办") }) { added in
                 extract = .idle
-                if added > 0 { toaster.show("已加入 \(added) 项待办") }
+                if added > 0 { toaster.show(String(localized: "已加入 \(added) 项待办")) }
             }
         }
     }

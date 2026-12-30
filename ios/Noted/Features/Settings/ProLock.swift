@@ -4,8 +4,8 @@ import SwiftUI
 /// that opens the Pro screen.
 struct ProLockedRow: View {
     @Environment(Router.self) private var router
-    var title = "AI 是 Noted Pro 的功能"
-    var detail: String? = "一次买断，解锁提问、拆成项目、简报和笔记摘要"
+    var title = String(localized: "AI 是 Noted Pro 的功能")
+    var detail: String? = String(localized: "一次买断，解锁提问、拆成项目、简报和笔记摘要")
     var id = "ai-locked"
 
     var body: some View {

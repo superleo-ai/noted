@@ -40,7 +40,7 @@ struct PairScanner: View {
             .accessibilityIdentifier("pair-scan-close")
         }
         .overlay(alignment: .bottom) {
-            Text(problem ?? "对准电脑浏览器里的配对二维码")
+            Text(problem ?? String(localized: "对准电脑浏览器里的配对二维码"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(problem == nil ? .white : Color.danger.wash(0.25))
                 .multilineTextAlignment(.center)
@@ -76,7 +76,7 @@ struct PairScanner: View {
 
     private func handle(_ payload: String) {
         guard let link = PairLink(payload) else {
-            problem = "这不是 noted 的配对二维码"
+            problem = String(localized: "这不是 noted 的配对二维码")
             return
         }
         if let why = session.pairingMismatch(link.server) {

@@ -125,37 +125,37 @@ struct ClassicBackButton: ViewModifier {
         let path = router.path
         guard let i = path.lastIndex(of: route), i > 0 else { return router.tab.title }
         let t = Self.title(of: path[i - 1], data: data)
-        return t.count <= 6 ? t : "返回"
+        return t.count <= 6 ? t : String(localized: "返回")
     }
 
     static func title(of r: Route, data: AppData) -> String {
         switch r {
-        case .todo: "待办"
-        case .event: "日程"
-        case .project(let id), .projectEdit(let id): data.projectTitle(id) ?? "项目"
-        case .projects: "项目"
-        case .linkExisting: "关联已有"
-        case .goal(let id), .goalEdit(let id): data.goals.first { $0.id == id }?.title ?? "目标"
-        case .goals: "目标"
-        case .objective(let id): data.objectives.first { $0.id == id }?.title ?? "目标"
-        case .note: "笔记"
-        case .create: "新建"
-        case .settings: "设置"
-        case .aiConnect: "AI 助手"
-        case .pair: "配对"
-        case .theme: "主题"
-        case .export: "导出数据"
+        case .todo: String(localized: "待办")
+        case .event: String(localized: "日程")
+        case .project(let id), .projectEdit(let id): data.projectTitle(id) ?? String(localized: "项目")
+        case .projects: String(localized: "title.projects", defaultValue: "项目")
+        case .linkExisting: String(localized: "关联已有")
+        case .goal(let id), .goalEdit(let id): data.goals.first { $0.id == id }?.title ?? String(localized: "目标")
+        case .goals: String(localized: "title.goals", defaultValue: "目标")
+        case .objective(let id): data.objectives.first { $0.id == id }?.title ?? String(localized: "目标")
+        case .note: String(localized: "笔记")
+        case .create: String(localized: "新建")
+        case .settings: String(localized: "设置")
+        case .aiConnect: String(localized: "AI 助手")
+        case .pair: String(localized: "配对")
+        case .theme: String(localized: "主题")
+        case .export: String(localized: "导出数据")
         case .pro: "Noted Pro"
-        case .changes: "改动记录"
-        case .aiConsent: "AI 数据使用"
-        case .ownModel: "自带模型"
-        case .deleteAccount: "删除账号"
-        case .modules: "页面模块"
-        case .themeEditor: "自定义主题"
-        case .suggestions: "建议"
-        case .ask: "提问"
-        case .review: "每周回顾"
-        case .schedule: "排进空档"
+        case .changes: String(localized: "改动记录")
+        case .aiConsent: String(localized: "AI 数据使用")
+        case .ownModel: String(localized: "自带模型")
+        case .deleteAccount: String(localized: "删除账号")
+        case .modules: String(localized: "页面模块")
+        case .themeEditor: String(localized: "自定义主题")
+        case .suggestions: String(localized: "建议")
+        case .ask: String(localized: "提问")
+        case .review: String(localized: "每周回顾")
+        case .schedule: String(localized: "排进空档")
         }
     }
 }

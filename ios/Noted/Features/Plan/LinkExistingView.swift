@@ -12,10 +12,10 @@ struct LinkExistingView: View {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .todo: "待办"
-            case .event: "日程"
-            case .note: "笔记"
-            case .goal: "目标"
+            case .todo: String(localized: "待办")
+            case .event: String(localized: "日程")
+            case .note: String(localized: "笔记")
+            case .goal: String(localized: "目标")
             }
         }
     }
@@ -46,7 +46,7 @@ struct LinkExistingView: View {
                 .accessibilityIdentifier("link-kind")
             }
             Section {
-                if items.isEmpty { EmptyState(text: query.isEmpty ? "没有可关联的内容" : "没有找到") }
+                if items.isEmpty { EmptyState(text: query.isEmpty ? String(localized: "没有可关联的内容") : String(localized: "没有找到")) }
                 ForEach(items) { c in
                     let on = selected.contains(c.ref)
                     Button {
@@ -97,7 +97,7 @@ struct LinkExistingView: View {
             saving = false
             if n > 0 {
                 router.pop()
-                toaster.show("已关联 \(n) 项", systemImage: "link")
+                toaster.show(String(localized: "已关联 \(n) 项"), systemImage: "link")
             }
         }
     }
@@ -137,7 +137,7 @@ struct LinkExistingView: View {
             all = data.notes
                 .filter { $0.projectID != projectID && data.inSpace($0.space) }
                 .map { n in
-                    Candidate(ref: .note(n.id), title: n.title.isEmpty ? "无标题" : n.title,
+                    Candidate(ref: .note(n.id), title: n.title.isEmpty ? String(localized: "无标题") : n.title,
                               subtitle: line(Fmt.stamp(n.updateTime.date), n.projectID), space: n.space)
                 }
         case .goal:
@@ -145,7 +145,7 @@ struct LinkExistingView: View {
                 Candidate(ref: .goal(g.id), title: g.title, subtitle: line(g.planRule, g.projectID), space: g.space)
             }
             let objectives = data.visibleObjectives.filter { $0.projectID != projectID }.map { o in
-                Candidate(ref: .objective(o.id), title: o.title, subtitle: line("\(o.goals.count) 个维度", o.projectID), space: o.space)
+                Candidate(ref: .objective(o.id), title: o.title, subtitle: line(String(localized: "\(o.goals.count) 个维度"), o.projectID), space: o.space)
             }
             all = goals + objectives
         }
@@ -157,7 +157,7 @@ struct LinkExistingView: View {
     private func line(_ first: String?, _ otherProject: String) -> String {
         var parts: [String] = []
         if let first, !first.isEmpty { parts.append(first) }
-        if let p = data.projectTitle(otherProject) { parts.append("在「\(p)」") }
+        if let p = data.projectTitle(otherProject) { parts.append(String(localized: "在「\(p)」")) }
         return parts.joined(separator: " · ")
     }
 }

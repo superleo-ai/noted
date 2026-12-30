@@ -12,10 +12,10 @@ enum TodayRange: String, CaseIterable, Identifiable, Hashable {
 
     var label: String {
         switch self {
-        case .today: "今天"
-        case .next: "接下来"
-        case .week: "这周"
-        case .month: "这个月"
+        case .today: String(localized: "range.today", defaultValue: "今天")
+        case .next: String(localized: "接下来")
+        case .week: String(localized: "这周")
+        case .month: String(localized: "这个月")
         }
     }
 
@@ -43,7 +43,7 @@ enum TodayRange: String, CaseIterable, Identifiable, Hashable {
         case .next: return "\(Fmt.md(days[0])) – \(Fmt.md(days[days.count - 1]))"
         case .week:
             let week = Calendar(identifier: .iso8601).component(.weekOfYear, from: now)
-            return "\(Fmt.md(days[0])) – \(Fmt.md(days[days.count - 1])) · 第 \(week) 周"
+            return String(localized: "\(Fmt.md(days[0])) – \(Fmt.md(days[days.count - 1])) · 第 \(week) 周")
         case .month: return Fmt.ym(now)
         }
     }
@@ -53,8 +53,8 @@ extension Date {
     /// A day-group header on 今天: "今天 · 周三", "明天 · 周四", "11月14日 周六".
     func todayGroupTitle(now: Date) -> String {
         switch Fmt.dayDiff(self, from: now) {
-        case 0: "今天 · \(Fmt.weekday(self))"
-        case 1: "明天 · \(Fmt.weekday(self))"
+        case 0: String(localized: "今天 · \(Fmt.weekday(self))")
+        case 1: String(localized: "明天 · \(Fmt.weekday(self))")
         default: Fmt.mdw(self)
         }
     }
@@ -105,7 +105,7 @@ struct BriefingRow: View {
     private var paragraph: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let text {
-                Text(text).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                NoteMarkdownView.inline(text, accent: .accentColor).font(.subheadline).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("today-briefing")
             }
             HStack(alignment: .firstTextBaseline) {
@@ -175,8 +175,8 @@ struct TodayMonthGrid: View {
         let cols = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
         VStack(spacing: 4) {
             HStack(spacing: 2) {
-                ForEach(["一", "二", "三", "四", "五", "六", "日"], id: \.self) {
-                    Text($0).font(.caption2).foregroundStyle(.secondaryText).frame(maxWidth: .infinity)
+                ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) {
+                    Text(Fmt.weekdayChar($0)).font(.caption2).foregroundStyle(.secondaryText).frame(maxWidth: .infinity)
                 }
             }
             LazyVGrid(columns: cols, spacing: 4) {
@@ -254,7 +254,7 @@ struct RecentNoteRow: View {
         Button { router.push(.note(note.id)) } label: {
             HStack(spacing: 10) {
                 SpaceDot(space: note.space)
-                Text(note.title.isEmpty ? "无标题" : note.title).lineLimit(1)
+                Text(note.title.isEmpty ? String(localized: "无标题") : note.title).lineLimit(1)
                 Spacer(minLength: 8)
                 Text(Fmt.stamp(note.updateTime.date, now: now)).font(.footnote).foregroundStyle(.secondaryText)
             }

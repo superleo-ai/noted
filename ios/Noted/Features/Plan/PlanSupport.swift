@@ -51,9 +51,9 @@ extension Noted_V1_GoalPeriod {
 
 extension Noted_V1_Goal {
     /// "每周 3 次", "每天 30 分钟".
-    var planRule: String { "\(period.every) \(Fmt.number(target)) \(isMinutes ? "分钟" : unitLabel)" }
+    var planRule: String { "\(period.every) \(Fmt.number(target)) \(unitLabel)" }
     /// The running total's name ("课时"), or 累计.
-    var planCounterName: String { counterUnit.isEmpty ? "累计" : counterUnit }
+    var planCounterName: String { counterUnit.isEmpty ? String(localized: "累计") : counterUnit }
 }
 
 // MARK: - detail page pieces
@@ -143,11 +143,11 @@ struct PlanSevenDayDots: View {
                         if today { Circle().strokeBorder(.tint, lineWidth: 1.6).frame(width: 28, height: 28) }
                     }
                     .frame(width: 28, height: 28)
-                    Text(today ? "今" : Fmt.weekdayShort(d.date)).font(.caption).foregroundStyle(.secondaryText)
+                    Text(today ? String(localized: "今") : Fmt.weekdayShort(d.date)).font(.caption).foregroundStyle(.secondaryText)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(Fmt.mdw(d.date)) \(d.on ? "已打卡" : "未打卡")")
+                .accessibilityLabel(d.on ? "\(Fmt.mdw(d.date)) 已打卡" : "\(Fmt.mdw(d.date)) 未打卡")
             }
         }
     }
@@ -214,7 +214,7 @@ struct PlanNumberSheet: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
     var caption: String = ""
-    var doneTitle = "保存"
+    var doneTitle = String(localized: "保存")
     var initial: Double?
     var allowsZero = false
     let onSave: (Double) -> Void

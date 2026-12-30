@@ -109,9 +109,9 @@ final class Pro {
                     await sendToServer(result.jwsRepresentation)
                 } else {
                     await refresh()
-                    message = "购买没有通过验证"
+                    message = String(localized: "购买没有通过验证")
                 }
-            case .pending: message = "等待批准中"
+            case .pending: message = String(localized: "等待批准中")
             case .userCancelled: message = nil
             @unknown default: message = nil
             }
@@ -127,7 +127,7 @@ final class Pro {
         if let jws = await entitlement() {
             await sendToServer(jws)
         } else if !isPro {
-            message = "没有找到可恢复的购买"
+            message = String(localized: "没有找到可恢复的购买")
         }
     }
 }

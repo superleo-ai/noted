@@ -8,8 +8,8 @@ struct ProposalCard: View {
     let proposal: Noted_V1_Proposal
     var title: String
     var idPrefix = "proposal"
-    var acceptLabel: (Int) -> String = { "采纳 \($0) 项" }
-    var dismissLabel = "忽略"
+    var acceptLabel: (Int) -> String = { String(localized: "采纳 \($0) 项") }
+    var dismissLabel = String(localized: "忽略")
     /// Called with how many steps were carried out (0: dismissed).
     var onDone: (Int) -> Void
 
@@ -19,7 +19,7 @@ struct ProposalCard: View {
     @State private var busy = false
 
     init(proposal: Noted_V1_Proposal, title: String, idPrefix: String = "proposal",
-         acceptLabel: @escaping (Int) -> String = { "采纳 \($0) 项" }, dismissLabel: String = "忽略",
+         acceptLabel: @escaping (Int) -> String = { String(localized: "采纳 \($0) 项") }, dismissLabel: String = String(localized: "忽略"),
          onDone: @escaping (Int) -> Void) {
         self.proposal = proposal
         self.title = title
@@ -73,10 +73,10 @@ struct ProposalCard: View {
                         } else {
                             DatePicker(input.label, selection: dateBinding(input.name), displayedComponents: .date)
                                 .labelsHidden()
-                                .environment(\.locale, Fmt.zh)
+                                .environment(\.locale, Fmt.locale)
                         }
                     } else {
-                        TextField(input.required ? "必填" : "选填", text: Binding(get: { texts[input.name] ?? "" }, set: { texts[input.name] = $0 }))
+                        TextField(input.required ? String(localized: "必填") : String(localized: "选填"), text: Binding(get: { texts[input.name] ?? "" }, set: { texts[input.name] = $0 }))
                             .multilineTextAlignment(.trailing)
                             .font(.subheadline)
                     }
@@ -91,7 +91,7 @@ struct ProposalCard: View {
                 }
                 .buttonStyle(.wide(.gray, small: true))
                 .accessibilityIdentifier("\(idPrefix)-dismiss")
-                Button(busy ? "正在写入…" : acceptLabel(picked.count)) { Task { await accept() } }
+                Button(busy ? String(localized: "正在写入…") : acceptLabel(picked.count)) { Task { await accept() } }
                     .buttonStyle(.wide(.filled, small: true))
                     .disabled(picked.isEmpty || busy || missingRequired)
                     .accessibilityIdentifier("\(idPrefix)-accept")

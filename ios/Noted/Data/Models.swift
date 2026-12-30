@@ -55,10 +55,10 @@ extension Noted_V1_Task {
 extension Noted_V1_Priority {
     var label: String {
         switch self {
-        case .low: "低"
-        case .medium: "中"
-        case .high: "高"
-        default: "无"
+        case .low: String(localized: "低")
+        case .medium: String(localized: "中")
+        case .high: String(localized: "高")
+        default: String(localized: "priority.none", defaultValue: "无")
         }
     }
     static let choices: [Noted_V1_Priority] = [.unspecified, .low, .medium, .high]
@@ -120,14 +120,14 @@ enum ReminderLead: Hashable, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .none: "无"
-        case .atTime: "准时"
-        case .min5: "提前 5 分钟"
-        case .min15: "提前 15 分钟"
-        case .min30: "提前 30 分钟"
-        case .hour1: "提前 1 小时"
-        case .day1: "提前 1 天"
-        case .custom(let m): m % 60 == 0 ? "提前 \(m / 60) 小时" : "提前 \(m) 分钟"
+        case .none: String(localized: "无")
+        case .atTime: String(localized: "准时")
+        case .min5: String(localized: "提前 5 分钟")
+        case .min15: String(localized: "提前 15 分钟")
+        case .min30: String(localized: "提前 30 分钟")
+        case .hour1: String(localized: "提前 1 小时")
+        case .day1: String(localized: "提前 1 天")
+        case .custom(let m): m % 60 == 0 ? String(localized: "提前 \(m / 60) 小时") : String(localized: "提前 \(m) 分钟")
         }
     }
 }
@@ -138,11 +138,11 @@ struct RepeatRule: Hashable, Sendable {
         case never, daily, weekly, monthly, yearly
         var label: String {
             switch self {
-            case .never: "永不"
-            case .daily: "每天"
-            case .weekly: "每周"
-            case .monthly: "每月"
-            case .yearly: "每年"
+            case .never: String(localized: "永不")
+            case .daily: String(localized: "每天")
+            case .weekly: String(localized: "每周")
+            case .monthly: String(localized: "每月")
+            case .yearly: String(localized: "每年")
             }
         }
     }
@@ -194,7 +194,9 @@ struct RepeatRule: Hashable, Sendable {
     /// "永不", "每天", "每周五", "每周一、三".
     var label: String {
         guard frequency == .weekly, !weekdays.isEmpty else { return frequency.label }
-        return "每周" + Self.weekOrder.filter { weekdays.contains($0) }.map(Fmt.weekdayChar).joined(separator: "、")
+        let days = Fmt.weekdayList(Self.weekOrder.filter { weekdays.contains($0) })
+        // Chinese joins them ("每周一、三"); the other languages need a sentence ("Weekly on Mon, Wed").
+        return AppLanguage.isChinese ? "每周" + days : String(localized: "每周 \(days)")
     }
 }
 
@@ -204,7 +206,17 @@ extension Noted_V1_Goal {
     /// Counted in minutes rather than times.
     var isMinutes: Bool { ["min", "mins", "minute", "minutes", "分钟", "分"].contains(unit.lowercased()) }
     /// "分钟" or "次".
-    var unitLabel: String { isMinutes ? "分钟" : (unit.isEmpty || unit == "times" ? "次" : unit) }
+    var unitLabel: String {
+        if isMinutes { return String(localized: "分钟") }
+        // The built-in units are stored by their Chinese names; shown in the app's language.
+        switch unit {
+        case "", "times": return String(localized: "次")
+        case "页": return String(localized: "页")
+        case "公里": return String(localized: "公里")
+        case "课时": return String(localized: "课时")
+        default: return unit
+        }
+    }
     var done: Double { progress.done }
     var goalTarget: Double { progress.target > 0 ? progress.target : target }
     var isAchieved: Bool { progress.achieved || (goalTarget > 0 && done >= goalTarget) }
@@ -219,25 +231,25 @@ extension Noted_V1_GoalPeriod {
     /// 今天 / 本周 / 本月
     var current: String {
         switch self {
-        case .day: "今天"
-        case .month: "本月"
-        default: "本周"
+        case .day: String(localized: "今天")
+        case .month: String(localized: "本月")
+        default: String(localized: "本周")
         }
     }
     /// 每天 / 每周 / 每月
     var every: String {
         switch self {
-        case .day: "每天"
-        case .month: "每月"
-        default: "每周"
+        case .day: String(localized: "每天")
+        case .month: String(localized: "每月")
+        default: String(localized: "每周")
         }
     }
-    /// 天 / 周 / 个月, for streaks ("4周").
-    var unitName: String {
+    /// 天 / 周 / 个月 after a count, for streaks ("4周"): "week" for one, "weeks" otherwise.
+    func unitName(_ count: Int) -> String {
         switch self {
-        case .day: "天"
-        case .month: "个月"
-        default: "周"
+        case .day: count == 1 ? String(localized: "unit.day", defaultValue: "天") : String(localized: "天")
+        case .month: count == 1 ? String(localized: "unit.month", defaultValue: "个月") : String(localized: "个月")
+        default: count == 1 ? String(localized: "unit.week", defaultValue: "周") : String(localized: "周")
         }
     }
 }
@@ -270,7 +282,7 @@ extension Noted_V1_Project {
     }
     /// "1/3 待办 · 还剩 41 天"
     var summary: String {
-        var s = "\(progress.tasksDone)/\(progress.tasksTotal) 待办"
+        var s = String(localized: "\(progress.tasksDone)/\(progress.tasksTotal) 待办")
         if let n = daysLeft() { s += " · " + Fmt.daysLeft(n) }
         return s
     }

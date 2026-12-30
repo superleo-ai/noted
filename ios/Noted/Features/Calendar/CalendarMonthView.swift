@@ -71,7 +71,7 @@ struct MonthGrid: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(Fmt.mdw(d))\(isToday ? "，今天" : "")\(total > 0 ? "，\(total) 项" : "")")
+        .accessibilityLabel(Fmt.mdw(d) + (isToday ? String(localized: "，今天") : "") + (total > 0 ? String(localized: "，\(total) 项") : ""))
         .accessibilityAddTraits(isSel ? .isSelected : [])
         .accessibilityIdentifier("cal-month-day-\(Fmt.ymd(d))")
     }
@@ -100,7 +100,7 @@ struct MonthDayList: View {
         List { Group {
             Section {
                 if entries.isEmpty {
-                    EmptyState(text: "没有安排")
+                    EmptyState(text: String(localized: "没有安排"))
                 } else {
                     ForEach(entries) { entry in
                         switch entry {
@@ -122,7 +122,7 @@ struct MonthDayList: View {
                     }
                 }
             } header: {
-                Text(day.isSameDay(as: now) ? "\(Fmt.mdw(day)) · 今天" : Fmt.mdw(day))
+                Text(day.isSameDay(as: now) ? String(localized: "\(Fmt.mdw(day)) · 今天") : Fmt.mdw(day))
                     .font(.footnote)
                     .foregroundStyle(.secondaryText)
                     .textCase(nil)

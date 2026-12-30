@@ -14,7 +14,7 @@ struct AIConnectScreen: View {
     @State private var fresh: (secret: String, info: Noted_V1_TokenInfo)?
     @State private var reveal = false
     @State private var naming = false
-    @State private var newLabel = "AI 助手"
+    @State private var newLabel = String(localized: "AI 助手")
     @State private var creating = false
     @State private var revoking: Noted_V1_TokenInfo?
     @State private var scanning = false
@@ -27,18 +27,18 @@ struct AIConnectScreen: View {
             tokenSection
             Section {
                 CodeBlock(text: claudeTokenCommand(shownToken)) { copy(claudeTokenCommand(realToken)) }
-            } header: { SectionLabel("Claude Code · 用令牌") }
+            } header: { SectionLabel(String(localized: "Claude Code · 用令牌")) }
             Section {
                 CodeBlock(text: codexConfig) { copy(codexConfig) }
                 CodeBlock(text: codexExport(shownToken)) { copy(codexExport(realToken)) }
-            } header: { SectionLabel("Codex · 写入配置") }
+            } header: { SectionLabel(String(localized: "Codex · 写入配置")) }
             Section {
                 if data.tokens.isEmpty {
-                    EmptyState(text: "没有令牌")
+                    EmptyState(text: String(localized: "没有令牌"))
                 } else {
                     ForEach(data.tokens, id: \.id) { t in tokenRow(t) }
                 }
-            } header: { SectionLabel("已签发的令牌") }
+            } header: { SectionLabel(String(localized: "已签发的令牌")) }
         }.classicRowInsets() }
         .navigationTitle("接入 AI 助手")
         .navigationBarTitleDisplayMode(.inline)
@@ -58,14 +58,14 @@ struct AIConnectScreen: View {
             Button("生成") { generate() }
                 .accessibilityIdentifier("token-create")
         }
-        .alert(revoking.map { "吊销“\($0.label.isEmpty ? "未命名" : $0.label)”？" } ?? "",
+        .alert(revoking.map { String(localized: "吊销“\(name($0))”？") } ?? "",
                isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }),
                presenting: revoking) { t in
             Button("取消", role: .cancel) {}
             Button("吊销", role: .destructive) { revoke(t) }
                 .accessibilityIdentifier("token-revoke-confirm")
         } message: { t in
-            Text(t.current ? "这台设备会立即退出登录" : "使用它的客户端会立即断开")
+            Text(t.current ? String(localized: "这台设备会立即退出登录") : String(localized: "使用它的客户端会立即断开"))
         }
     }
 
@@ -73,9 +73,9 @@ struct AIConnectScreen: View {
 
     private var pairSection: some View {
         Section {
-            Step(number: 1, text: "在电脑终端运行")
+            Step(number: 1, text: String(localized: "在电脑终端运行"))
             CodeBlock(text: claudePairCommand) { copy(claudePairCommand) }
-            Step(number: 2, text: "在 Claude Code 里输入 /mcp，选 noted → 登录，浏览器会显示配对码")
+            Step(number: 2, text: String(localized: "在 Claude Code 里输入 /mcp，选 noted → 登录，浏览器会显示配对码"))
             HStack(spacing: 10) {
                 Button { scanning = true } label: {
                     Label("扫码配对", systemImage: "qrcode.viewfinder")
@@ -89,7 +89,7 @@ struct AIConnectScreen: View {
                 .accessibilityIdentifier("pair-enter-code")
             }
             .padding(.vertical, 4)
-        } header: { SectionLabel("连接 Claude Code") }
+        } header: { SectionLabel(String(localized: "连接 Claude Code")) }
     }
 
     // MARK: token
@@ -113,7 +113,7 @@ struct AIConnectScreen: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(reveal ? "隐藏令牌" : "显示令牌")
+                        .accessibilityLabel(reveal ? String(localized: "隐藏令牌") : String(localized: "显示令牌"))
                         .accessibilityIdentifier("token-reveal")
                     }
                     .padding(.leading, 12).padding(.trailing, 6).padding(.vertical, 8)
@@ -136,7 +136,7 @@ struct AIConnectScreen: View {
                 }
                 .padding(.vertical, 6)
             } header: {
-                SectionLabel("用令牌连接")
+                SectionLabel(String(localized: "用令牌连接"))
             } footer: {
                 Text("\(fresh.info.label) · \(Fmt.md(fresh.info.createTime.date)) 创建")
             }
@@ -151,7 +151,7 @@ struct AIConnectScreen: View {
                 .listRowInsets(EdgeInsets())
                 .accessibilityIdentifier("token-generate")
             } header: {
-                SectionLabel("用令牌连接")
+                SectionLabel(String(localized: "用令牌连接"))
             }
         }
     }
@@ -160,9 +160,9 @@ struct AIConnectScreen: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(t.label.isEmpty ? "未命名" : t.label).lineLimit(1)
-                    if t.current { tag("当前设备") }
-                    else if t.id == fresh?.info.id { tag("新") }
+                    Text(name(t)).lineLimit(1)
+                    if t.current { tag(String(localized: "当前设备")) }
+                    else if t.id == fresh?.info.id { tag(String(localized: "新")) }
                 }
                 Text("\(Fmt.md(t.createTime.date)) 创建 · 最近使用 \(lastUsed(t))")
                     .font(.footnote).foregroundStyle(.secondaryText).monospacedDigit()
@@ -197,7 +197,7 @@ struct AIConnectScreen: View {
     // MARK: actions
 
     private func askLabel() {
-        newLabel = "AI 助手"
+        newLabel = String(localized: "AI 助手")
         naming = true
     }
 
@@ -206,10 +206,10 @@ struct AIConnectScreen: View {
         creating = true
         Task {
             defer { creating = false }
-            guard let made = await data.createToken(label: label.isEmpty ? "AI 助手" : label) else { return }
+            guard let made = await data.createToken(label: label.isEmpty ? String(localized: "AI 助手") : label) else { return }
             fresh = made
             reveal = true
-            toaster.show("已生成令牌", systemImage: "key")
+            toaster.show(String(localized: "已生成令牌"), systemImage: "key")
         }
     }
 
@@ -217,21 +217,21 @@ struct AIConnectScreen: View {
         Task {
             guard await data.revokeToken(t.id) else { return }
             if fresh?.info.id == t.id { fresh = nil; reveal = false }
-            toaster.show("已吊销", systemImage: "key")
+            toaster.show(String(localized: "已吊销"), systemImage: "key")
             if t.current { data.signOut() }
         }
     }
 
     private func copy(_ text: String) {
         UIPasteboard.general.string = text
-        toaster.show("已复制", systemImage: "doc.on.doc")
+        toaster.show(String(localized: "已复制"), systemImage: "doc.on.doc")
     }
 
     // MARK: text
 
-    private var realToken: String { fresh?.secret ?? "<令牌>" }
+    private var realToken: String { fresh?.secret ?? String(localized: "<令牌>") }
     private var shownToken: String {
-        guard let fresh else { return "<令牌>" }
+        guard let fresh else { return String(localized: "<令牌>") }
         return reveal ? fresh.secret : Self.mask(fresh.secret)
     }
 
@@ -260,12 +260,16 @@ struct AIConnectScreen: View {
         return "\(t.prefix(6))••••••••••••\(t.suffix(4))"
     }
 
+    private func name(_ t: Noted_V1_TokenInfo) -> String {
+        t.label.isEmpty ? String(localized: "未命名") : t.label
+    }
+
     private func lastUsed(_ t: Noted_V1_TokenInfo) -> String {
-        guard t.hasLastUsedTime else { return "未使用" }
+        guard t.hasLastUsedTime else { return String(localized: "未使用") }
         let d = t.lastUsedTime.date
         let ago = Date.now.timeIntervalSince(d)
-        if ago < 120 { return "刚刚" }
-        if ago < 3600 { return "\(Int(ago / 60)) 分钟前" }
+        if ago < 120 { return String(localized: "刚刚") }
+        if ago < 3600 { return String(localized: "\(Int(ago / 60)) 分钟前") }
         return Fmt.stamp(d)
     }
 }

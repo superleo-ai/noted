@@ -34,7 +34,7 @@ struct EventDetailView: View {
             if let e = draft {
                 form(e)
             } else if missing {
-                List { Group { Section { EmptyState(text: "日程不存在或已删除") } }.classicRowInsets() }
+                List { Group { Section { EmptyState(text: String(localized: "日程不存在或已删除")) } }.classicRowInsets() }
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -75,7 +75,7 @@ struct EventDetailView: View {
 
             Section {
                 Toggle(isOn: Binding(get: { live.allDay }, set: { setAllDay($0) })) {
-                    FieldLabel("全天", icon: "sun.max", tile: .orange)
+                    FieldLabel(String(localized: "全天"), icon: "sun.max", tile: .orange)
                 }
                 .tint(.switchOn)
                 .accessibilityIdentifier("event-allday")
@@ -168,7 +168,7 @@ struct EventDetailView: View {
         let s = shownStart(e), end = shownEnd(e)
         if e.allDay {
             let last = end.addingTimeInterval(-1)
-            return last.isSameDay(as: s) ? "\(Fmt.day(s)) 全天" : "\(Fmt.day(s)) – \(Fmt.day(last)) 全天"
+            return last.isSameDay(as: s) ? String(localized: "\(Fmt.day(s)) 全天") : String(localized: "\(Fmt.day(s)) – \(Fmt.day(last)) 全天")
         }
         return end.isSameDay(as: s) ? "\(Fmt.day(s)) \(Fmt.hm(s)) – \(Fmt.hm(end))" : "\(Fmt.dayTime(s)) – \(Fmt.dayTime(end))"
     }
@@ -179,10 +179,10 @@ struct EventDetailView: View {
     private func startRows(_ e: Noted_V1_Event) -> some View {
         let s = shownStart(e)
         HStack(spacing: 8) {
-            FieldLabel(e.allDay ? "日期" : "开始", icon: "calendar", tile: .red)
+            FieldLabel(e.allDay ? String(localized: "日期") : String(localized: "开始"), icon: "calendar", tile: .red)
             Spacer(minLength: 4)
-            pill(Fmt.mdw(s), .startDate, label: "开始日期")
-            if !e.allDay { pill(Fmt.hm(s), .startTime, label: "开始时间") }
+            pill(Fmt.mdw(s), .startDate, label: String(localized: "开始日期"))
+            if !e.allDay { pill(Fmt.hm(s), .startTime, label: String(localized: "开始时间")) }
         }
         if expanded == .startDate {
             DatePicker("", selection: Binding(get: { s }, set: { setStart(day: $0) }), displayedComponents: .date)
@@ -206,9 +206,9 @@ struct EventDetailView: View {
         if e.allDay {
             let last = max(end.addingTimeInterval(-1).startOfDay, s.startOfDay)
             HStack(spacing: 8) {
-                FieldLabel("结束", icon: "clock", tile: .blue)
+                FieldLabel(String(localized: "结束"), icon: "clock", tile: .blue)
                 Spacer(minLength: 4)
-                pill(Fmt.mdw(last), .endDate, label: "结束日期")
+                pill(Fmt.mdw(last), .endDate, label: String(localized: "结束日期"))
             }
             if expanded == .endDate {
                 DatePicker("", selection: Binding(get: { last }, set: { setAllDayEnd($0) }), in: s.startOfDay..., displayedComponents: .date)
@@ -219,9 +219,9 @@ struct EventDetailView: View {
             }
         } else {
             HStack(spacing: 8) {
-                FieldLabel("结束", icon: "clock", tile: .blue)
+                FieldLabel(String(localized: "结束"), icon: "clock", tile: .blue)
                 Spacer(minLength: 4)
-                pill(end.isSameDay(as: s) ? Fmt.hm(end) : "\(Fmt.md(end)) \(Fmt.hm(end))", .endTime, label: "结束时间")
+                pill(end.isSameDay(as: s) ? Fmt.hm(end) : "\(Fmt.md(end)) \(Fmt.hm(end))", .endTime, label: String(localized: "结束时间"))
             }
             if expanded == .endTime {
                 DatePicker("", selection: Binding(get: { end }, set: { setEnd($0) }), in: s..., displayedComponents: [.date, .hourAndMinute])
@@ -325,11 +325,16 @@ struct EventDetailView: View {
         let p = Dictionary(parts(rrule).map { ($0.key, $0.value) }, uniquingKeysWith: { a, _ in a })
         var out: [String] = []
         if let i = p["INTERVAL"].flatMap(Int.init), i > 1 {
-            let unit = ["DAILY": "天", "WEEKLY": "周", "MONTHLY": "个月", "YEARLY": "年"][p["FREQ"] ?? ""] ?? ""
-            out.append("每 \(i) \(unit)")
+            switch p["FREQ"] ?? "" {
+            case "DAILY": out.append(String(localized: "每 \(i) 天"))
+            case "WEEKLY": out.append(String(localized: "每 \(i) 周"))
+            case "MONTHLY": out.append(String(localized: "每 \(i) 个月"))
+            case "YEARLY": out.append(String(localized: "每 \(i) 年"))
+            default: out.append(String(localized: "每 \(i) "))
+            }
         }
-        if let c = p["COUNT"].flatMap(Int.init) { out.append("共 \(c) 次") }
-        if let u = p["UNTIL"], let d = untilDate(u) { out.append("至 \(Fmt.md(d))") }
+        if let c = p["COUNT"].flatMap(Int.init) { out.append(String(localized: "共 \(c) 次")) }
+        if let u = p["UNTIL"], let d = untilDate(u) { out.append(String(localized: "至 \(Fmt.md(d))")) }
         return out.isEmpty ? nil : out.joined(separator: " · ")
     }
 

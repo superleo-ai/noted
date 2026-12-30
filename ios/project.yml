@@ -4,12 +4,21 @@ options:
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
+  # Chinese is the source language; the String Catalogs carry the other seven.
+  developmentLanguage: zh-Hans
+  # xcodegen only learns regions from .lproj folders, and String Catalogs have none: list all eight.
+  postGenCommand: >-
+    perl -0pi -e 's/knownRegions = \([^)]*\);/knownRegions = (\n\t\t\t\tBase,\n\t\t\t\tde,\n\t\t\t\ten,\n\t\t\t\tes,\n\t\t\t\tfr,\n\t\t\t\tit,\n\t\t\t\tja,\n\t\t\t\tko,\n\t\t\t\t"zh-Hans",\n\t\t\t);/'
+    Noted.xcodeproj/project.pbxproj
 settings:
   base:
     DEVELOPMENT_TEAM: NUDL4XSA6J
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.0.1"
+    CURRENT_PROJECT_VERSION: "4"
+    # String(localized:) and SwiftUI literals are extracted into Shared/Localizable.xcstrings.
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 packages:
   GRPCSwift:
     url: https://github.com/grpc/grpc-swift-2.git
@@ -38,8 +47,11 @@ schemes:
         Noted: all
     run:
       storeKitConfiguration: Noted.storekit
+    # The tests assert the Chinese source strings whatever the simulator is set to.
     test:
       storeKitConfiguration: Noted.storekit
+      language: zh-Hans
+      region: CN
       targets:
         - NotedTests
         - NotedUITests

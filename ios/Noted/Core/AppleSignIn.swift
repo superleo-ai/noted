@@ -47,7 +47,7 @@ struct AppleButton: View {
 
 enum AppleError: LocalizedError {
     case noToken
-    var errorDescription: String? { "Apple 没有返回身份令牌" }
+    var errorDescription: String? { String(localized: "Apple 没有返回身份令牌") }
 }
 
 extension Error {

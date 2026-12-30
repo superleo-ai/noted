@@ -10,11 +10,11 @@ struct ExportScreen: View {
     var body: some View {
         List { Group {
             Section {
-                FieldLabel("笔记", icon: "doc.text.fill", tile: .orange, value: "Markdown")
-                FieldLabel("日程与待办", icon: "calendar", tile: .red, value: "iCalendar")
-                FieldLabel("全部数据", icon: "curlybraces", tile: .blue, value: "JSON")
-                FieldLabel("交易记录", icon: "chart.line.uptrend.xyaxis", tile: .green, value: "CSV")
-            } header: { SectionLabel("包含") }
+                FieldLabel(String(localized: "title.notes", defaultValue: "笔记"), icon: "doc.text.fill", tile: .orange, value: "Markdown")
+                FieldLabel(String(localized: "日程与待办"), icon: "calendar", tile: .red, value: "iCalendar")
+                FieldLabel(String(localized: "全部数据"), icon: "curlybraces", tile: .blue, value: "JSON")
+                FieldLabel(String(localized: "交易记录"), icon: "chart.line.uptrend.xyaxis", tile: .green, value: "CSV")
+            } header: { SectionLabel(String(localized: "包含")) }
             if let file {
                 Section {
                     FieldLabel(file.lastPathComponent, icon: "doc.zipper", tile: .graphite, value: size(file))
@@ -61,7 +61,7 @@ struct ExportScreen: View {
             }
             #endif
             withAnimation(.snappy) { file = url }
-            toaster.show("已导出 \(url.lastPathComponent)", systemImage: "square.and.arrow.up")
+            toaster.show(String(localized: "已导出 \(url.lastPathComponent)"), systemImage: "square.and.arrow.up")
         }
     }
 

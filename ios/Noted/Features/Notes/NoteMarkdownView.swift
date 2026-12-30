@@ -119,10 +119,28 @@ struct NoteMarkdownView: View {
 
     private var accent: Color { session.accent }
 
+    /// Inline Markdown as attributed text. The system parser follows CommonMark's flanking rule,
+    /// which leaves `**（重要）**先做` unparsed (bold that starts or ends at CJK punctuation next to
+    /// a letter); those pairs are made bold here so no asterisks reach the screen.
+    static func attributed(_ s: String) -> AttributedString {
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        let a = (try? AttributedString(markdown: s, options: options)) ?? AttributedString(s)
+        guard String(a.characters).contains("**") else { return a }
+        let parts = s.components(separatedBy: "**")
+        guard parts.count >= 3, parts.count % 2 == 1 else { return a }
+        var out = AttributedString()
+        for (i, part) in parts.enumerated() where !part.isEmpty {
+            var piece = (try? AttributedString(markdown: part, options: options)) ?? AttributedString(part)
+            if i % 2 == 1 { piece.inlinePresentationIntent = .stronglyEmphasized }
+            out += piece
+        }
+        return out
+    }
+
     /// One line of inline Markdown. References become an icon and their title in the accent on a
     /// tinted background; other links are accent-colored.
     static func inline(_ s: String, accent: Color) -> Text {
-        let a = (try? AttributedString(markdown: s, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(s)
+        let a = attributed(s)
         var out = Text(verbatim: "")
         for (link, range) in a.runs[\.link] {
             if let url = link, let ref = MarkdownEdit.reference(url) {

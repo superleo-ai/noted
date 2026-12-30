@@ -95,11 +95,11 @@ extension AppData {
     }
 
     private func pairingCall<T: Sendable>(_ op: (API) async throws -> T) async -> Result<T, PairingError> {
-        guard let api = session.api else { return .failure(PairingError(message: "先登录 noted", gone: false)) }
+        guard let api = session.api else { return .failure(PairingError(message: String(localized: "先登录 noted"), gone: false)) }
         do {
             return .success(try await op(api))
         } catch let e as RPCError where e.code == .notFound {
-            return .failure(PairingError(message: "配对码无效或已过期", gone: true))
+            return .failure(PairingError(message: String(localized: "配对码无效或已过期"), gone: true))
         } catch {
             return .failure(PairingError(message: describe(error), gone: false))
         }

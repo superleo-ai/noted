@@ -24,12 +24,12 @@ struct ProjectDetailView: View {
             if let p = data.project(projectID) {
                 content(p)
             } else if loaded {
-                List { Group { Section { EmptyState(text: "项目已删除") } }.classicRowInsets() }
+                List { Group { Section { EmptyState(text: String(localized: "项目已删除")) } }.classicRowInsets() }
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationTitle(data.project(projectID)?.title ?? "项目")
+        .navigationTitle(data.project(projectID)?.title ?? String(localized: "项目"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await reload() }
         .reloadOnReturn { await reload() }
@@ -54,51 +54,51 @@ struct ProjectDetailView: View {
             Section {
                 PlanDetailHeader(title: p.title, subtitle: headerLine(p)) {
                     SpaceTag(space: p.space)
-                    if p.pinned { InfoTag(text: "置顶", systemImage: "pin") }
-                    if p.archived { InfoTag(text: "已归档", systemImage: "archivebox") }
+                    if p.pinned { InfoTag(text: String(localized: "置顶"), systemImage: "pin") }
+                    if p.archived { InfoTag(text: String(localized: "已归档"), systemImage: "archivebox") }
                 }
             }
             Section { progressCard(p).planCardRow(bottom: 0) }
 
             Section {
-                if tasks.isEmpty { EmptyState(text: "没有待办") }
+                if tasks.isEmpty { EmptyState(text: String(localized: "没有待办")) }
                 ForEach(tasks, id: \.id) { t in
-                    ProjectTaskRow(task: t, menu: itemMenu(.task(t.id), kind: "待办", title: t.title))
+                    ProjectTaskRow(task: t, menu: itemMenu(.task(t.id), kind: String(localized: "待办"), title: t.title))
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
                             if !t.completed {
                                 Button {
-                                    Task { if await data.setCompleted(t.id, true) { toaster.show("已完成") } }
+                                    Task { if await data.setCompleted(t.id, true) { toaster.show(String(localized: "已完成")) } }
                                 } label: { Label("完成", systemImage: "checkmark") }
                                 .tint(.success)
                             }
                         }
-                        .swipeActions(edge: .trailing) { swipeButtons(.task(t.id), kind: "待办", title: t.title) }
+                        .swipeActions(edge: .trailing) { swipeButtons(.task(t.id), kind: String(localized: "待办"), title: t.title) }
                 }
-            } header: { SectionLabel("待办 · \(tasks.count)") }
+            } header: { SectionLabel(String(localized: "待办 · \(tasks.count)")) }
 
             if !events.isEmpty {
                 Section {
                     ForEach(events, id: \.id) { e in
                         ProjectItemRow(icon: "calendar", iconTint: e.space.tint, title: e.title, subtitle: eventLine(e),
-                                       menu: itemMenu(.event(e.id), kind: "日程", title: e.title)) {
+                                       menu: itemMenu(.event(e.id), kind: String(localized: "日程"), title: e.title)) {
                             router.push(.event(e.id))
                         }
-                        .swipeActions(edge: .trailing) { swipeButtons(.event(e.id), kind: "日程", title: e.title) }
+                        .swipeActions(edge: .trailing) { swipeButtons(.event(e.id), kind: String(localized: "日程"), title: e.title) }
                     }
-                } header: { SectionLabel("日程 · \(events.count)") }
+                } header: { SectionLabel(String(localized: "日程 · \(events.count)")) }
             }
 
             if !notes.isEmpty {
                 Section {
                     ForEach(notes, id: \.id) { n in
-                        let title = n.title.isEmpty ? "无标题" : n.title
+                        let title = n.title.isEmpty ? String(localized: "无标题") : n.title
                         ProjectItemRow(icon: "doc.text", iconTint: .warning, title: title, subtitle: PlanFmt.preview(n.content),
-                                       menu: itemMenu(.note(n.id), kind: "笔记", title: title)) {
+                                       menu: itemMenu(.note(n.id), kind: String(localized: "笔记"), title: title)) {
                             router.push(.note(n.id))
                         }
-                        .swipeActions(edge: .trailing) { swipeButtons(.note(n.id), kind: "笔记", title: title) }
+                        .swipeActions(edge: .trailing) { swipeButtons(.note(n.id), kind: String(localized: "笔记"), title: title) }
                     }
-                } header: { SectionLabel("笔记 · \(notes.count)") }
+                } header: { SectionLabel(String(localized: "笔记 · \(notes.count)")) }
             }
 
             if !goals.isEmpty || !objectives.isEmpty {
@@ -106,20 +106,20 @@ struct ProjectDetailView: View {
                     ForEach(goals, id: \.id) { g in
                         ProjectItemRow(ring: g.fraction, ringDone: g.isAchieved, title: g.title,
                                        subtitle: "\(Fmt.number(g.done))/\(Fmt.number(g.goalTarget)) \(g.period.current)",
-                                       menu: itemMenu(.goal(g.id), kind: "目标", title: g.title)) {
+                                       menu: itemMenu(.goal(g.id), kind: String(localized: "目标"), title: g.title)) {
                             router.push(.goal(g.id))
                         }
-                        .swipeActions(edge: .trailing) { swipeButtons(.goal(g.id), kind: "目标", title: g.title) }
+                        .swipeActions(edge: .trailing) { swipeButtons(.goal(g.id), kind: String(localized: "目标"), title: g.title) }
                     }
                     ForEach(objectives, id: \.id) { o in
                         ProjectItemRow(ring: o.fraction, ringDone: o.fraction >= 1, title: o.title,
-                                       subtitle: "\(o.dimsDone)/\(o.goals.count) 个维度达成",
-                                       menu: itemMenu(.objective(o.id), kind: "目标", title: o.title)) {
+                                       subtitle: String(localized: "\(o.dimsDone)/\(o.goals.count) 个维度达成"),
+                                       menu: itemMenu(.objective(o.id), kind: String(localized: "目标"), title: o.title)) {
                             router.push(.objective(o.id))
                         }
-                        .swipeActions(edge: .trailing) { swipeButtons(.objective(o.id), kind: "目标", title: o.title) }
+                        .swipeActions(edge: .trailing) { swipeButtons(.objective(o.id), kind: String(localized: "目标"), title: o.title) }
                     }
-                } header: { SectionLabel("目标 · \(goals.count + objectives.count)") }
+                } header: { SectionLabel(String(localized: "目标 · \(goals.count + objectives.count)")) }
             }
         }.classicRowInsets() }
         .listStyle(.insetGrouped)
@@ -157,8 +157,8 @@ struct ProjectDetailView: View {
         var parts: [String] = []
         switch (p.hasStartTime, p.hasDueTime) {
         case (true, true): parts.append("\(Fmt.md(p.startTime.date)) – \(Fmt.md(p.dueTime.date))")
-        case (true, false): parts.append("\(Fmt.md(p.startTime.date)) 开始")
-        case (false, true): parts.append("截止 \(Fmt.md(p.dueTime.date))")
+        case (true, false): parts.append(String(localized: "\(Fmt.md(p.startTime.date)) 开始"))
+        case (false, true): parts.append(String(localized: "截止 \(Fmt.md(p.dueTime.date))"))
         default: break
         }
         let notes = p.notes.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -180,9 +180,12 @@ struct ProjectDetailView: View {
                     if let n = p.daysLeft() {
                         if n >= 0 {
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Text("还剩")
+                                // "还剩 12 天" in three pieces (the number is larger); other languages
+                                // put their words where they belong ("12 days left").
+                                let before = String(localized: "project.left.before", defaultValue: "还剩")
+                                if !before.trimmingCharacters(in: .whitespaces).isEmpty { Text(before) }
                                 Text("\(n)").font(.system(size: 22, weight: .bold)).foregroundStyle(.primary).monospacedDigit()
-                                Text("天")
+                                Text(n == 1 ? String(localized: "project.left.day", defaultValue: "天") : String(localized: "project.left.days", defaultValue: "天"))
                             }
                         } else {
                             Text("已过截止日").foregroundStyle(.danger)
@@ -245,13 +248,13 @@ struct ProjectDetailView: View {
         Menu {
             Button { router.push(.projectEdit(p.id)) } label: { Label("编辑", systemImage: "pencil") }
             Button {
-                Task { if await data.setPinned(project: p.id, !p.pinned) { toaster.show(p.pinned ? "已取消置顶" : "已置顶", systemImage: "pin") } }
+                Task { if await data.setPinned(project: p.id, !p.pinned) { toaster.show(p.pinned ? String(localized: "已取消置顶") : String(localized: "已置顶"), systemImage: "pin") } }
             } label: { Label(p.pinned ? "取消置顶" : "置顶", systemImage: p.pinned ? "pin.slash" : "pin") }
             Button {
                 let archiving = !p.archived
                 Task {
                     if await data.setArchived(project: p.id, archiving) {
-                        toaster.show(archiving ? "已归档" : "已取消归档", systemImage: "archivebox")
+                        toaster.show(archiving ? String(localized: "已归档") : String(localized: "已取消归档"), systemImage: "archivebox")
                         if archiving { router.pop() }
                     }
                 }
@@ -283,7 +286,7 @@ struct ProjectDetailView: View {
     // MARK: actions
 
     private func removeFromProject(_ ref: ItemRef) {
-        Task { if await data.setProject([ref], projectID: "") > 0 { toaster.show("已移出项目", systemImage: "folder") } }
+        Task { if await data.setProject([ref], projectID: "") > 0 { toaster.show(String(localized: "已移出项目"), systemImage: "folder") } }
     }
 
     private func deleteItem(_ ref: ItemRef) {
@@ -297,7 +300,7 @@ struct ProjectDetailView: View {
             case .objective(let id): ok = await data.deleteObjective(id)
             }
             if ok {
-                toaster.show("已删除", systemImage: "trash")
+                toaster.show(String(localized: "已删除"), systemImage: "trash")
                 await data.loadProject(projectID)
             }
         }
@@ -307,13 +310,13 @@ struct ProjectDetailView: View {
         Task {
             if await data.deleteProject(projectID, deleteItems: items) {
                 router.pop()
-                toaster.show(items ? "已删除项目及内容" : "已删除项目", systemImage: "trash")
+                toaster.show(items ? String(localized: "已删除项目及内容") : String(localized: "已删除项目"), systemImage: "trash")
             }
         }
     }
 
     private func eventLine(_ e: Noted_V1_Event) -> String {
-        var s = Fmt.mdw(e.start) + (e.allDay ? " 全天" : " \(Fmt.hm(e.start))")
+        var s = e.allDay ? String(localized: "\(Fmt.mdw(e.start)) 全天") : "\(Fmt.mdw(e.start)) \(Fmt.hm(e.start))"
         if !e.location.isEmpty { s += " · \(e.location)" }
         return s
     }
@@ -358,7 +361,7 @@ private struct ProjectTaskRow: View {
         HStack(spacing: 10) {
             CheckButton(isOn: task.completed) {
                 let done = !task.completed
-                Task { if await data.setCompleted(task.id, done), done { toaster.show("已完成") } }
+                Task { if await data.setCompleted(task.id, done), done { toaster.show(String(localized: "已完成")) } }
             }
             .buttonStyle(.borderless)
             .padding(.horizontal, -10)

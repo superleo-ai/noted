@@ -45,7 +45,7 @@ final class WatchStore: NSObject, WCSessionDelegate {
 
     func perform(_ action: String, id: String) {
         guard WCSession.default.isReachable, !isolated else {
-            message = "手机不在身边"
+            message = String(localized: "手机不在身边")
             return
         }
         busy = true
@@ -56,14 +56,14 @@ final class WatchStore: NSObject, WCSessionDelegate {
             Task { @MainActor in self?.finished(data: data, error: error) }
         }
         let onError: @Sendable (Error) -> Void = { [weak self] _ in
-            Task { @MainActor in self?.finished(data: nil, error: "手机不在身边") }
+            Task { @MainActor in self?.finished(data: nil, error: String(localized: "手机不在身边")) }
         }
         WCSession.default.sendMessage(["action": action, "id": id], replyHandler: onReply, errorHandler: onError)
     }
 
     private func finished(data: Data?, error: String?) {
         busy = false
-        if let data, let s = SnapshotStore.decode(data) { apply(s); message = nil } else { message = error ?? "没有完成" }
+        if let data, let s = SnapshotStore.decode(data) { apply(s); message = nil } else { message = error ?? String(localized: "没有完成") }
     }
 
     func apply(_ s: Snapshot) {
@@ -164,7 +164,7 @@ struct GoalSection: View {
                 }
             }
         } header: {
-            Text("目标")
+            Text(String(localized: "title.goals", defaultValue: "目标"))
         }
     }
 }

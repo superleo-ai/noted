@@ -2,6 +2,18 @@ import XCTest
 @testable import Noted
 
 final class MarkdownEditTests: XCTestCase {
+    /// What an AI reply sends: bold next to CJK punctuation must not leave asterisks on screen.
+    func testInlineBoldLeavesNoAsterisks() {
+        for s in ["**优先级高｜尽快处理**", "1. **准备产品评审材料** — 今天 17:00 截止；", "这是**“引号”**里面",
+                  "建议**（重要）**先做", "a **bold** b"] {
+            let a = NoteMarkdownView.attributed(s)
+            XCTAssertFalse(String(a.characters).contains("*"), s)
+            XCTAssertTrue(a.runs.contains { $0.inlinePresentationIntent?.contains(.stronglyEmphasized) == true }, s)
+        }
+        XCTAssertEqual(String(NoteMarkdownView.attributed("建议**（重要）**先做").characters), "建议（重要）先做")
+        XCTAssertEqual(String(NoteMarkdownView.attributed("2 ** 3 等于 8").characters), "2 ** 3 等于 8", "a lone pair of asterisks stays")
+    }
+
     func testLinePrefixTogglesAndReplacesOtherPrefixes() {
         var r = MarkdownEdit.toggleLinePrefix("买菜", 1..<1, "- [ ] ")
         XCTAssertEqual(r.text, "- [ ] 买菜")

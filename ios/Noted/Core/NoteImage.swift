@@ -50,7 +50,7 @@ struct NoteImageView: View {
                 Spacer()
                 Text(Fmt.md(note.updateTime.date)).font(.system(size: 12, design: .monospaced)).foregroundStyle(p.ink2)
             }
-            Text(note.title.isEmpty ? "无标题" : note.title)
+            Text(note.title.isEmpty ? String(localized: "无标题") : note.title)
                 .font(.system(size: 28, weight: .bold)).foregroundStyle(p.ink).fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(MarkdownBlock.parse(note.content).enumerated()), id: \.offset) { _, b in block(b, p) }

@@ -10,7 +10,7 @@ extension AppData {
     /// call the person started says why, automatic ones (简报, 摘要) stay quiet.
     func aiIsPro(announce: Bool = false) -> Bool {
         if !session.aiLocked { return true }
-        if announce { toaster.show("AI 是 Noted Pro 的功能", systemImage: "lock.fill") }
+        if announce { toaster.show(String(localized: "AI 是 Noted Pro 的功能"), systemImage: "lock.fill") }
         return false
     }
 

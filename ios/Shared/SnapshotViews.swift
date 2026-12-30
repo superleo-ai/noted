@@ -6,16 +6,22 @@ extension Color {
     }
 }
 
+/// Clock times and numbers in the app's language; Chinese keeps "09:00" and "2.5".
 enum SnapFmt {
-    static func hm(_ d: Date) -> String {
-        let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: d)
+    static func hm(_ d: Date, locale: Locale = AppLanguage.locale) -> String {
+        if AppLanguage.isChinese(locale) { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: d) }
+        return d.formatted(Date.FormatStyle(locale: locale).hour().minute())
     }
-    static func number(_ v: Double) -> String { v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v) }
+    static func number(_ v: Double) -> String { number(v, locale: AppLanguage.locale) }
+    static func number(_ v: Double, locale: Locale) -> String {
+        if AppLanguage.isChinese(locale) { return v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v) }
+        return v.formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(locale))
+    }
 }
 
 /// The text a row shows in the time column: a clock time, or nothing for an undated task.
 func snapTime(_ i: Snapshot.Item) -> String {
-    if i.allDay { return "全天" }
+    if i.allDay { return String(localized: "全天") }
     guard let t = i.time else { return "" }
     return SnapFmt.hm(t)
 }
@@ -82,7 +88,7 @@ struct MediumSnapshotView: View {
                 ForEach(s.items.prefix(4)) { i in
                     HStack(spacing: 8) {
                         Text(snapTime(i)).font(.system(size: 11, weight: .medium, design: .monospaced))
-                            .foregroundStyle(Color(rgb: c.ink2)).frame(width: 38, alignment: .leading)
+                            .foregroundStyle(Color(rgb: c.ink2)).fixedSize().frame(minWidth: 38, alignment: .leading)
                         SnapMark(item: i, c: c)
                         Text(i.title).font(.system(size: 13, weight: .medium)).foregroundStyle(Color(rgb: c.ink)).lineLimit(1)
                     }
@@ -92,7 +98,7 @@ struct MediumSnapshotView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if !s.goals.isEmpty {
                 VStack(alignment: .leading, spacing: 9) {
-                    Text("目标").font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(Color(rgb: c.ink2))
+                    Text(String(localized: "title.goals", defaultValue: "目标")).font(.system(size: 11, weight: .medium, design: .monospaced)).foregroundStyle(Color(rgb: c.ink2))
                     ForEach(s.goals.prefix(3)) { g in
                         VStack(alignment: .leading, spacing: 3) {
                             HStack {
@@ -163,7 +169,7 @@ struct LockedView: View {
         VStack(alignment: .leading, spacing: 4) {
             Image(systemName: "lock.fill").font(.system(size: 14))
             Text("Noted Pro").font(.system(size: 13, weight: .semibold))
-            Text("订阅后显示小组件").font(.system(size: 11))
+            Text("开通 Noted Pro 后显示小组件").font(.system(size: 11))
         }
         .foregroundStyle(Color(rgb: c.ink2))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -201,7 +207,7 @@ struct PlanSmallView: View {
                 if !p.dims.isEmpty {
                     Text("本期 \(p.achieved)/\(p.dims.count) 项达标").font(.system(size: 11)).foregroundStyle(Color(rgb: c.ink2))
                 }
-                if let d = p.daysLeft { Text(d >= 0 ? "还有 \(d) 天" : "已过期").font(.system(size: 11)).foregroundStyle(Color(rgb: c.ink2)) }
+                if let d = p.daysLeft { Text(d >= 0 ? String(localized: "还有 \(d) 天") : String(localized: "widget.overdue", defaultValue: "已过期")).font(.system(size: 11)).foregroundStyle(Color(rgb: c.ink2)) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else {
@@ -226,7 +232,7 @@ struct PlanMediumView: View {
                     SnapProgress(value: p.percent, tint: Color(rgb: p.work ? c.work : c.life), track: Color(rgb: c.line))
                     Spacer(minLength: 0)
                     HStack(spacing: 6) {
-                        if let d = p.daysLeft { Text(d >= 0 ? "还有 \(d) 天" : "已过期").font(.system(size: 11)).foregroundStyle(Color(rgb: c.ink2)) }
+                        if let d = p.daysLeft { Text(d >= 0 ? String(localized: "还有 \(d) 天") : String(localized: "widget.overdue", defaultValue: "已过期")).font(.system(size: 11)).foregroundStyle(Color(rgb: c.ink2)) }
                         if p.offTrack { Text("落后进度").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(rgb: c.bad)) }
                     }
                 }
@@ -260,7 +266,7 @@ struct PlanRectangularView: View {
         if let p = s.featuredPlan {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(p.title) · \(snapPercent(p.percent))").font(.system(size: 11, weight: .medium, design: .monospaced))
-                Text(p.unit.isEmpty ? "本期 \(p.achieved)/\(p.dims.count) 项达标" : "\(snapMetric(p)) → \(SnapFmt.number(p.target))")
+                Text(p.unit.isEmpty ? String(localized: "本期 \(p.achieved)/\(p.dims.count) 项达标") : "\(snapMetric(p)) → \(SnapFmt.number(p.target))")
                     .font(.system(size: 14, weight: .semibold)).lineLimit(1)
                 ProgressView(value: min(max(p.percent, 0), 1))
             }

@@ -35,11 +35,11 @@ struct GoalResultTag: View {
 
     var body: some View {
         if goal.isAchieved {
-            InfoTag(text: "达标", tint: .success, background: Color.success.wash(0.13))
+            InfoTag(text: String(localized: "达标"), tint: .success, background: Color.success.wash(0.13))
         } else if goal.done == 0 {
-            InfoTag(text: "未做", tint: .danger, background: Color.danger.wash(0.12))
+            InfoTag(text: String(localized: "未做"), tint: .danger, background: Color.danger.wash(0.12))
         } else {
-            InfoTag(text: "差 \(Fmt.number(max(goal.goalTarget - goal.done, 0)))", tint: .danger, background: Color.danger.wash(0.12))
+            InfoTag(text: String(localized: "差 \(Fmt.number(max(goal.goalTarget - goal.done, 0)))"), tint: .danger, background: Color.danger.wash(0.12))
         }
     }
 }
@@ -52,9 +52,9 @@ enum ReviewWeek {
         let last = to.addingTimeInterval(-1)
         let c = Fmt.calendar
         let range = c.component(.month, from: from) == c.component(.month, from: last)
-            ? "\(Fmt.md(from)) – \(c.component(.day, from: last))日"
+            ? String(localized: "\(Fmt.md(from)) – \(c.component(.day, from: last))日")
             : "\(Fmt.md(from)) – \(Fmt.md(last))"
-        return "\(range) · 第 \(iso.component(.weekOfYear, from: from)) 周"
+        return String(localized: "\(range) · 第 \(iso.component(.weekOfYear, from: from)) 周")
     }
 
     /// Whether `d` falls in the current week.

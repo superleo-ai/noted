@@ -180,7 +180,7 @@ final class Session {
         defer { connecting = false }
         let h = host.trimmingCharacters(in: .whitespaces)
         guard !h.isEmpty, let p = Int(port) else {
-            connectError = "地址或端口不对"
+            connectError = String(localized: "地址或端口不对")
             return
         }
         do {
@@ -207,7 +207,7 @@ final class Session {
         let h = host.trimmingCharacters(in: .whitespaces)
         guard !h.isEmpty, let p = Int(port) else {
             connecting = false
-            connectError = "地址或端口不对"
+            connectError = String(localized: "地址或端口不对")
             return
         }
         do {
@@ -233,7 +233,7 @@ final class Session {
         let h = host.trimmingCharacters(in: .whitespaces)
         guard !h.isEmpty, let p = Int(port) else {
             connecting = false
-            connectError = "地址或端口不对"
+            connectError = String(localized: "地址或端口不对")
             return
         }
         do {
@@ -279,11 +279,11 @@ final class Session {
 private func describeSignIn(_ error: Error, signUp: Bool) -> String {
     guard let e = error as? RPCError else { return error.localizedDescription }
     switch e.code {
-    case .unauthenticated: return "邮箱或密码不对"
-    case .alreadyExists: return "这个邮箱已经注册过了"
-    case .resourceExhausted: return "尝试次数太多,请 10 分钟后再试"
-    case .failedPrecondition: return signUp ? "这台服务器不开放注册" : describe(error)
-    case .invalidArgument: return signUp ? "密码至少 8 位" : describe(error)
+    case .unauthenticated: return String(localized: "邮箱或密码不对")
+    case .alreadyExists: return String(localized: "这个邮箱已经注册过了")
+    case .resourceExhausted: return String(localized: "尝试次数太多,请 10 分钟后再试")
+    case .failedPrecondition: return signUp ? String(localized: "这台服务器不开放注册") : describe(error)
+    case .invalidArgument: return signUp ? String(localized: "密码至少 8 位") : describe(error)
     default: return describe(error)
     }
 }

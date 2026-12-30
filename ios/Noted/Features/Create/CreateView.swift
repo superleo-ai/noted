@@ -28,7 +28,7 @@ struct CreateView: View {
             if showsCapture {
                 Section {
                     if session.aiLocked {
-                        ProLockedRow(title: "提问、记一笔、拆成项目", detail: "AI 是 Noted Pro 的功能")
+                        ProLockedRow(title: String(localized: "提问、记一笔、拆成项目"), detail: String(localized: "AI 是 Noted Pro 的功能"))
                     } else {
                         CaptureBar(text: $capture, focus: $captureFocused) { text in
                             captureFocused = false
@@ -137,10 +137,10 @@ struct CreateView: View {
 
     private var placeholder: String {
         switch kind {
-        case .todo: "要做什么"
-        case .event: "日程标题"
-        case .project: "项目名称"
-        case .goal: "目标名称，如 健身"
+        case .todo: String(localized: "要做什么")
+        case .event: String(localized: "日程标题")
+        case .project: String(localized: "项目名称")
+        case .goal: String(localized: "目标名称，如 健身")
         }
     }
 
@@ -329,7 +329,7 @@ struct CreateView: View {
             DraftStore.clear(k)
             restored.remove(k)
             router.replaceTop(.project(made.id))
-            toaster.show("已添加项目")
+            toaster.show(String(localized: "已添加项目"))
 
         case .goal:
             guard await addGoal(d, title: title) else { return }
@@ -342,7 +342,7 @@ struct CreateView: View {
         restored.remove(k)
         titleFocused = false
         router.pop()
-        toaster.show("已添加\(k.label)")
+        toaster.show(String(localized: "已添加\(k.label)"))
     }
 
     /// A plain goal; or, with dimensions or a metric, an objective whose dimensions are goals
@@ -352,15 +352,15 @@ struct CreateView: View {
         var metricStart = 0.0, metricTarget = 0.0
         if d.hasMetric {
             guard !d.metricUnit.trimmedText.isEmpty, let s = d.metricStart.parsedNumber, let t = d.metricTarget.parsedNumber, s != t else {
-                toaster.error("填写指标的单位、当前值和目标值")
+                toaster.error(String(localized: "填写指标的单位、当前值和目标值"))
                 return false
             }
             metricStart = s; metricTarget = t
         }
         var single = Noted_V1_Goal()
         if d.dimensions.isEmpty {
-            guard let target = d.target.parsedNumber, target > 0 else { toaster.error("目标数要大于 0"); return false }
-            guard !d.serverUnit.isEmpty else { toaster.error("填写单位"); return false }
+            guard let target = d.target.parsedNumber, target > 0 else { toaster.error(String(localized: "目标数要大于 0")); return false }
+            guard !d.serverUnit.isEmpty else { toaster.error(String(localized: "填写单位")); return false }
             single.title = title
             single.period = d.period
             single.target = target
@@ -369,9 +369,9 @@ struct CreateView: View {
             single.space = d.space
             single.projectID = d.projectID
             if d.hasCounter {
-                guard let total = d.counterTarget.parsedNumber, total > 0 else { toaster.error("累计总数要大于 0"); return false }
+                guard let total = d.counterTarget.parsedNumber, total > 0 else { toaster.error(String(localized: "累计总数要大于 0")); return false }
                 single.counterTarget = total
-                single.counterUnit = d.counterUnit.trimmedText.isEmpty ? "次" : d.counterUnit.trimmedText
+                single.counterUnit = d.counterUnit.trimmedText.isEmpty ? String(localized: "次") : d.counterUnit.trimmedText
             }
             if !d.hasMetric { return await data.createGoal(single) != nil }
         }
@@ -382,7 +382,7 @@ struct CreateView: View {
         o.projectID = d.projectID
         o.startTime = .init(date: Date.now.startOfDay)
         if d.hasMetric {
-            o.metricName = d.metricName.trimmedText.isEmpty ? "指标" : d.metricName.trimmedText
+            o.metricName = d.metricName.trimmedText.isEmpty ? String(localized: "指标") : d.metricName.trimmedText
             o.metricUnit = d.metricUnit.trimmedText
             o.metricStart = metricStart
             o.metricTarget = metricTarget

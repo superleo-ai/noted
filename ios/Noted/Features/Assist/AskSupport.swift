@@ -45,11 +45,22 @@ enum AskText {
     /// "这周工作还有什么没做完?" reads as a question; "明天三点开会" does not.
     static func isQuestion(_ s: String) -> Bool {
         let t = s.trimmedText
-        if t.contains("?") || t.contains("？") { return true }
-        if ["吗", "呢", "么"].contains(where: { t.hasSuffix($0) }) { return true }
-        let starts = ["什么", "哪", "怎么", "为什么", "有没有", "是不是", "多少", "几", "谁", "how", "what", "when", "why"]
-        if starts.contains(where: { t.lowercased().hasPrefix($0) }) { return true }
-        let inside = ["有什么", "还有什么", "是什么", "怎么样", "多少", "几点", "几号", "哪些", "哪天", "哪里", "有哪", "多久"]
+        if t.contains("?") || t.contains("？") || t.contains("¿") { return true }
+        if ["吗", "呢", "么", "か", "까"].contains(where: { t.hasSuffix($0) }) { return true }
+        let starts = ["什么", "哪", "怎么", "为什么", "有没有", "是不是", "多少", "几", "谁"]
+        if starts.contains(where: { t.hasPrefix($0) }) { return true }
+        // Question words of the Latin-script languages, as the whole first word.
+        let words: Set<String> = [
+            "how", "what", "when", "why", "who", "where", "which", "whose",
+            "wie", "wann", "warum", "wer", "wo", "welche", "welcher", "welches", "wieso", "wieviel",
+            "comment", "quand", "pourquoi", "qui", "quel", "quelle", "quels", "quelles", "combien", "où",
+            "cosa", "quando", "perché", "chi", "dove", "quale", "quali", "quanto", "quanti",
+            "cómo", "qué", "cuándo", "quién", "dónde", "cuál", "cuánto", "cuántos",
+        ]
+        let first = t.lowercased().prefix { $0.isLetter }
+        if words.contains(String(first)) { return true }
+        let inside = ["有什么", "还有什么", "是什么", "怎么样", "多少", "几点", "几号", "哪些", "哪天", "哪里", "有哪", "多久",
+                      "何時", "どこ", "なぜ", "무엇", "언제", "어디", "어떻게"]
         return inside.contains { t.contains($0) }
     }
 
@@ -59,7 +70,12 @@ enum AskText {
         guard !isQuestion(t) else { return false }
         let parts = t.split(whereSeparator: { "、；;\n".contains($0) })
             .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-        return parts.count >= 2
+        if parts.count >= 2 { return true }
+        // Languages that list with commas: "visa, flights and a hotel" needs three items.
+        guard !t.contains(where: { ("\u{4E00}"..."\u{9FFF}").contains($0) }) else { return false }
+        let commas = t.split(whereSeparator: { ",，".contains($0) })
+            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        return commas.count >= 3
     }
 }
 
@@ -67,7 +83,14 @@ enum AskText {
 
 enum AskLabels {
     static func kind(_ k: String) -> String {
-        ["event": "日程", "task": "待办", "note": "笔记", "project": "项目", "goal": "目标", "objective": "目标"][k] ?? k
+        switch k {
+        case "event": String(localized: "日程")
+        case "task": String(localized: "待办")
+        case "note": String(localized: "笔记")
+        case "project": String(localized: "项目")
+        case "goal", "objective": String(localized: "目标")
+        default: k
+        }
     }
 
     /// What a tool name read: list_events → 日程, search_notes → 笔记.
@@ -76,9 +99,12 @@ enum AskLabels {
         // The agent's own end-of-turn signals, not reads.
         if n == "task_complete" || n == "task_blocked" { return nil }
         let map: [(String, String)] = [
-            ("event", "日程"), ("alarm", "日程"), ("task", "待办"), ("note", "笔记"), ("project", "项目"),
-            ("objective", "目标"), ("goal", "目标"), ("check_in", "打卡"), ("time", "时间记录"),
-            ("timer", "时间记录"), ("compass", "方向"), ("overview", "概览"), ("holiday", "节假日"),
+            ("event", String(localized: "日程")), ("alarm", String(localized: "日程")), ("task", String(localized: "待办")),
+            ("note", String(localized: "笔记")), ("project", String(localized: "项目")),
+            ("objective", String(localized: "目标")), ("goal", String(localized: "目标")),
+            ("check_in", String(localized: "打卡")), ("time", String(localized: "时间记录")),
+            ("timer", String(localized: "时间记录")), ("compass", String(localized: "方向")),
+            ("overview", String(localized: "概览")), ("holiday", String(localized: "节假日")),
         ]
         return map.first { n.contains($0.0) }?.1
     }
@@ -94,8 +120,7 @@ enum AskLabels {
         let times = r.references.filter(\.hasTime).map(\.time.date).sorted()
         if let a = times.first, let b = times.last {
             if a.isSameDay(as: b) { parts.append(Fmt.md(a)) }
-            else if Fmt.month(a) == Fmt.month(b) { parts.append("\(Fmt.md(a))–\(Calendar.current.component(.day, from: b))日") }
-            else { parts.append("\(Fmt.md(a))–\(Fmt.md(b))") }
+            else { parts.append(Fmt.mdRange(a, b)) }
         }
         return parts.joined(separator: " · ")
     }
@@ -108,14 +133,19 @@ enum AskLabels {
         }
         for op in p.operations {
             switch op.type {
-            case "create_project": add("个项目")
-            case "create_task": add("项待办")
-            case "create_event": add("个日程")
-            case "create_note": add("条笔记")
-            default: add("项改动")
+            case "create_project", "create_task", "create_event", "create_note": add(op.type)
+            default: add("")
             }
         }
-        return counts.map { "\($0.1) \($0.0)" }.joined(separator: " · ")
+        return counts.map { unit, n in
+            switch unit {
+            case "create_project": String(localized: "\(n) 个项目")
+            case "create_task": String(localized: "\(n) 项待办")
+            case "create_event": String(localized: "\(n) 个日程")
+            case "create_note": String(localized: "\(n) 条笔记")
+            default: String(localized: "\(n) 项改动")
+            }
+        }.joined(separator: " · ")
     }
 
     /// The accept button: 添加到日历 for one event, 创建项目和 3 项待办 for a whole plan.
@@ -124,26 +154,26 @@ enum AskLabels {
         let total = types.count
         if total == 1 {
             switch types[0] {
-            case "create_event": return { _ in "添加到日历" }
-            case "create_task": return { _ in "添加待办" }
-            case "create_note": return { _ in "保存笔记" }
-            case "create_project": return { _ in "创建项目" }
+            case "create_event": return { _ in String(localized: "添加到日历") }
+            case "create_task": return { _ in String(localized: "添加待办") }
+            case "create_note": return { _ in String(localized: "保存笔记") }
+            case "create_project": return { _ in String(localized: "创建项目") }
             default: break
             }
         }
         let tasks = types.filter { $0 == "create_task" }.count
         if types.contains("create_project"), tasks == total - 1 {
-            return { n in n == total ? "创建项目和 \(tasks) 项待办" : "创建所选 \(n) 项" }
+            return { n in n == total ? String(localized: "创建项目和 \(tasks) 项待办") : String(localized: "创建所选 \(n) 项") }
         }
-        return { n in "采纳 \(n) 项" }
+        return { n in String(localized: "采纳 \(n) 项") }
     }
 
     static func toast(_ p: Noted_V1_Proposal, count: Int) -> String {
         let types = p.operations.map(\.type)
-        if types.contains("create_project") { return "已创建项目" }
-        if types == ["create_event"] { return "已添加到日历" }
-        if types == ["create_task"] { return "已添加待办" }
-        return "已写入 \(count) 项"
+        if types.contains("create_project") { return String(localized: "已创建项目") }
+        if types == ["create_event"] { return String(localized: "已添加到日历") }
+        if types == ["create_task"] { return String(localized: "已添加待办") }
+        return String(localized: "已写入 \(count) 项")
     }
 }
 
@@ -215,29 +245,30 @@ enum AskFields {
         let f = op.args.fields
         func str(_ k: String) -> String { f[k]?.stringValue.trimmedText ?? "" }
         var rows: [(String, String)] = []
-        if !str("title").isEmpty { rows.append(("标题", str("title"))) }
+        let timeLabel = String(localized: "时间"), remindLabel = String(localized: "提醒"), spaceLabel = String(localized: "空间")
+        if !str("title").isEmpty { rows.append((String(localized: "标题"), str("title"))) }
         if op.type == "create_event" {
             if let s = date(str("start")) {
-                if f["all_day"]?.boolValue == true { rows.append(("时间", "\(Fmt.mdw(s)) 全天")) }
+                if f["all_day"]?.boolValue == true { rows.append((timeLabel, String(localized: "\(Fmt.mdw(s)) 全天"))) }
                 else if let e = date(str("end")), e > s {
-                    rows.append(("时间", e.isSameDay(as: s) ? "\(Fmt.mdw(s)) \(Fmt.hm(s))–\(Fmt.hm(e))" : "\(Fmt.mdw(s)) \(Fmt.hm(s)) – \(Fmt.mdw(e)) \(Fmt.hm(e))"))
-                } else { rows.append(("时间", "\(Fmt.mdw(s)) \(Fmt.hm(s))")) }
+                    rows.append((timeLabel, e.isSameDay(as: s) ? "\(Fmt.mdw(s)) \(Fmt.hmRange(s, e))" : "\(Fmt.mdw(s)) \(Fmt.hm(s)) – \(Fmt.mdw(e)) \(Fmt.hm(e))"))
+                } else { rows.append((timeLabel, "\(Fmt.mdw(s)) \(Fmt.hm(s))")) }
             }
-            if !str("location").isEmpty { rows.append(("地点", str("location"))) }
+            if !str("location").isEmpty { rows.append((String(localized: "地点"), str("location"))) }
             if case .numberValue(let m)? = f["remind_before_minutes"]?.kind {
-                rows.append(("提醒", m == 0 ? "开始时" : "提前 \(Fmt.duration(minutes: Int(m)))"))
+                rows.append((remindLabel, m == 0 ? String(localized: "开始时") : String(localized: "提前 \(Fmt.duration(minutes: Int(m)))")))
             }
         } else {
-            if let d = date(str("due")) { rows.append(("时间", d.minuteOfDay == 0 ? Fmt.mdw(d) : "\(Fmt.mdw(d)) \(Fmt.hm(d))")) }
-            if let r = date(str("remind_at")) { rows.append(("提醒", Fmt.dayTime(r))) }
+            if let d = date(str("due")) { rows.append((timeLabel, d.minuteOfDay == 0 ? Fmt.mdw(d) : "\(Fmt.mdw(d)) \(Fmt.hm(d))")) }
+            if let r = date(str("remind_at")) { rows.append((remindLabel, Fmt.dayTime(r))) }
         }
         switch str("space").lowercased() {
-        case "work": rows.append(("空间", "工作"))
-        case "life", "personal": rows.append(("空间", "个人"))
+        case "work": rows.append((spaceLabel, String(localized: "工作")))
+        case "life", "personal": rows.append((spaceLabel, String(localized: "个人")))
         default: break
         }
         let pid = str("project_id")
-        rows.append(("项目", data.projectTitle(pid) ?? "无"))
+        rows.append((String(localized: "项目"), data.projectTitle(pid) ?? String(localized: "无")))
         return rows
     }
 
@@ -279,18 +310,18 @@ struct AskSnapshot {
 struct AskCreated {
     var text: String
     var route: Route?
-    var openLabel = "打开"
+    var openLabel = String(localized: "打开")
 
     @MainActor static func find(since s: AskSnapshot, data: AppData, toast: String) -> AskCreated {
         if let p = data.projects.first(where: { !s.projects.contains($0.id) }) {
-            return AskCreated(text: "已创建 \(p.title)", route: .project(p.id), openLabel: "打开项目")
+            return AskCreated(text: String(localized: "已创建 \(p.title)"), route: .project(p.id), openLabel: String(localized: "打开项目"))
         }
         if let o = data.occurrences.first(where: { !s.events.contains($0.event.id) }) {
-            return AskCreated(text: "已添加 \(o.event.title)", route: .event(o.event.id, occurrence: o.start), openLabel: "打开日程")
+            return AskCreated(text: String(localized: "已添加 \(o.event.title)"), route: .event(o.event.id, occurrence: o.start), openLabel: String(localized: "打开日程"))
         }
         let tasks = data.tasks.filter { !s.tasks.contains($0.id) }
         if tasks.count == 1, let t = tasks.first {
-            return AskCreated(text: "已添加 \(t.title)", route: .todo(t.id), openLabel: "打开待办")
+            return AskCreated(text: String(localized: "已添加 \(t.title)"), route: .todo(t.id), openLabel: String(localized: "打开待办"))
         }
         return AskCreated(text: toast, route: nil)
     }

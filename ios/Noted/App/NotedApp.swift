@@ -47,7 +47,7 @@ struct NotedApp: App {
     private func open(_ url: URL) {
         guard let link = PairLink(url) else { return }
         guard session.api != nil else {
-            toaster.error("先登录 noted")
+            toaster.error(String(localized: "先登录 noted"))
             return
         }
         if let why = session.pairingMismatch(link.server) {

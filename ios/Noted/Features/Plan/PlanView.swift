@@ -13,7 +13,7 @@ struct PlanView: View {
             List { Group {
                 Section {
                     if projects.isEmpty {
-                        EmptyState(text: "没有进行中的项目")
+                        EmptyState(text: String(localized: "没有进行中的项目"))
                             .background(.white, in: RoundedRectangle(cornerRadius: 14))
                             .planCardRow()
                     }
@@ -21,7 +21,7 @@ struct PlanView: View {
                         ProjectCard(project: p).planCardRow()
                     }
                 } header: {
-                    SectionHeader("项目", action: "全部") { router.push(.projects) }
+                    SectionHeader(String(localized: "title.projects", defaultValue: "项目"), action: String(localized: "全部")) { router.push(.projects) }
                         .id("top")
                         .accessibilityIdentifier("plan-projects-all")
                 }
@@ -29,9 +29,9 @@ struct PlanView: View {
                 Section {
                     ForEach(goals, id: \.id) { GoalRow(goal: $0) }
                     ForEach(objectives, id: \.id) { ObjectiveRow(objective: $0) }
-                    if goals.isEmpty && objectives.isEmpty { EmptyState(text: "没有目标") }
+                    if goals.isEmpty && objectives.isEmpty { EmptyState(text: String(localized: "没有目标")) }
                 } header: {
-                    SectionHeader("目标", action: "全部") { router.push(.goals) }
+                    SectionHeader(String(localized: "title.goals", defaultValue: "目标"), action: String(localized: "全部")) { router.push(.goals) }
                         .accessibilityIdentifier("plan-goals-all")
                 }
             }.classicRowInsets() }

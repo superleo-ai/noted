@@ -95,14 +95,14 @@ struct FieldRow: View {
 /// `allowsNone` false the switch is hidden (an event always has a date).
 struct DateToggleRows: View {
     @Binding var date: Date?
-    var title = "日期"
+    var title = String(localized: "日期")
     var icon = "calendar"
     var tile: TileColor = .red
     var allowsNone = true
     /// Opens the calendar from outside (the 选择… chip).
     @Binding var expanded: Bool
 
-    init(date: Binding<Date?>, title: String = "日期", icon: String = "calendar", tile: TileColor = .red,
+    init(date: Binding<Date?>, title: String = String(localized: "日期"), icon: String = "calendar", tile: TileColor = .red,
          allowsNone: Bool = true, expanded: Binding<Bool> = .constant(false)) {
         _date = date; self.title = title; self.icon = icon; self.tile = tile; self.allowsNone = allowsNone; _expanded = expanded
     }
@@ -130,7 +130,7 @@ struct DateToggleRows: View {
                 }), displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .labelsHidden()
-                .environment(\.locale, Fmt.zh)
+                .environment(\.locale, Fmt.locale)
                 .environment(\.calendar, Fmt.calendar)
             }
         }
@@ -160,7 +160,7 @@ struct DateToggleRows: View {
 /// Off sets the time to 00:00 (a date-only task).
 struct TimeToggleRows: View {
     @Binding var date: Date
-    var title = "时间"
+    var title = String(localized: "时间")
     @State private var open = false
 
     var body: some View {
@@ -212,7 +212,7 @@ struct DateTimeRow: View {
             Spacer(minLength: 8)
             DatePicker("", selection: $date, displayedComponents: components)
                 .labelsHidden()
-                .environment(\.locale, Fmt.zh)
+                .environment(\.locale, Fmt.locale)
         }
     }
 }
@@ -227,7 +227,7 @@ struct ReminderPicker: View {
             ForEach(ReminderLead.allCases) { Text($0.label).tag($0) }
             if case .custom = lead { Text(lead.label).tag(lead) }
         } label: {
-            FieldLabel("提醒", icon: "bell", tile: .orange)
+            FieldLabel(String(localized: "提醒"), icon: "bell", tile: .orange)
         }
         .pickerStyle(.menu).tint(.secondaryText)
     }
@@ -248,7 +248,7 @@ struct RepeatPicker: View {
         })) {
             ForEach(RepeatRule.Frequency.allCases, id: \.self) { Text($0.label).tag($0) }
         } label: {
-            FieldLabel("重复", icon: "repeat", tile: .gray)
+            FieldLabel(String(localized: "重复"), icon: "repeat", tile: .gray)
         }
         .pickerStyle(.menu).tint(.secondaryText)
         if rule.frequency == .weekly {
@@ -274,7 +274,7 @@ struct WeekdayPicker: View {
                         .background(Circle().fill(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.fillTrack)))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("周\(Fmt.weekdayChar(d))")
+                .accessibilityLabel(Fmt.weekdayName(d))
                 .accessibilityAddTraits(on ? .isSelected : [])
                 if d != 1 { Spacer(minLength: 0) }
             }
@@ -290,7 +290,7 @@ struct PriorityPicker: View {
         Picker(selection: $priority) {
             ForEach(Noted_V1_Priority.choices, id: \.self) { Text($0.label).tag($0) }
         } label: {
-            FieldLabel("优先级", icon: "flag", tile: .rust)
+            FieldLabel(String(localized: "优先级"), icon: "flag", tile: .rust)
         }
         .pickerStyle(.menu).tint(.secondaryText)
     }
@@ -301,7 +301,7 @@ struct SpaceSegmentRow: View {
     @Binding var space: Noted_V1_Space
     var body: some View {
         HStack {
-            FieldLabel("空间", icon: "person", tile: .graphite)
+            FieldLabel(String(localized: "空间"), icon: "person", tile: .graphite)
             Spacer(minLength: 8)
             SpaceSegment(space: $space).frame(width: 132)
         }
@@ -339,7 +339,7 @@ struct ProjectPicker: View {
                 Label { Text(p.title) } icon: { Image(uiImage: .dot(p.space.tint)) }.tag(p.id)
             }
         } label: {
-            FieldLabel("项目", icon: "folder", tile: .teal)
+            FieldLabel(String(localized: "项目"), icon: "folder", tile: .teal)
         }
         .pickerStyle(.menu).tint(.secondaryText)
     }
@@ -348,7 +348,7 @@ struct ProjectPicker: View {
 /// A multi-line text field for 备注, at least ~3 lines tall.
 struct NotesField: View {
     @Binding var text: String
-    var placeholder = "备注"
+    var placeholder = String(localized: "备注")
     var body: some View {
         TextField(placeholder, text: $text, axis: .vertical)
             .lineLimit(3...12)

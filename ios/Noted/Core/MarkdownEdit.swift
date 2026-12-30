@@ -162,7 +162,7 @@ enum MarkdownEdit {
     /// `[@title](noted://kind/id)`: a plain Markdown link, so it survives export and other clients.
     static func referenceLink(title: String, kind: String, id: String) -> String {
         var t = title.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\n", with: " ")
-        if t.isEmpty { t = "无标题" }
+        if t.isEmpty { t = String(localized: "无标题") }
         for c in ["\\", "[", "]", "*", "_", "`"] { t = t.replacingOccurrences(of: c, with: "\\" + c) }
         let safe = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_.~"))
         return "[@\(t)](noted://\(kind)/\(id.addingPercentEncoding(withAllowedCharacters: safe) ?? id))"

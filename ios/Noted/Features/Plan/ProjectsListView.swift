@@ -15,7 +15,7 @@ struct ProjectsListView: View {
         let list = tab == .active ? data.activeProjects : data.archivedProjects
         List { Group {
             Section {
-                Picker("项目", selection: $tab) {
+                Picker(String(localized: "title.projects", defaultValue: "项目"), selection: $tab) {
                     Text("进行中").tag(Shelf.active)
                     Text("已归档").tag(Shelf.archived)
                 }
@@ -25,7 +25,7 @@ struct ProjectsListView: View {
             }
             Section {
                 if list.isEmpty {
-                    EmptyState(text: tab == .active ? "没有进行中的项目" : "没有已归档的项目")
+                    EmptyState(text: tab == .active ? String(localized: "没有进行中的项目") : String(localized: "没有已归档的项目"))
                         .background(.white, in: RoundedRectangle(cornerRadius: 14))
                         .planCardRow()
                 }
@@ -49,7 +49,7 @@ struct ProjectsListView: View {
         }.classicRowInsets() }
         .listStyle(.insetGrouped)
         .refreshable { await data.refreshProjects() }
-        .navigationTitle("项目")
+        .navigationTitle(String(localized: "title.projects", defaultValue: "项目"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { router.push(.create(CreateSpec(kind: .project, space: session.mode.space))) } label: {
@@ -69,13 +69,13 @@ struct ProjectsListView: View {
 
     private func archive(_ p: Noted_V1_Project) {
         let on = !p.archived
-        Task { if await data.setArchived(project: p.id, on) { toaster.show(on ? "已归档" : "已取消归档", systemImage: "archivebox") } }
+        Task { if await data.setArchived(project: p.id, on) { toaster.show(on ? String(localized: "已归档") : String(localized: "已取消归档"), systemImage: "archivebox") } }
     }
 
     private func delete(_ p: Noted_V1_Project, items: Bool) {
         Task {
             if await data.deleteProject(p.id, deleteItems: items) {
-                toaster.show(items ? "已删除项目及内容" : "已删除项目", systemImage: "trash")
+                toaster.show(items ? String(localized: "已删除项目及内容") : String(localized: "已删除项目"), systemImage: "trash")
             }
         }
     }

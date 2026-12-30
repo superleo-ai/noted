@@ -188,7 +188,7 @@ struct TimedItemsLayer: View {
                     .buttonStyle(BlockPressStyle())
                     .frame(width: w, height: compact ? 18 : 22)
                     .offset(x: left, y: y)
-                    .accessibilityLabel("待办 \(t.title)，\(Fmt.hm(t.dueTime.date))\(t.completed ? "，已完成" : "")")
+                    .accessibilityLabel(t.completed ? "待办 \(t.title)，\(Fmt.hm(t.dueTime.date))，已完成" : "待办 \(t.title)，\(Fmt.hm(t.dueTime.date))")
                     .accessibilityIdentifier("todo-block-\(t.id)")
             }
         }
@@ -292,7 +292,7 @@ private struct EventDeleteConfirmation: ViewModifier {
 
     func body(content: Content) -> some View {
         content.confirmationDialog(
-            event.map { "删除“\($0.title)”？" } ?? "",
+            event.map { String(localized: "删除“\($0.title)”？") } ?? "",
             isPresented: Binding(get: { event != nil }, set: { if !$0 { event = nil } }),
             titleVisibility: .visible,
             presenting: event
@@ -300,7 +300,7 @@ private struct EventDeleteConfirmation: ViewModifier {
             Button(e.rrule.isEmpty ? "删除日程" : "删除整个重复日程", role: .destructive) {
                 Task {
                     if await data.deleteEvent(e.id) {
-                        toaster.show("已删除", systemImage: "trash")
+                        toaster.show(String(localized: "已删除"), systemImage: "trash")
                         onDeleted()
                     }
                 }

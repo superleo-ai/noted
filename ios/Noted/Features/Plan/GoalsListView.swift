@@ -24,7 +24,7 @@ struct GoalsListView: View {
                 CompassCard().planCardRow()
             }
             Section {
-                if goals.isEmpty && objectives.isEmpty { EmptyState(text: "没有目标") }
+                if goals.isEmpty && objectives.isEmpty { EmptyState(text: String(localized: "没有目标")) }
                 ForEach(goals, id: \.id) { g in
                     GoalRow(goal: g)
                         .swipeActions(edge: .trailing) {
@@ -47,7 +47,7 @@ struct GoalsListView: View {
         }.classicRowInsets() }
         .listStyle(.insetGrouped)
         .refreshable { await data.refreshGoals() }
-        .navigationTitle("目标")
+        .navigationTitle(String(localized: "title.goals", defaultValue: "目标"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { router.push(.create(CreateSpec(kind: .goal, space: session.mode.space))) } label: {
@@ -63,7 +63,7 @@ struct GoalsListView: View {
                 Task {
                     let ok: Bool
                     if p.isObjective { ok = await data.deleteObjective(p.id) } else { ok = await data.deleteGoal(p.id) }
-                    if ok { toaster.show("已删除", systemImage: "trash") }
+                    if ok { toaster.show(String(localized: "已删除"), systemImage: "trash") }
                 }
             }
             Button("取消", role: .cancel) {}

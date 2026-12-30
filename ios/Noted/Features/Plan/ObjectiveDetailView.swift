@@ -25,12 +25,12 @@ struct ObjectiveDetailView: View {
             if let o = data.objective(objectiveID) {
                 content(o)
             } else if loaded {
-                List { Group { Section { EmptyState(text: "目标已删除") } }.classicRowInsets() }
+                List { Group { Section { EmptyState(text: String(localized: "目标已删除")) } }.classicRowInsets() }
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationTitle(data.objective(objectiveID)?.title ?? "目标")
+        .navigationTitle(data.objective(objectiveID)?.title ?? String(localized: "目标"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await load()
@@ -73,8 +73,8 @@ struct ObjectiveDetailView: View {
                         done: achieved,
                         value: Fmt.number(done),
                         total: Fmt.number(total),
-                        caption: dims.first?.period.current ?? "本周",
-                        buttonTitle: achieved ? "本期已达成 · 再记一次" : "打卡",
+                        caption: dims.first?.period.current ?? String(localized: "本周"),
+                        buttonTitle: achieved ? String(localized: "本期已达成 · 再记一次") : String(localized: "打卡"),
                         buttonIcon: achieved ? "checkmark" : "plus",
                         days: PlanSevenDayDots.days(from: dims.map(\.progress.recent))
                     ) {
@@ -84,14 +84,14 @@ struct ObjectiveDetailView: View {
                 }
                 Section {
                     HStack(spacing: 12) {
-                        PlanStatTile(title: "连续达成") {
+                        PlanStatTile(title: String(localized: "连续达成")) {
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
                                 Image(systemName: "flame.fill").font(.system(size: 17)).foregroundStyle(.warning)
                                 Text("\(o.streak)").font(.system(size: 22, weight: .bold)).foregroundStyle(.warning).monospacedDigit()
-                                Text(dims.first?.period.unitName ?? "周").font(.subheadline).foregroundStyle(.secondaryText)
+                                Text((dims.first?.period ?? .week).unitName(Int(o.streak))).font(.subheadline).foregroundStyle(.secondaryText)
                             }
                         }
-                        PlanStatTile(title: "本月") {
+                        PlanStatTile(title: String(localized: "本月")) {
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
                                 Text(Fmt.number(month)).font(.system(size: 22, weight: .bold)).monospacedDigit()
                                 Text("次").font(.subheadline).foregroundStyle(.secondaryText)
@@ -111,10 +111,10 @@ struct ObjectiveDetailView: View {
                         Button { removeMilestone(m, from: o) } label: { Label("删除", systemImage: "trash") }.tint(.danger)
                     }
                 }
-                PlanAddRow(title: "添加里程碑", systemImage: "flag") { addMilestone = true }
+                PlanAddRow(title: String(localized: "添加里程碑"), systemImage: "flag") { addMilestone = true }
                     .accessibilityIdentifier("objective-add-milestone")
             } header: {
-                SectionLabel(o.milestones.isEmpty ? "里程碑" : "里程碑 \(o.milestonesSummary)")
+                SectionLabel(o.milestones.isEmpty ? String(localized: "里程碑") : String(localized: "里程碑 \(o.milestonesSummary)"))
             }
 
             Section {
@@ -124,30 +124,30 @@ struct ObjectiveDetailView: View {
                             Button { deletingDim = g } label: { Label("删除", systemImage: "trash") }.tint(.danger)
                         }
                 }
-                PlanAddRow(title: "添加维度") { addDim = true }
+                PlanAddRow(title: String(localized: "添加维度")) { addDim = true }
                     .accessibilityIdentifier("objective-add-dimension")
-            } header: { SectionLabel("维度") }
+            } header: { SectionLabel(String(localized: "维度")) }
 
             if o.hasMetric {
                 Section {
                     MetricCard(objective: o, readings: readings) { addReading = true }
                         .planCardRow(bottom: 0)
-                } header: { SectionLabel("指标") }
+                } header: { SectionLabel(String(localized: "指标")) }
                 if !readings.isEmpty {
                     Section {
                         ForEach(Array(readings.enumerated().reversed()), id: \.element.id) { i, r in
                             ReadingRow(objective: o, reading: r, previous: i > 0 ? readings[i - 1] : nil)
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     Button(role: .destructive) {
-                                        Task { if await data.deleteMeasurement(r.id, objectiveID: objectiveID) { toaster.show("已删除", systemImage: "trash") } }
+                                        Task { if await data.deleteMeasurement(r.id, objectiveID: objectiveID) { toaster.show(String(localized: "已删除"), systemImage: "trash") } }
                                     } label: { Label("删除", systemImage: "trash") }
                                 }
                         }
-                    } header: { SectionLabel("记录") }
+                    } header: { SectionLabel(String(localized: "section.log", defaultValue: "记录")) }
                 }
             } else {
                 Section {
-                    PlanAddRow(title: "添加指标", systemImage: "chart.xyaxis.line") { addMetric = true }
+                    PlanAddRow(title: String(localized: "添加指标"), systemImage: "chart.xyaxis.line") { addMetric = true }
                         .accessibilityIdentifier("objective-add-metric")
                 }
             }
@@ -179,7 +179,7 @@ struct ObjectiveDetailView: View {
                 Task {
                     if await data.deleteObjective(objectiveID) {
                         router.pop()
-                        toaster.show("已删除", systemImage: "trash")
+                        toaster.show(String(localized: "已删除"), systemImage: "trash")
                     }
                 }
             }
@@ -190,7 +190,7 @@ struct ObjectiveDetailView: View {
         .confirmationDialog("删除维度？", isPresented: Binding(get: { deletingDim != nil }, set: { if !$0 { deletingDim = nil } }),
                             titleVisibility: .visible, presenting: deletingDim) { g in
             Button("删除维度", role: .destructive) {
-                Task { if await data.deleteGoal(g.id) { toaster.show("已删除", systemImage: "trash") } }
+                Task { if await data.deleteGoal(g.id) { toaster.show(String(localized: "已删除"), systemImage: "trash") } }
             }
             Button("取消", role: .cancel) {}
         } message: { g in
@@ -202,17 +202,17 @@ struct ObjectiveDetailView: View {
                     var g = Noted_V1_Goal()
                     g.title = title; g.period = period; g.target = Double(target); g.unit = "times"
                     g.objectiveID = objectiveID; g.space = o.space
-                    if await data.createGoal(g) != nil { toaster.show("已添加维度") }
+                    if await data.createGoal(g) != nil { toaster.show(String(localized: "已添加维度")) }
                 }
             }
         }
         .sheet(isPresented: $addReading) {
-            PlanNumberSheet(title: "记一次\(o.metricName.isEmpty ? "指标" : o.metricName)",
-                            caption: "\(o.metricUnit) · 今天",
+            PlanNumberSheet(title: String(localized: "记一次\(o.metricName.isEmpty ? String(localized: "指标") : o.metricName)"),
+                            caption: String(localized: "\(o.metricUnit) · 今天"),
                             initial: readings.last?.value ?? (o.metricStart > 0 ? o.metricStart : nil)) { v in
                 Task {
                     if await data.recordMeasurement(objectiveID, value: v) != nil {
-                        toaster.show("已记录 \(PlanFmt.value(v)) \(o.metricUnit)")
+                        toaster.show(String(localized: "已记录 \(PlanFmt.value(v)) \(o.metricUnit)"))
                     }
                 }
             }
@@ -225,7 +225,7 @@ struct ObjectiveDetailView: View {
                     if let due { m.dueTime = .init(date: due) }
                     var next = o
                     next.milestones.append(m)
-                    if await data.updateObjective(next, fields: ["milestones"]) != nil { toaster.show("已添加里程碑") }
+                    if await data.updateObjective(next, fields: ["milestones"]) != nil { toaster.show(String(localized: "已添加里程碑")) }
                 }
             }
         }
@@ -236,7 +236,7 @@ struct ObjectiveDetailView: View {
                     m.metricName = name; m.metricUnit = unit; m.metricStart = start; m.metricTarget = target
                     guard await data.updateObjective(m, fields: ["metric_name", "metric_unit", "metric_start", "metric_target"]) != nil else { return }
                     _ = await data.recordMeasurement(objectiveID, value: start)
-                    toaster.show("已添加指标")
+                    toaster.show(String(localized: "已添加指标"))
                 }
             }
         }
@@ -245,7 +245,7 @@ struct ObjectiveDetailView: View {
             MinutesCheckInSheet(goal: g) { minutes, count in
                 Task {
                     if await data.checkIn(g.id, amount: Double(minutes), count: count) != nil {
-                        toaster.show("\(o.title) · \(g.title) +\(minutes) 分钟")
+                        toaster.show(String(localized: "\(o.title) · \(g.title) +\(minutes) 分钟"))
                     }
                 }
             }
@@ -256,12 +256,12 @@ struct ObjectiveDetailView: View {
     private func removeMilestone(_ m: Noted_V1_Milestone, from o: Noted_V1_Objective) {
         var next = o
         next.milestones.removeAll { $0.id == m.id }
-        Task { if await data.updateObjective(next, fields: ["milestones"]) != nil { toaster.show("已删除", systemImage: "trash") } }
+        Task { if await data.updateObjective(next, fields: ["milestones"]) != nil { toaster.show(String(localized: "已删除"), systemImage: "trash") } }
     }
 
     private func subtitle(_ o: Noted_V1_Objective) -> String {
         var parts = o.goals.map { "\($0.title) \($0.planRule)" }
-        if o.hasDueTime { parts.append("截止 \(Fmt.md(o.dueTime.date))") }
+        if o.hasDueTime { parts.append(String(localized: "截止 \(Fmt.md(o.dueTime.date))")) }
         return parts.joined(separator: " · ")
     }
 
@@ -297,7 +297,8 @@ private struct DimensionRow: View {
                     GoalRing(fraction: goal.fraction, done: goal.isAchieved)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(goal.title).lineLimit(1)
-                        Text("\(Fmt.number(goal.done))/\(Fmt.number(goal.goalTarget))\(goal.isMinutes ? " 分钟" : "") \(goal.period.current)")
+                        Text(goal.isMinutes ? String(localized: "\(Fmt.number(goal.done))/\(Fmt.number(goal.goalTarget)) 分钟 \(goal.period.current)")
+                                            : "\(Fmt.number(goal.done))/\(Fmt.number(goal.goalTarget)) \(goal.period.current)")
                             .font(.footnote).foregroundStyle(.secondaryText).monospacedDigit()
                     }
                     Spacer(minLength: 0)
@@ -404,7 +405,7 @@ private struct MetricCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(o.metricName.isEmpty ? "指标" : o.metricName).font(.footnote).foregroundStyle(.secondaryText)
+                    Text(o.metricName.isEmpty ? String(localized: "指标") : o.metricName).font(.footnote).foregroundStyle(.secondaryText)
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
                         Text(PlanFmt.value(current)).font(.system(size: 34, weight: .bold, design: .monospaced))
                         Text(o.metricUnit).font(.system(size: 20, weight: .semibold)).foregroundStyle(.secondaryText)
@@ -441,9 +442,9 @@ private struct MetricCard: View {
 
     private func changeText(_ change: Double, down: Bool) -> String {
         let unit = objective.metricUnit
-        if change == 0 { return "持平" }
-        if change < 0 { return "已减 \(PlanFmt.value(-change)) \(unit)" }
-        return "增加 \(PlanFmt.value(change)) \(unit)"
+        if change == 0 { return String(localized: "持平") }
+        if change < 0 { return String(localized: "已减 \(PlanFmt.value(-change)) \(unit)") }
+        return String(localized: "增加 \(PlanFmt.value(change)) \(unit)")
     }
 }
 
@@ -538,7 +539,7 @@ private struct AddDimensionSheet: View {
                 }
                 Section {
                     HStack {
-                        Text("目标 ") + Text("\(target)").bold().monospacedDigit() + Text(" 次")
+                        Text("目标 \(Text("\(target)").bold().monospacedDigit()) 次")
                         Spacer()
                         CompactStepper(onMinus: { target = max(1, target - 1) }, onPlus: { target += 1 })
                     }
@@ -632,10 +633,10 @@ private struct AddMetricSheet: View {
         NavigationStack {
             List { Group {
                 Section {
-                    row("名称", "体重", $name).focused($focused)
-                    row("单位", "kg", $unit)
-                    row("当前", "80", $start, decimal: true)
-                    row("目标", "75", $target, decimal: true)
+                    row(String(localized: "名称"), String(localized: "体重"), $name).focused($focused)
+                    row(String(localized: "单位"), "kg", $unit)
+                    row(String(localized: "当前"), "80", $start, decimal: true)
+                    row(String(localized: "目标"), "75", $target, decimal: true)
                 }
             }.classicRowInsets() }
             .navigationTitle("添加指标")

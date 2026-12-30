@@ -33,7 +33,7 @@ struct NotesScreen: View {
                 withAnimation { proxy.scrollTo("top", anchor: .top) }
             }
         }
-        .navigationTitle("笔记")
+        .navigationTitle(String(localized: "title.notes", defaultValue: "笔记"))
         // .always would force an inline title; the drawer shows the field under the large title.
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "搜索")
         .modifier(MeaningScope(enabled: session.aiChat, scope: $scope))
@@ -71,7 +71,7 @@ struct NotesScreen: View {
         if !tags.isEmpty {
             Section {
                 ChipRow {
-                    Chip(title: "全部", isOn: tag == nil) { tag = nil }
+                    Chip(title: String(localized: "全部"), isOn: tag == nil) { tag = nil }
                         .accessibilityIdentifier("notes-tag-all")
                     ForEach(tags, id: \.self) { t in
                         Chip(title: "#\(t)", isOn: tag == t) { tag = tag == t ? nil : t }
@@ -108,7 +108,7 @@ struct NotesScreen: View {
                 if !data.isLoaded {
                     ProgressView().frame(maxWidth: .infinity).padding(.vertical, 22)
                 } else {
-                    EmptyState(text: trimmed.isEmpty ? (tag == nil ? "没有笔记" : "没有 #\(tag!) 的笔记") : "没有找到“\(trimmed)”")
+                    EmptyState(text: trimmed.isEmpty ? (tag == nil ? String(localized: "没有笔记") : String(localized: "没有 #\(tag!) 的笔记")) : String(localized: "没有找到“\(trimmed)”"))
                 }
             }
         } else {
@@ -120,13 +120,13 @@ struct NotesScreen: View {
                 Section {
                     rows(pinned)
                 } header: {
-                    SectionLabel("置顶", systemImage: "pin")
+                    SectionLabel(String(localized: "置顶"), systemImage: "pin")
                 }
             }
             let groups: [(String, [Noted_V1_Note])] = [
-                ("今天", rest.filter { $0.updateTime.date >= today }),
-                ("过去 7 天", rest.filter { $0.updateTime.date < today && $0.updateTime.date >= weekAgo }),
-                ("更早", rest.filter { $0.updateTime.date < weekAgo }),
+                (String(localized: "今天"), rest.filter { $0.updateTime.date >= today }),
+                (String(localized: "过去 7 天"), rest.filter { $0.updateTime.date < today && $0.updateTime.date >= weekAgo }),
+                (String(localized: "更早"), rest.filter { $0.updateTime.date < weekAgo }),
             ]
             ForEach(groups, id: \.0) { title, xs in
                 if !xs.isEmpty {
@@ -143,7 +143,7 @@ struct NotesScreen: View {
             if let hits = semanticHits {
                 let shown = tag.map { t in hits.filter { $0.tags.contains(t) } } ?? hits
                 if shown.isEmpty {
-                    EmptyState(text: "没有找到“\(trimmed)”")
+                    EmptyState(text: String(localized: "没有找到“\(trimmed)”"))
                 } else {
                     rows(shown)
                 }
@@ -151,7 +151,7 @@ struct NotesScreen: View {
                 ProgressView().frame(maxWidth: .infinity).padding(.vertical, 22)
             }
         } header: {
-            SectionLabel("按含义")
+            SectionLabel(String(localized: "按含义"))
         }
     }
 
@@ -198,7 +198,7 @@ struct NotesScreen: View {
     private func togglePin(_ n: Noted_V1_Note) async {
         let on = !n.pinned
         if await data.setPinned(note: n.id, on) {
-            toaster.show(on ? "已置顶" : "已取消置顶", systemImage: on ? "pin" : "pin.slash")
+            toaster.show(on ? String(localized: "已置顶") : String(localized: "已取消置顶"), systemImage: on ? "pin" : "pin.slash")
         }
     }
 
@@ -207,7 +207,7 @@ struct NotesScreen: View {
         NoteDrafts.clear(n.id)
         if await data.deleteNote(n.id) {
             semanticHits?.removeAll { $0.id == n.id }
-            toaster.show("已删除", systemImage: "trash")
+            toaster.show(String(localized: "已删除"), systemImage: "trash")
         }
     }
 }
@@ -241,7 +241,7 @@ struct NoteListRow: View {
                 .foregroundStyle(note.title.isEmpty ? AnyShapeStyle(.secondaryText) : AnyShapeStyle(.primary))
                 .lineLimit(1)
             let preview = NoteText.preview(note.content)
-            Text(preview.isEmpty ? "无内容" : preview)
+            Text(preview.isEmpty ? String(localized: "无内容") : preview)
                 .font(.subheadline)
                 .foregroundStyle(.secondaryText)
                 .lineLimit(2)

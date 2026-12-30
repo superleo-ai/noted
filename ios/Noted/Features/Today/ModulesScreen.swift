@@ -72,7 +72,7 @@ struct ModulesScreen: View {
                 .accessibilityIdentifier("modules-mode")
             }
         } header: {
-            SectionLabel("正在编辑 · 今天")
+            SectionLabel(String(localized: "正在编辑 · 今天"))
         }
     }
 
@@ -81,7 +81,7 @@ struct ModulesScreen: View {
             ForEach(modules) { m in moduleRow(m) }
                 .onMove(perform: isPro ? { from, to in move(from, to) } : nil)
         } header: {
-            SectionLabel(isPro ? "拖动排序 · 关掉的不显示" : "默认布局")
+            SectionLabel(isPro ? String(localized: "拖动排序 · 关掉的不显示") : String(localized: "默认布局"))
         }
     }
 

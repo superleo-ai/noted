@@ -73,11 +73,11 @@ enum AccentChoice: UInt32, CaseIterable, Identifiable, Sendable {
     var color: Color { Color(hex: rawValue) }
     var label: String {
         switch self {
-        case .blue: "蓝色"
-        case .rust: "陶土"
-        case .pine: "松绿"
-        case .teal: "青色"
-        case .graphite: "石墨"
+        case .blue: String(localized: "蓝色")
+        case .rust: String(localized: "陶土")
+        case .pine: String(localized: "松绿")
+        case .teal: String(localized: "青色")
+        case .graphite: String(localized: "石墨")
         }
     }
 }

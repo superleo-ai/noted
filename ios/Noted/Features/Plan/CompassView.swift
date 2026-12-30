@@ -16,10 +16,10 @@ struct CompassCard: View {
                     Spacer()
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                 }
-                CompassLine(label: "拒绝的生活", text: c?.antiVision ?? "")
-                CompassLine(label: "正在建造", text: c?.vision ?? "")
-                CompassLine(label: "我是那种……的人", text: c?.identity ?? "")
-                CompassLine(label: "不牺牲", text: (c?.constraints ?? []).joined(separator: " · "))
+                CompassLine(label: String(localized: "拒绝的生活"), text: c?.antiVision ?? "")
+                CompassLine(label: String(localized: "正在建造"), text: c?.vision ?? "")
+                CompassLine(label: String(localized: "我是那种……的人"), text: c?.identity ?? "")
+                CompassLine(label: String(localized: "不牺牲"), text: (c?.constraints ?? []).joined(separator: " · "))
             }
             .card()
         }
@@ -63,13 +63,13 @@ struct CompassEditView: View {
             List { Group {
                 Section {
                     TextField("一句话", text: $antiVision, axis: .vertical).accessibilityIdentifier("compass-anti")
-                } header: { SectionLabel("拒绝的生活") }
+                } header: { SectionLabel(String(localized: "拒绝的生活")) }
                 Section {
                     TextField("一句话", text: $vision, axis: .vertical).accessibilityIdentifier("compass-vision")
-                } header: { SectionLabel("正在建造") }
+                } header: { SectionLabel(String(localized: "正在建造")) }
                 Section {
                     TextField("我是那种……的人", text: $identity, axis: .vertical).accessibilityIdentifier("compass-identity")
-                } header: { SectionLabel("我是那种……的人") }
+                } header: { SectionLabel(String(localized: "我是那种……的人")) }
                 Section {
                     ForEach(constraints.indices, id: \.self) { i in
                         TextField("不牺牲", text: $constraints[i], axis: .vertical)
@@ -79,7 +79,7 @@ struct CompassEditView: View {
                         Label("添加", systemImage: "plus.circle.fill")
                     }
                     .accessibilityIdentifier("compass-add-constraint")
-                } header: { SectionLabel("不牺牲") }
+                } header: { SectionLabel(String(localized: "不牺牲")) }
             }.classicRowInsets() }
             .listStyle(.insetGrouped)
             .contentMargins(.top, 0, for: .scrollContent)
@@ -88,7 +88,7 @@ struct CompassEditView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }.plainBar()
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { save() }
+                    Button(String(localized: "action.done", defaultValue: "完成")) { save() }
                         .disabled(saving)
                         .accessibilityIdentifier("compass-save")
                 }.plainBar()

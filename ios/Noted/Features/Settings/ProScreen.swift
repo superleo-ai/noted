@@ -10,16 +10,16 @@ struct ProScreen: View {
 
     /// 功能 · 免费 · Pro. The free rows are not gated anywhere in the app.
     static let features: [(String, Bool)] = [
-        ("内置主题（日光、纸本、苔绿）", true),
-        ("多设备同步", true),
-        ("接入 AI 助手（MCP）", true),
-        ("无限项目与目标", true),
-        ("导出全部数据", true),
-        ("AI 提问与一句话拆成项目", false),
-        ("AI 今日简报、笔记摘要与标签、提取待办", false),
-        ("自定义主题与配色", false),
-        ("自定义概览页模块与顺序", false),
-        ("桌面与锁屏小组件", false),
+        (String(localized: "内置主题（日光、纸本、苔绿）"), true),
+        (String(localized: "多设备同步"), true),
+        (String(localized: "接入 AI 助手（MCP）"), true),
+        (String(localized: "无限项目与目标"), true),
+        (String(localized: "导出全部数据"), true),
+        (String(localized: "AI 提问与一句话拆成项目"), false),
+        (String(localized: "AI 今日简报、笔记摘要与标签、提取待办"), false),
+        (String(localized: "自定义主题与配色"), false),
+        (String(localized: "自定义概览页模块与顺序"), false),
+        (String(localized: "桌面与锁屏小组件"), false),
     ]
 
     var body: some View {
@@ -35,7 +35,7 @@ struct ProScreen: View {
                         .padding(.bottom, 8)
                         .accessibilityHidden(true)
                     Text("Noted Pro").font(.largeTitle.weight(.bold))
-                    Text(pro.isPro ? "已开通，感谢支持" : "一次买断，永久使用")
+                    Text(pro.isPro ? String(localized: "已开通，感谢支持") : String(localized: "一次买断，永久使用"))
                         .foregroundStyle(.secondaryText)
                 }
                 .frame(maxWidth: .infinity)
@@ -60,7 +60,7 @@ struct ProScreen: View {
                         mark(true).frame(width: 48)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(f.1 ? "\(f.0)，免费" : "\(f.0)，Pro")
+                    .accessibilityLabel(f.1 ? String(localized: "\(f.0)，免费") : String(localized: "\(f.0)，Pro"))
                 }
             } footer: {
                 Text("一次购买，同一 Apple ID 的所有设备都能用，没有月费或年费。AI 功能每天有使用次数上限。")
@@ -68,7 +68,7 @@ struct ProScreen: View {
             if pro.isPro {
                 Section {
                     LabeledContent("状态") {
-                        Text(pro.grantedByServer && !pro.owned ? "已开通 · 服务器授予" : "已开通 · 永久").foregroundStyle(.success)
+                        Text(pro.grantedByServer && !pro.owned ? String(localized: "已开通 · 服务器授予") : String(localized: "已开通 · 永久")).foregroundStyle(.success)
                     }
                     .accessibilityIdentifier("pro-status")
                 }
@@ -88,7 +88,7 @@ struct ProScreen: View {
                             if pro.busy {
                                 ProgressView().tint(.white)
                             } else {
-                                Text(pro.product.map { "\($0.displayPrice) 买断" } ?? "购买")
+                                Text(pro.product.map { String(localized: "\($0.displayPrice) 买断") } ?? String(localized: "购买"))
                             }
                         }
                         .buttonStyle(.wide)
@@ -148,12 +148,12 @@ struct ProScreen: View {
     private func buy(_ pro: Pro) {
         Task {
             await pro.buy()
-            if pro.isPro { toaster.show("已开通 Pro", systemImage: "star.fill") }
+            if pro.isPro { toaster.show(String(localized: "已开通 Pro"), systemImage: "star.fill") }
         }
     }
 
     private func restore(_ pro: Pro) async {
         await pro.restore()
-        if pro.isPro { toaster.show("已恢复购买", systemImage: "star.fill") }
+        if pro.isPro { toaster.show(String(localized: "已恢复购买"), systemImage: "star.fill") }
     }
 }
