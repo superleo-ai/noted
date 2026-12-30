@@ -17,6 +17,14 @@
 
 ## 30 秒自托管启动
 
+### Homebrew（macOS & Linux）
+
+```sh
+brew install liliang-cn/tap/noted
+noted user add alice                           # 打印首个令牌，只显示一次
+NOTED_MCP_LISTEN=127.0.0.1:43638 noted serve   # 或后台常驻：brew services start noted
+```
+
 ### Docker Compose
 
 ```sh

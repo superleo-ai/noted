@@ -35,7 +35,15 @@ Most note and calendar apps either lock your data in proprietary clouds with slo
 
 ## 30-Second Quick Start
 
-### Option 1: Docker Compose
+### Option 1: Homebrew (macOS & Linux)
+
+```sh
+brew install liliang-cn/tap/noted
+noted user add alice                           # prints your first Bearer token once
+NOTED_MCP_LISTEN=127.0.0.1:43638 noted serve   # or: brew services start noted
+```
+
+### Option 2: Docker Compose
 
 ```sh
 git clone https://github.com/superleo-ai/noted && cd noted
@@ -45,7 +53,7 @@ docker compose run --rm noted user add alice   # prints your first Bearer token 
 
 Data lives in the `noted-data` volume (`/data`). Default gRPC port is `43872`.
 
-### Option 2: Single Binary (Pure Go, no CGO)
+### Option 3: Build from Source (Pure Go, no CGO)
 
 ```sh
 make build                                     # produces bin/noted
